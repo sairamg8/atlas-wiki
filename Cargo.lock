@@ -39,7 +39,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.0",
  "thiserror 2.0.18",
- "y-octo",
+ "y-octo 0.4.3",
 ]
 
 [[package]]
@@ -101,7 +101,7 @@ checksum = "1fca7f8101aea5267b06811532934855020b36c83179ecf05703e73ea3f37095"
 dependencies = [
  "serde",
  "thiserror 2.0.18",
- "y-octo",
+ "y-octo 0.4.3",
 ]
 
 [[package]]
@@ -146,7 +146,7 @@ dependencies = [
  "thiserror 2.0.18",
  "tokio",
  "uuid",
- "y-octo",
+ "y-octo 0.5.1",
  "zip",
 ]
 
@@ -171,7 +171,7 @@ dependencies = [
  "tokio",
  "uniffi",
  "uuid",
- "y-octo",
+ "y-octo 0.5.1",
  "zstd 0.13.3",
 ]
 
@@ -8185,6 +8185,30 @@ name = "y-octo"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39f545545da7703535ab0fdce22d6006c91a1e4b159ba863f2f5d3edb90d4d98"
+dependencies = [
+ "ahash",
+ "arbitrary",
+ "async-lock",
+ "byteorder",
+ "log",
+ "loom",
+ "nanoid",
+ "nom 8.0.0",
+ "ordered-float",
+ "rand 0.10.1",
+ "ryu-js",
+ "serde",
+ "serde_json",
+ "smol_str",
+ "thiserror 2.0.18",
+ "y-octo-core",
+]
+
+[[package]]
+name = "y-octo"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3ef0d9a9639101440ee8509c482c8ffbb8886d46431eae9287ff2028ae2f6d03"
 dependencies = [
  "ahash",
  "arbitrary",
