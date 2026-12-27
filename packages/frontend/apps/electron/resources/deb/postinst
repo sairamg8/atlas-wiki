@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+
+install -Dm0644 /usr/lib/atlas-wiki/resources/atlas-wiki.metainfo.xml /usr/share/metainfo/atlas-wiki.metainfo.xml

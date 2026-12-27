@@ -1,0 +1,150 @@
+import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
+import { atlasBus, reportError } from '@atlas/shared';
+import type { DriveSyncMeta, TesseraSnapshot } from '@tessera/core';
+import type { PendingDeviceAuth } from '../services/storage';
+import {
+  clearLocalOAuthConfig,
+  copyTextToClipboard,
+  disconnectLocalOAuth,
+  isAndroidNative,
+  isDesktopNative,
+  openExternalUrl,
+  saveLocalOAuthConfig,
+  startDeviceCodeSignIn,
+} from '../services/storage';
+import { DriveSyncModal } from './Modals';
+
+interface SyncOverlaysProps {
+  syncOpen: boolean;
+  setSyncOpen: Dispatch<SetStateAction<boolean>>;
+  driveMeta: DriveSyncMeta;
+  setDriveMeta: Dispatch<SetStateAction<DriveSyncMeta>>;
+  snapshot: TesseraSnapshot;
+  syncing: boolean;
+  localOAuthConfigured: boolean;
+  setLocalOAuthConfigured: Dispatch<SetStateAction<boolean>>;
+  devicePrompt: { userCode: string; verificationUrl: string } | null;
+  oauthTokenRef: MutableRefObject<{
+    accessToken: string;
+    expiresAt: number;
+  } | null>;
+  setPendingDeviceAuth: Dispatch<SetStateAction<PendingDeviceAuth | null>>;
+  pollDeviceOnceRef: MutableRefObject<(() => Promise<void>) | null>;
+  handleSyncNow: () => Promise<unknown>;
+  showToast: (message: string) => void;
+}
+
+export function SyncOverlays({
+  syncOpen,
+  setSyncOpen,
+  driveMeta,
+  setDriveMeta,
+  snapshot,
+  syncing,
+  localOAuthConfigured,
+  setLocalOAuthConfigured,
+  devicePrompt,
+  oauthTokenRef,
+  setPendingDeviceAuth,
+  pollDeviceOnceRef,
+  handleSyncNow,
+  showToast,
+}: SyncOverlaysProps) {
+  return (
+    <>
+      <DriveSyncModal
+        open={syncOpen}
+        meta={driveMeta}
+        itemCount={snapshot.items.filter(i => !i.deletedAt).length}
+        syncing={syncing}
+        localOAuthConfigured={localOAuthConfigured}
+        androidNative={isAndroidNative()}
+        devicePrompt={devicePrompt}
+        onImportOAuthJson={async jsonText => {
+          try {
+            const st = await saveLocalOAuthConfig(jsonText);
+            setLocalOAuthConfigured(st.configured);
+            if (st.clientId) {
+              setDriveMeta(m => ({
+                ...m,
+                clientId: st.clientId || m.clientId,
+              }));
+            }
+            atlasBus.emit('oauth-changed', {
+              source: 'tessera',
+              configured: st.configured,
+            });
+            showToast('OAuth credentials saved! Click Sign in with Google.');
+          } catch (err) {
+            showToast(reportError(err, 'Invalid OAuth JSON'));
+          }
+        }}
+        onClearOAuthConfig={async () => {
+          const st = await clearLocalOAuthConfig();
+          oauthTokenRef.current = null;
+          setLocalOAuthConfigured(st.configured);
+          setDriveMeta(m => ({ ...m, connected: false, accountEmail: null }));
+          atlasBus.emit('oauth-changed', {
+            source: 'tessera',
+            connected: false,
+          });
+          showToast('OAuth config cleared');
+        }}
+        onClose={() => {
+          setSyncOpen(false);
+        }}
+        onCancelSignIn={() => {
+          setPendingDeviceAuth(null);
+        }}
+        onCheckSignInNow={() => {
+          void pollDeviceOnceRef.current?.();
+        }}
+        onConnectToggle={async () => {
+          if (driveMeta.connected) {
+            await disconnectLocalOAuth();
+            oauthTokenRef.current = null;
+            setDriveMeta(m => ({ ...m, connected: false, accountEmail: null }));
+            atlasBus.emit('oauth-changed', {
+              source: 'tessera',
+              connected: false,
+            });
+            showToast('Google OAuth disconnected');
+            return;
+          }
+          if (!localOAuthConfigured) {
+            showToast(
+              isAndroidNative() || isDesktopNative()
+                ? 'Import or paste your OAuth JSON above first'
+                : 'Connect a Google account in Settings first'
+            );
+            return;
+          }
+          try {
+            const prompt = await startDeviceCodeSignIn();
+            await copyTextToClipboard(prompt.userCode);
+            setPendingDeviceAuth({
+              deviceCode: prompt.deviceCode,
+              userCode: prompt.userCode,
+              verificationUrl: prompt.verificationUrl,
+              deadline: Date.now() + prompt.expiresIn * 1000,
+              intervalMs: Math.max(4, prompt.interval) * 1000,
+            });
+            showToast(
+              `Code ${prompt.userCode} copied! Approve in Google & return.`
+            );
+            window.setTimeout(() => {
+              void openExternalUrl(prompt.verificationUrl);
+            }, 300);
+          } catch (err) {
+            setPendingDeviceAuth(null);
+            showToast(reportError(err, 'Google Sign-In failed'));
+          }
+        }}
+        onSyncNow={async () => {
+          await handleSyncNow();
+          await atlasBus.syncLoreweft();
+        }}
+      />
+    </>
+  );
+}

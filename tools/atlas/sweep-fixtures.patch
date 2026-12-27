@@ -1,0 +1,165 @@
+--- a/sy10.mjs
++++ b/sy10.mjs
+@@ -13,2 +13,9 @@
+-  r = await same(p, q); const d = (await dump(p)).join('\n'); const c = d.match(/"cells":\{.*?\}\}\}/)?.[0];
+-  return { ok: r === true && /fromA|55/.test(d) && /titleA/.test(d) && /titleB/.test(d) && /55/.test(c), note: (r.note ?? '') + n + c + (await p.locator('affine-database').innerText()).replace(/\n+/g, '|').slice(0, 200) };
++  r = await same(p, q);
++  if (r !== true) return r;
++  const values = async x => Promise.all([
++    cell(x, 0, n - 2).innerText(), cell(x, 0, n - 1).innerText(), cell(x, 1, 0).innerText(),
++  ]);
++  const both = await Promise.all([values(p), values(q)]);
++  return { ok: both.every(([text, number, title]) =>
++    text.includes('fromA') && number.trim() === '55' && title.includes('titleA') && title.includes('titleB')
++  ), note: JSON.stringify(both) };
+@@ -22,3 +29,13 @@
+-  await apart(async () => { await cells(p).nth(0).click(); await p.keyboard.type('AcellA'); await cells(q).nth(0).click(); await q.keyboard.type('BcellB'); await cells(q).nth(1).click(); await q.keyboard.type('second'); });
+-  r = await same(p, q); const d = (await dump(p)).find(x => /table /.test(x)); const t = await q.locator('affine-table').innerText();
+-  return { ok: r === true && /AcellA/.test(t) && /BcellB/.test(t) && /second/.test(t), note: (r.note ?? '') + t.replace(/\s+/g, '|') };
++  const { typeCell } = await import('./sweep-sync.mjs');
++  await apart(async () => {
++    await typeCell(p, cells(p).first(), 'AcellA');
++    await typeCell(q, cells(q).first(), 'BcellB');
++    await typeCell(q, cells(q).nth(1), 'second');
++  });
++  r = await same(p, q);
++  if (r !== true) return r;
++  const read = page => Promise.all([cells(page).first().innerText(), cells(page).nth(1).innerText()]);
++  const both = await Promise.all([read(p), read(q)]);
++  return { ok: both.every(([first, second]) =>
++    first.includes('AcellA') && first.includes('BcellB') && second.includes('second')
++  ), note: JSON.stringify(both) };
+--- a/harows.mjs
++++ b/harows.mjs
+@@ -21,2 +21,7 @@
+-  { id: 'HA4', at: all, see: seen, make: async (p, t) => { await addH(p, { name: t + ' one' }); await openH(p, t + ' one'); await p.getByRole('button', { name: 'Done today' }).click(); await p.getByLabel('Previous month').click(); await sleep(200); await p.getByLabel('Next month').click(); await sleep(200); }, edit: async (p, w, t) => { await openH(p, t + ' one'); const m = (d) => lab(p, d).then(l => page(p).locator(`button[aria-label*=", ${l}"]`).first()); if (w === 'A') await (await m(-1)).click(); else await (await m(-2)).click(); await sleep(200); await p.getByLabel('All habits').first().click(); await sleep(300); }, ok: (x, t) => need([(line(x, new RegExp(t + ' one')).split('"done"')[1] ?? '').split('"snoozed"')[0].match(/:any/g)?.length === 3, 'three days']) },
+-  { id: 'HA6', at: all, see: seen, make: async (p, t) => { for (const n of [' d1', ' d2', ' d3']) await addH(p, { name: t + n }); await (await mark(p, t + ' d2', 0)).click(); await openH(p, t + ' d1'); await p.getByLabel('Delete habit').click(); await p.getByRole('button', { name: 'Delete', exact: true }).last().click(); await sleep(400); }, edit: async (p, w, t) => { if (w === 'A') { await openH(p, t + ' d2'); await p.getByLabel('Delete habit').click(); await p.getByRole('button', { name: 'Delete', exact: true }).last().click(); await sleep(400); } else { await (await mark(p, t + ' d2', 0)).click().catch(() => {}); await (await mark(p, t + ' d3', 0)).click(); } }, ok: (x, t) => need([!line(x, new RegExp(t + ' d1')), 'd1 deleted'], [!line(x, new RegExp(t + ' d2')), 'd2 deleted'], [/:any/.test(line(x, new RegExp(t + ' d3'))), 'tick of d3']) },
++  { id: 'HA4', at: all, see: seen, make: async (p, t) => { const from = await iso(p, -2);
++    await p.evaluate(([name, from]) => __svc('HabitsService').add({
++      name, notes: '', days: '1111111', times: [], leadMin: null, everyMin: null,
++    }, from), [t + ' one', from]); await openH(p, t + ' one'); await p.getByRole('button', { name: 'Done today' }).click(); await p.getByLabel('Previous month').click(); await sleep(200); await p.getByLabel('Next month').click(); await sleep(200); }, edit: async (p, w, t) => { if (!(await p.getByLabel('Delete habit').count())) await openH(p, t + ' one');
++    if ((await iso(p, w === 'A' ? -1 : -2)).slice(0, 7) !== (await iso(p)).slice(0, 7)) await p.getByLabel('Previous month').click();
++    const m = (d) => lab(p, d).then(l => page(p).locator(`button[aria-label*=", ${l}"]`).first()); if (w === 'A') await (await m(-1)).click(); else await (await m(-2)).click(); await sleep(200); await p.getByLabel('All habits').first().click(); await sleep(300); }, ok: (x, t) => need([(line(x, new RegExp(t + ' one')).split('"done"')[1] ?? '').split('"snoozed"')[0].match(/:any/g)?.length === 3, 'three days']) },
++  { id: 'HA6', at: all, see: seen, make: async (p, t) => { for (const n of [' d1', ' d2', ' d3']) await addH(p, { name: t + n, del: ['09:00'] }); await (await mark(p, t + ' d2', 0)).click(); await openH(p, t + ' d1'); await p.getByLabel('Delete habit').click(); await p.getByRole('button', { name: 'Delete', exact: true }).last().click(); await sleep(400); }, edit: async (p, w, t) => { if (w === 'A') { await openH(p, t + ' d2'); await p.getByLabel('Delete habit').click(); await p.getByRole('button', { name: 'Delete', exact: true }).last().click(); await sleep(400); } else { await (await mark(p, t + ' d2', 0)).click().catch(() => {}); await (await mark(p, t + ' d3', 0)).click(); } }, ok: (x, t) => need([!line(x, new RegExp(t + ' d1')), 'd1 deleted'], [!line(x, new RegExp(t + ' d2')), 'd2 deleted'], [/:any/.test(line(x, new RegExp(t + ' d3'))), 'tick of d3']) },
+--- a/lib.mjs
++++ b/lib.mjs
+@@ -107,0 +108 @@
++  await sleep(1000); // Let account restoration finish before opening the form.
+--- a/torows2.mjs
++++ b/torows2.mjs
+@@ -17 +17,6 @@
+-  { id: 'TO33', prefs: true, make: async p => { await opt(p, 'Layout', async () => { await p.getByLabel('Editor Font Size').fill('19').catch(async () => p.getByLabel('Editor Font Size').selectOption({ index: 3 })); await sleep(200); }); }, edit: async (p, w) => { await opt(p, 'Layout', async () => { const b = p.locator('.settings-view, [role=dialog]').last().locator('input[type=checkbox]'); await b.nth(w === 'A' ? 0 : 1).click(); await sleep(200); }); }, both: () => [] },
++  { id: 'TO33', prefs: true, make: async p => { await opt(p, 'Layout', async () => { await p.getByLabel('Editor Font Size').fill('19').catch(async () => p.getByLabel('Editor Font Size').selectOption({ index: 3 })); await sleep(200); }); }, edit: async (p, w) => { await opt(p, 'Layout', async () => { const label = p.getByText(w === 'A' ? /Single-WIP Auto-Hold/ : /Auto-start new tasks when focus is idle/);
++    const box = label.locator('..').locator('input[type=checkbox]');
++    const before = await box.isChecked();
++    await label.click();
++    await until(async () => (await box.isChecked()) !== before, 3000);
++    await sleep(200); }); }, both: () => [] },
+--- a/sy3.mjs
++++ b/sy3.mjs
+@@ -12,2 +12,42 @@
+-await step('SY3', 'Offline', async () => { await reopen(); await until(async () => (await count()) === 120); await net(g, a, false); await cards().first().click(); await d.getByRole('button', { name: /^Delete/ }).click(); await p.locator('[role=dialog]').last().getByRole('button', { name: 'Delete' }).click(); await until(async () => (await count()) === 119, 20000); const during = blobs(); await sleep(500); await net(g, a, true); await until(() => blobs() === 120, 75000); return { ok: during === 121 }; });
+-await step('SY3', 'Two', async () => { const n0 = blobs() - 1; let q2; await until(async () => { q2 = await settings(q); const t0 = Date.now(); return await until(async () => new RegExp(`Unused blobs \\(${n0}\\)`).test(await text(q2)), 15000).then(() => { console.log('list after', Date.now() - t0); return true; }, async () => { console.log('B', (await text(q2)).match(/Unused blobs.{0,40}/)?.[0]); return false; }); }, 240000); await reopen(); await until(async () => (await count()) === n0); for (const [x, D] of [[p, d], [q, q2]]) { await D.getByTestId('blob-preview-card').first().click(); await D.getByRole('button', { name: /Select all/i }).click(); await D.getByRole('button', { name: /^Delete/ }).click(); } await Promise.all([p, q].map(x => x.locator('[role=dialog]').last().getByRole('button', { name: 'Delete' }).click())); await until(async () => (await count()) === 0 && /blobs \(0\)/.test(await text(q2)), 60000); await until(() => blobs() === 1, 60000); return { ok: true, note: blobs() }; });
++let removed;
++await step('SY3', 'Offline', async () => {
++  await reopen();
++  await until(async () => (await count()) === 120);
++  await net(g, a, false);
++  removed = (await cards().first().innerText()).split('\n')[0];
++  await cards().first().click();
++  await d.getByRole('button', { name: /^Delete/ }).click();
++  await p.locator('[role=dialog]').last().getByRole('button', { name: 'Delete' }).click();
++  await until(async () => (await count()) === 119, 20000);
++  const during = blobs();
++  await sleep(500);
++  await net(g, a, true);
++  await until(() => blobs() === 120, 75000);
++  return { ok: during === 121 };
++});
++await step('SY3', 'Two', async () => {
++  // Storage lists local files. B may already have downloaded the file A removed.
++  const keys = page => page.evaluate(async () =>
++    (await __svc('BlobManagementService').unusedBlobs.getUnusedBlobs()).map(x => x.key)
++  );
++  const expected = await keys(p);
++  if (expected.length !== 119 || expected.includes(removed)) return false;
++  const local = await until(async () => {
++    const files = await keys(q);
++    return expected.every(key => files.includes(key)) &&
++      files.every(key => key === removed || expected.includes(key)) && files;
++  }, 120000);
++  const q2 = await settings(q);
++  await until(async () => (await text(q2)).includes('Unused blobs (' + local.length + ')'));
++  await reopen();
++  await until(async () => (await count()) === expected.length);
++  for (const panel of [d, q2]) {
++    await panel.getByTestId('blob-preview-card').first().click();
++    await panel.getByRole('button', { name: /Select all/i }).click();
++    await panel.getByRole('button', { name: /^Delete/ }).click();
++  }
++  await Promise.all([p, q].map(x => x.locator('[role=dialog]').last().getByRole('button', { name: 'Delete' }).click()));
++  await until(async () => (await count()) === 0 && (await text(q2)).includes('Unused blobs (0)'), 60000);
++  await until(() => blobs() === 1, 60000);
++  return { ok: (await keys(p)).length === 0 && (await keys(q)).length === 0, note: blobs() };
++});
+--- a/dorows.mjs
++++ b/dorows.mjs
+@@ -12 +12 @@
+-const saveCol = async p => { const x = p.locator('[data-testid=notification-close-button], [aria-label="Close notification"], [class*=notification] button').filter({ visible: true }); if (await p.getByText('not saved').count()) await x.last().click({ timeout: 1500 }).catch(() => {}); await p.getByTestId('save-collection').click(); await until(async () => !(await p.locator('[role=dialog]').count()), 4000); await sleep(300); };
++const saveCol = async p => { await p.getByTestId('save-collection').click(); await until(async () => !(await p.locator('[role=dialog]').count()), 4000); await sleep(300); };
+--- a/alldata.mjs
++++ b/alldata.mjs
+@@ -27 +27,11 @@
+-if (col('Full')) { await go(p, `/workspace/${ws}/all`); await sleep(1500); if (mine[0].at) await mine[0].at(p, { ws, p, q, g }); await disk(a, p, true); const nav = { ws, p, q, g, inside: true };
++if (col('Full')) {
++  if (mine[0].id.startsWith('HA')) {
++    await go(p, '/workspace/' + ws + '/habits');
++    await p.getByTestId('habits-page').first().waitFor({ timeout: 20000 });
++  } else {
++    await go(p, '/workspace/' + ws + '/all');
++    await p.getByTestId('new-page-button-trigger').first().waitFor({ state: 'attached', timeout: 20000 });
++  }
++  if (mine[0].at) await mine[0].at(p, { ws, p, q, g });
++  await disk(a, p, true);
++  const nav = { ws, p, q, g, inside: true };
+--- a/eddata.mjs
++++ b/eddata.mjs
+@@ -12 +12,2 @@
+-  await step(r.id, 'Two', async () => { q.log.length = 0; await doc(q, ws, n); const s = await until(async () => (await D(p)) === (await D(q)), 25000).catch(() => false); if (!s) { await q.screenshot({ path: 'two-q-' + r.id + '.png' }); console.log('Q', q.url(), errors(q).slice(-5)); return eq(await D(p), await D(q)); } if (r.serial) { await net(g, a, false); await net(g, b, false); await r.edit(p, 'A'); await rest(p); await r.edit(q, 'B'); await rest(q); await net(g, a, true); await net(g, b, true); } else await Promise.all([r.edit(p, 'A').then(() => rest(p)), r.edit(q, 'B').then(() => rest(q))]); const t = await same(p, q, 25000); if (t !== true) return t; const d = await D(p); const miss = r.both.filter(x => !d.includes(x)); return { ok: !miss.length, note: miss.length ? 'lost ' + miss + ' in ' + d.split('\n').slice(3).join('|').slice(-1200) : '' }; });
++  await step(r.id, 'Two', async () => { q.log.length = 0; await doc(q, ws, n); const s = await until(async () => (await D(p)) === (await D(q)), 25000).catch(() => false); if (!s) { await q.screenshot({ path: 'two-q-' + r.id + '.png' }); console.log('Q', q.url(), errors(q).slice(-5)); return eq(await D(p), await D(q)); } if (r.serial) { await net(g, a, false); await net(g, b, false); await r.edit(p, 'A'); await rest(p); await r.edit(q, 'B'); await rest(q); await net(g, a, true); await net(g, b, true); } else await Promise.all([r.edit(p, 'A').then(() => rest(p)), r.edit(q, 'B').then(() => rest(q))]); const t = await same(p, q, 25000); if (t !== true) return t; if (r.id === 'DO18') return (await import('./sweep-sync.mjs')).checkLinks(p, q, id);
++  const d = await D(p); const miss = r.both.filter(x => !d.includes(x)); return { ok: !miss.length, note: miss.length ? 'lost ' + miss + ' in ' + d.split('\n').slice(3).join('|').slice(-1200) : '' }; });
+--- a/sy2.mjs
++++ b/sy2.mjs
+@@ -5 +5,31 @@
+-await step('SY2', 'Offline', async () => { await net(g, a, false); await sleep(1500); const off = await part(); const dis = await all.isDisabled(); await net(g, a, true); await until(async () => /Up to date/.test((await part()).slice(0, 30)), 25000); dr.fault = () => ({ status: 500, json: { error: { message: 'Backend '.repeat(60) + 'LongWordWithoutSpaces'.repeat(12), code: 500 } } }); await all.click(); await until(async () => /could not sync/.test(await part()), 30000); const f = await part(); await d.getByText(/Recent failures/).click(); await sleep(300); const w = await widths(p, '[role=dialog]'); await p.screenshot({ path: 'sy2-err.png' }); dr.fault = null; await all.click(); await until(async () => /^ \| Up to date/.test(await part()), 40000); return { ok: /Offline/.test(off) && dis && !Object.keys(w).length, note: off.slice(0, 90) + ' :: ' + f.slice(0, 260) + ' W ' + JSON.stringify(w) }; });
++await step('SY2', 'Offline', async () => {
++  await net(g, a, false);
++  await sleep(1500);
++  const off = await part();
++  const dis = await all.isDisabled();
++  // Reconnect briefly renders the previous status before auto-sync starts.
++  dr.delayMs = 250;
++  try {
++    await net(g, a, true);
++    await d.getByRole('button', { name: /Syncing/ }).waitFor();
++  } finally {
++    dr.delayMs = 0;
++  }
++  await until(async () => /^ \| Up to date/.test(await part()) && await all.isEnabled(), 25000);
++  let f, w;
++  dr.fault = () => ({ status: 500, json: { error: { message: 'Backend '.repeat(60) + 'LongWordWithoutSpaces'.repeat(12), code: 500 } } });
++  try {
++    await all.click();
++    await until(async () => /could not sync/.test(await part()), 30000);
++    f = await part();
++    await d.getByText(/Recent failures/).click();
++    await sleep(300);
++    w = await widths(p, '[role=dialog]');
++    await p.screenshot({ path: 'sy2-err.png' });
++  } finally {
++    dr.fault = null;
++  }
++  await all.click();
++  await until(async () => /^ \| Up to date/.test(await part()), 40000);
++  return { ok: /Offline/.test(off) && dis && !Object.keys(w).length, note: off.slice(0, 90) + ' :: ' + f.slice(0, 260) + ' W ' + JSON.stringify(w) };
++});

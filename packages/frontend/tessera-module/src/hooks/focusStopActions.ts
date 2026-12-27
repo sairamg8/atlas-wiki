@@ -1,0 +1,227 @@
+import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
+import type {
+  ActiveFocusState,
+  TesseraItem,
+  TesseraSnapshot,
+  ToneSettings,
+  TaskStatus,
+} from '@tessera/core';
+import {
+  computeActiveElapsedMs,
+  createActiveFocus,
+  finalizeFocusSession,
+  pauseActiveFocus,
+} from '@tessera/core';
+import { AudioEngine } from '../services/audio';
+
+export interface FocusStopDependencies {
+  snapshotRef: MutableRefObject<TesseraSnapshot>;
+  activeFocusRef: MutableRefObject<ActiveFocusState | null>;
+  setActiveFocus: Dispatch<SetStateAction<ActiveFocusState | null>>;
+  setSnapshot: Dispatch<SetStateAction<TesseraSnapshot>>;
+  applyItemUpdateWithWip: (id: string, patch: Partial<TesseraItem>) => void;
+  showToast: (message: string) => void;
+  toneSettings: ToneSettings;
+  singleWipMode: boolean;
+  deviceId: string;
+  onFocusFinished?: (
+    taskKey: string,
+    taskTitle: string,
+    elapsedMin: number
+  ) => void;
+}
+
+/**
+ * Ending or handing off the active focus (part of useFocusActions): hold or
+ * block, complete, stop, log and hold, log and switch. Plain functions made
+ * on every render, like the inline handlers they were.
+ */
+export function createFocusStopActions({
+  snapshotRef,
+  activeFocusRef,
+  setActiveFocus,
+  setSnapshot,
+  applyItemUpdateWithWip,
+  showToast,
+  toneSettings,
+  singleWipMode,
+  deviceId,
+  onFocusFinished,
+}: FocusStopDependencies) {
+  const handleHoldOrBlockFocus = (nextStatus: 'on_hold' | 'blocked') => {
+    const cur = activeFocusRef.current;
+    if (!cur) return;
+    const now = Date.now();
+    const paused = { ...pauseActiveFocus(cur, now), deviceId };
+    setActiveFocus(paused);
+    applyItemUpdateWithWip(cur.itemId, { status: nextStatus });
+    AudioEngine.playPop(400, 0.06);
+    showToast(
+      nextStatus === 'on_hold'
+        ? 'Timer paused · Task set to On Hold'
+        : 'Timer paused · Task marked Blocked'
+    );
+  };
+
+  const handleCompleteFocus = () => {
+    const cur = activeFocusRef.current;
+    if (!cur) return;
+    const now = Date.now();
+    const item = snapshotRef.current.items.find(
+      i => i.id === cur.itemId && !i.deletedAt
+    );
+    if (!item) {
+      setActiveFocus(null);
+      return;
+    }
+    const elapsedMin = Math.max(
+      1,
+      Math.round(computeActiveElapsedMs(cur, now) / 60_000)
+    );
+    const completingFromAlarmWait =
+      !cur.running &&
+      cur.completedSoundPlayed &&
+      cur.remainingSec === 0 &&
+      !cur.isOvertime;
+    applyItemUpdateWithWip(cur.itemId, { status: 'done' });
+    if (!completingFromAlarmWait) {
+      AudioEngine.playCompletionTone(toneSettings);
+    }
+    if (onFocusFinished) {
+      onFocusFinished(item.key, item.title, elapsedMin);
+    }
+  };
+
+  const handleStopFocus = () => {
+    const cur = activeFocusRef.current;
+    if (!cur) return;
+    const now = Date.now();
+    const item = snapshotRef.current.items.find(
+      i => i.id === cur.itemId && !i.deletedAt
+    );
+    const elapsedSec = Math.floor(computeActiveElapsedMs(cur, now) / 1000);
+    if (item && elapsedSec >= 15) {
+      const session = finalizeFocusSession(cur, item, false, now);
+      setSnapshot(prev => ({
+        ...prev,
+        updatedAt: now,
+        sessions: [session, ...prev.sessions],
+        items: prev.items.map(it =>
+          it.id === item.id
+            ? {
+                ...it,
+                loggedMin: it.loggedMin + session.actualMinutes,
+                updatedAt: now,
+              }
+            : it
+        ),
+      }));
+      showToast(`Timer stopped · +${session.actualMinutes}m logged to River`);
+    } else {
+      showToast('Focus timer stopped');
+    }
+    setActiveFocus(null);
+  };
+
+  const handleLogAndHoldFocus = () => {
+    const cur = activeFocusRef.current;
+    if (!cur) return;
+    const now = Date.now();
+    const item = snapshotRef.current.items.find(
+      i => i.id === cur.itemId && !i.deletedAt
+    );
+    const elapsedSec = Math.floor(computeActiveElapsedMs(cur, now) / 1000);
+    const session =
+      item && elapsedSec >= 15
+        ? finalizeFocusSession(cur, item, false, now)
+        : null;
+    if (item) {
+      setSnapshot(prev => ({
+        ...prev,
+        updatedAt: now,
+        sessions: session ? [session, ...prev.sessions] : prev.sessions,
+        items: prev.items.map(it =>
+          it.id === item.id
+            ? {
+                ...it,
+                loggedMin: it.loggedMin + (session?.actualMinutes ?? 0),
+                status:
+                  it.status === 'inprogress'
+                    ? ('on_hold' as TaskStatus)
+                    : it.status,
+                updatedAt: now,
+              }
+            : it
+        ),
+      }));
+    }
+    setActiveFocus(null);
+    AudioEngine.playPop(440, 0.06);
+    showToast(
+      session
+        ? `Logged +${session.actualMinutes}m to River · Task On Hold`
+        : 'Task set to On Hold'
+    );
+  };
+
+  const handleLogAndSwitchFocus = (nextItem: TesseraItem) => {
+    const cur = activeFocusRef.current;
+    const now = Date.now();
+    const curItem = cur
+      ? snapshotRef.current.items.find(i => i.id === cur.itemId && !i.deletedAt)
+      : null;
+    const elapsedSec = cur
+      ? Math.floor(computeActiveElapsedMs(cur, now) / 1000)
+      : 0;
+    const session =
+      cur && curItem && elapsedSec >= 15
+        ? finalizeFocusSession(cur, curItem, false, now)
+        : null;
+
+    setSnapshot(prev => ({
+      ...prev,
+      updatedAt: now,
+      sessions: session ? [session, ...prev.sessions] : prev.sessions,
+      items: prev.items.map(it => {
+        if (curItem && it.id === curItem.id) {
+          return {
+            ...it,
+            loggedMin: it.loggedMin + (session?.actualMinutes ?? 0),
+            status:
+              it.status === 'inprogress'
+                ? ('on_hold' as TaskStatus)
+                : it.status,
+            updatedAt: now,
+          };
+        }
+        if (it.id === nextItem.id && it.status !== 'inprogress') {
+          return { ...it, status: 'inprogress' as TaskStatus, updatedAt: now };
+        }
+        if (
+          singleWipMode &&
+          !it.deletedAt &&
+          it.id !== nextItem.id &&
+          it.status === 'inprogress'
+        ) {
+          return { ...it, status: 'on_hold' as TaskStatus, updatedAt: now };
+        }
+        return it;
+      }),
+    }));
+    setActiveFocus(createActiveFocus(nextItem, now, deviceId));
+    AudioEngine.playPop(640, 0.07);
+    showToast(
+      session
+        ? `Logged +${session.actualMinutes}m · Now focusing on ${nextItem.key}`
+        : `Focusing on ${nextItem.key}: ${nextItem.title}`
+    );
+  };
+
+  return {
+    handleHoldOrBlockFocus,
+    handleCompleteFocus,
+    handleStopFocus,
+    handleLogAndHoldFocus,
+    handleLogAndSwitchFocus,
+  };
+}

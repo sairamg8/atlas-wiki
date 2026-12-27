@@ -1,0 +1,131 @@
+/* Phone <=640px & <=390px Touch UI, Safe Area Deduplication, Zen & Focus Pill */
+
+@media (max-width: 640px) {
+  .app-root button:not(.river-heatmap-cell):not(.excalidraw *),
+  .atlas-focus-portal button:not(.river-heatmap-cell):not(.excalidraw *),
+  .app-root select:not(.excalidraw *),
+  .atlas-focus-portal select:not(.excalidraw *),
+  .app-root
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      .excalidraw *
+    ),
+  .atlas-focus-portal
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      .excalidraw *
+    ),
+  .app-root [role='button']:not(.river-heatmap-cell):not(.excalidraw *),
+  .atlas-focus-portal
+    [role='button']:not(.river-heatmap-cell):not(.excalidraw *) {
+    min-height: 44px;
+  }
+  .app-root .excalidraw button,
+  .app-root .excalidraw [role='button'] {
+    min-height: 0;
+  }
+  .app-root
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      .excalidraw *
+    ),
+  .atlas-focus-portal
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      .excalidraw *
+    ),
+  .app-root select:not(.excalidraw *),
+  .atlas-focus-portal select:not(.excalidraw *),
+  .app-root textarea:not(.excalidraw *),
+  .atlas-focus-portal textarea:not(.excalidraw *) {
+    font-size: max(16px, var(--text-body));
+  }
+
+  .top-chrome {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 9px;
+    gap: 8px;
+  }
+  .atlas-shell .top-chrome {
+    padding-top: 8px;
+  }
+  .app-logo {
+    font-size: var(--text-title);
+    gap: 6px;
+  }
+  .cmd-btn kbd,
+  .cmd-label-full,
+  .mobile-hide-action,
+  .count-full,
+  .wip-label-full,
+  .wb-toolbar-meta,
+  .ws-date-clear-label {
+    display: none;
+  }
+  .ws-date-clear-btn {
+    flex-shrink: 0;
+    padding: 4px 8px;
+  }
+  .cmd-label-short,
+  .count-short,
+  .wip-label-short {
+    display: inline;
+  }
+  .cmd-btn,
+  .pill-btn,
+  .icon-btn {
+    font-size: var(--fs-secondary);
+  }
+  .cmd-btn {
+    padding: 7px 10px;
+  }
+  .icon-btn {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .lens-tab {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: var(--fs-secondary);
+  }
+  .workspace-tabs-row {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .ws-controls-left {
+    flex-wrap: nowrap;
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 4px;
+  }
+  .ws-controls-left > .ws-switcher-wrap:first-child,
+  .ws-controls-left > .ws-switcher-wrap:not(:first-child) {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ws-switch-btn {
+    min-height: 44px;
+    padding: 7px 10px;
+    font-size: var(--fs-secondary);
+    max-width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .ws-switch-btn > span:first-child,
+  .ws-switch-btn .ws-count,
+  .ws-switch-btn svg {
+    flex-shrink: 0;
+  }
+  .ws-switch-btn .ws-switch-name {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wip-indicator-btn {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 7px 10px;
+    font-size: var(--fs-secondary);
+  }
+  .scroll-view {
+    padding: 12px 12px calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}

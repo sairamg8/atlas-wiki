@@ -1,0 +1,51 @@
+Atlas Wiki — Third-Party and License Notices
+==============================================
+
+Atlas Wiki as a whole is distributed under the GNU Affero General Public License
+v3.0 only (AGPL-3.0-only). See LICENSE for the full license text.
+
+Upstream Base
+-------------
+- AFFiNE (https://github.com/toeverything/AFFiNE)
+  Copyright (c) 2022-present TOEVERYTHING PTE. LTD. and its affiliates.
+  Licensed under the MIT License (see LICENSE-MIT).
+  Unmodified upstream subpackages retain their own license notices.
+
+Native Rust Crates (AGPL-3.0)
+-----------------------------
+- affine_doc_loader, affine_importer, affine_merge, affine_preview
+  Source: https://github.com/toeverything/AFFiNE
+  License: AGPL-3.0-only
+- memory-indexer
+  Source: https://github.com/darkskygit/memory-indexer
+  License: AGPL-3.0-or-later
+
+MPL-2.0 Components
+------------------
+- @toeverything/theme (https://github.com/toeverything/design) — MPL-2.0
+- @capgo/inappbrowser — MPL-2.0
+
+Bundled Fonts (SIL Open Font License 1.1)
+-----------------------------------------
+- Bebas Neue: Copyright 2010 Ryoichi Tsunekawa / Copyright 2019 The Bebas Neue
+  Project Authors (https://github.com/dharmatype/Bebas-Neue)
+- IBM Plex Mono: Copyright 2017 IBM Corp.
+- Inter: Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+- Kalam: Copyright (c) 2014 Indian Type Foundry
+- Lora: Copyright 2011 The Lora Project Authors, Reserved Font Name "Lora"
+- Orelega One: Copyright 2021 The Orelega One Project Authors
+- Poppins: Copyright 2014-2017 Indian Type Foundry
+- Source Code Pro: Copyright 2010-2020 Adobe Systems Incorporated, Reserved Font Name "Source"
+- Source Serif 4: Copyright 2014-2021 Adobe Systems Incorporated, Reserved Font Name "Source"
+- Space Mono: Copyright 2016 Google Inc.
+
+Bundled Recorded Alarm Tones
+----------------------------
+From KDE Plasma Mobile Sounds
+(https://invent.kde.org/plasma-mobile/plasma-mobile-sounds):
+- lightly.ogg ("Lightly") — Ivan Kiselyov, CC0 1.0
+- miniature.ogg ("Miniature") — Ivan Kiselyov, CC0 1.0
+- on_the_way.ogg ("On The Way") — Ivan Kiselyov, CC0 1.0
+- gentle.ogg ("Gentle") — Derek Lin, CC BY 4.0
+
+See packages/frontend/tessera-module/src/assets/tones/README.md for details.

@@ -1,0 +1,181 @@
+/* Android HUD, Bottom Navigation Bar, FAB & Non-Blocking Focus Bubble */
+
+.app-root.is-android-ui .desk-hud {
+  left: 12px;
+  right: 12px;
+  max-width: calc(100% - 24px);
+  bottom: calc(
+    var(--android-nav-height) + 12px + env(safe-area-inset-bottom, 0px)
+  );
+}
+
+.app-root.is-android-ui.has-active-focus .desk-hud {
+  bottom: calc(
+    var(--android-nav-height) + var(--android-focus-height) + 14px +
+      env(safe-area-inset-bottom, 0px)
+  );
+}
+
+.app-root.is-android-ui .desk-hud > div {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.app-root.is-android-ui .constellation-hint {
+  bottom: calc(
+    var(--android-nav-height) + 12px + env(safe-area-inset-bottom, 0px)
+  );
+}
+
+.app-root.is-android-ui .toast-pill {
+  top: auto;
+  bottom: calc(
+    var(--android-nav-height) + 14px + env(safe-area-inset-bottom, 0px)
+  );
+  left: 14px;
+  right: 14px;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 8px 14px;
+  justify-content: space-between;
+  pointer-events: auto;
+  animation: androidFadeIn 200ms var(--ease-default-effects);
+}
+
+.app-root.is-android-ui.has-active-focus .toast-pill {
+  bottom: calc(
+    var(--android-nav-height) + var(--android-focus-height) + 20px +
+      env(safe-area-inset-bottom, 0px)
+  );
+}
+.app-root.is-android-ui .toast-pill.is-remote-completion {
+  top: auto;
+  bottom: calc(
+    var(--android-nav-height) + 14px + env(safe-area-inset-bottom, 0px)
+  );
+}
+.app-root.is-android-ui.has-active-focus .toast-pill.is-remote-completion {
+  bottom: calc(
+    var(--android-nav-height) + var(--android-focus-height) + 20px +
+      env(safe-area-inset-bottom, 0px)
+  );
+}
+.app-root.is-android-ui .toast-pill.is-remote-completion.is-stacked {
+  top: auto;
+  bottom: calc(
+    var(--android-nav-height) + 66px + env(safe-area-inset-bottom, 0px)
+  );
+}
+.app-root.is-android-ui.has-active-focus
+  .toast-pill.is-remote-completion.is-stacked {
+  bottom: calc(
+    var(--android-nav-height) + var(--android-focus-height) + 72px +
+      env(safe-area-inset-bottom, 0px)
+  );
+}
+.app-root.has-active-focus:not(.is-android-ui) .toast-pill {
+  bottom: 64px;
+}
+.app-root.has-active-focus:not(.is-android-ui)
+  .toast-pill.is-remote-completion.is-stacked {
+  bottom: 112px;
+}
+
+.app-root.is-android-ui .toast-undo-btn {
+  min-height: 36px;
+  padding: 4px 14px;
+}
+
+/* Material 3 Bottom Navigation Bar */
+.android-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 4px max(6px, env(safe-area-inset-right, 0px))
+    calc(var(--android-nav-padding, 5px) + env(safe-area-inset-bottom, 0px))
+    max(6px, env(safe-area-inset-left, 0px));
+  background: var(--surface-solid);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: 0 -6px 24px -12px rgba(0, 0, 0, 0.18);
+}
+
+.android-nav-item {
+  flex: 1;
+  min-width: 0;
+  height: var(--android-nav-item-height);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 2px;
+  cursor: pointer;
+}
+
+.android-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  transition:
+    background-color 200ms var(--ease-default-effects),
+    color 200ms var(--ease-default-effects);
+}
+
+.android-nav-item.active .android-nav-pill {
+  background: var(--accent-glow);
+  color: var(--accent-primary);
+}
+
+.android-nav-label {
+  font-size: var(--text-micro);
+  font-weight: 700;
+  line-height: 1.1;
+  color: inherit;
+}
+
+.android-nav-item.active .android-nav-label {
+  color: var(--accent-primary);
+}
+
+/* Keep Create beside the navigation tabs, clear of the task controls. */
+.app-root.is-android-ui:has(.android-fab) .android-bottom-nav {
+  padding-right: calc(52px + max(6px, env(safe-area-inset-right, 0px)));
+}
+
+.app-root.is-android-ui .android-fab {
+  position: fixed;
+  left: auto;
+  right: max(6px, env(safe-area-inset-right, 0px));
+  bottom: calc(
+    var(--android-nav-padding, 5px) + env(safe-area-inset-bottom, 0px)
+  );
+  z-index: 61;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: var(--android-nav-item-height);
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+}
+
+.app-root.is-android-ui .android-fab-label {
+  display: none;
+}

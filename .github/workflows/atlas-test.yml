@@ -1,0 +1,208 @@
+name: Atlas tests
+
+# The tests of this fork, on every push. The other workflows here come from AFFiNE, not from Atlas.
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+# A new push to the same branch stops the run of the old one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  upstream:
+    name: AFFiNE update and release fixtures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+      - run: tools/atlas/verify-pipeline.sh
+      - run: tools/atlas/verify-release.sh
+        if: ${{ !cancelled() }}
+
+  sweep:
+    name: Browser sweep (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [sync, habits, todos, screens, shell]
+    if: startsWith(github.ref, 'refs/heads/sweep/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/atlas-setup
+      - run: yarn playwright install --with-deps --only-shell chromium
+      - run: bash tools/atlas/sweep-browser.sh ${{ matrix.part }}
+
+  check:
+    name: Types and lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/atlas-setup
+      # Run the real candidate checks, including types and lint, on a disposable
+      # local branch in the runner. The check action does not merge or publish.
+      - name: AFFiNE candidate checks
+        if: startsWith(github.ref, 'refs/heads/sweep/')
+        run: |
+          git branch atlas HEAD
+          tools/atlas/upstream-sync.sh check
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - name: Types
+        if: "${{ !startsWith(github.ref, 'refs/heads/sweep/') }}"
+        run: yarn tsc -b tsconfig.json
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - name: Lint
+        if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/sweep/') }}
+        run: yarn lint:ox
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/atlas-setup
+      # The previews of Typst and Mermaid are tested in a real browser, in the job "desktop".
+      - name: Tests
+        run: >-
+          yarn vitest --run packages/
+          --project '!@affine/electron'
+          --exclude '**/*-preview.integration.spec.ts'
+          --shard=${{ matrix.part }}/${{ strategy.job-total }}
+
+  mobile-native:
+    name: Mobile Rust library
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          cargo check --locked -p affine_mobile_native --lib
+          cargo test --locked -p affine_nbstore --features use-as-lib --lib parse_demo_snapshot_matches_fixture
+        env:
+          CARGO_PROFILE_DEV_DEBUG: '0'
+          CARGO_INCREMENTAL: '0'
+          CC: clang -D_BSD_SOURCE
+
+  desktop:
+    name: Desktop, reminders, editor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/atlas-setup
+      - uses: actions/cache/restore@v6
+        id: native
+        with:
+          path: packages/frontend/native/affine.linux-x64-gnu.node
+          key: atlas-native-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'Cargo.toml', 'packages/frontend/native/**/*.rs', 'packages/frontend/native/**/Cargo.toml') }}
+      - name: Build the native part
+        if: ${{ steps.native.outputs.cache-hit != 'true' }}
+        run: |
+          df -h /
+          yarn workspace @affine/native build:debug
+          df -h /
+        env:
+          # Without them the build fills the disk of the runner, and the linker dies with "Bus error".
+          CARGO_PROFILE_DEV_DEBUG: '0'
+          CARGO_INCREMENTAL: '0'
+          # Tree-sitter needs it, see .github/actions/build-rust.
+          CC: clang -D_BSD_SOURCE
+      # At once: the next run has it even when a test below fails.
+      - uses: actions/cache/save@v6
+        if: ${{ steps.native.outputs.cache-hit != 'true' }}
+        with:
+          path: packages/frontend/native/affine.linux-x64-gnu.node
+          key: ${{ steps.native.outputs.cache-primary-key }}
+      - name: Check native storage errors and removed challenge exports
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import native from './packages/frontend/native/index.js';
+          assert.equal(native.mintChallengeResponse, undefined);
+          assert.equal(native.verifyChallengeResponse, undefined);
+          await assert.rejects(new native.DocStoragePool().getBlob('missing', 'file'), {
+            code: 'GenericFailure',
+            message: 'Invalid operation',
+          });
+          JS
+      - name: Desktop app
+        run: yarn vitest --run --root packages/frontend/apps/electron
+      - name: Todos and reminders
+        if: ${{ !cancelled() }}
+        run: yarn workspace @tessera/module test
+      - name: Editor
+        if: ${{ !cancelled() }}
+        working-directory: blocksuite/affine/all
+        run: >-
+          yarn vitest --run
+          src/__tests__/section-keymap.unit.spec.ts
+          src/__tests__/update-block-align.unit.spec.ts
+          src/__tests__/adapters/markdown-copy.unit.spec.ts
+          src/__tests__/adapters/markdown-paste.unit.spec.ts
+          src/__tests__/database
+          src/__tests__/edgeless
+          src/__tests__/utils/resource-arrives.unit.spec.ts
+          src/__tests__/utils/typed-link.unit.spec.ts
+          src/__tests__/utils/linked-query.unit.spec.ts
+      - name: Previews in a browser
+        if: ${{ !cancelled() }}
+        run: |
+          yarn playwright install --with-deps --only-shell chromium
+          yarn vitest --run preview.integration
+
+  android:
+    name: Android alarms
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SKIP: -x cargoBuild -x cargoBuildArm64 -x generateStableDebugUniFFIBindings
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/atlas-setup
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: atlas-gradle-${{ hashFiles('packages/frontend/apps/android/App/**/*.gradle', 'packages/frontend/apps/android/App/gradle/**') }}
+          restore-keys: atlas-gradle-
+      # These tests run without a phone and do not need the Rust library of the app.
+      # Maven sometimes answers "429 Too Many Requests", so the build may try again. The tests may not.
+      - name: Build the tests
+        working-directory: packages/frontend/apps/android/App
+        run: |
+          for wait in 20 60 120 0; do
+            ./gradlew :app:assembleStableDebugUnitTest --console=plain $SKIP && exit 0
+            sleep $wait
+          done
+          exit 1
+      - name: Tests
+        working-directory: packages/frontend/apps/android/App
+        run: ./gradlew :app:testStableDebugUnitTest --console=plain $SKIP

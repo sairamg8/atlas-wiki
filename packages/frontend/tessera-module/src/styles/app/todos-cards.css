@@ -1,0 +1,264 @@
+/* Split from todos.css (imported right after it): carry-forward callout, priority folders, todo rows, empty state, narrow layout. */
+
+/* Carry-Forward Callout */
+.todos-carryover-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--spark) 12%, var(--surface-card));
+  border: 1px solid color-mix(in srgb, var(--spark) 35%, transparent);
+  font-size: 13px;
+}
+
+.todos-carryover-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-primary);
+}
+
+/* Priority Folder Cards */
+.todos-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.todos-folder-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.todos-folder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.todos-folder-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.todos-folder-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.todos-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Clean 2-Line Todo Row */
+.todo-card-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 120ms ease;
+}
+.todo-card-row:last-child {
+  border-bottom: none;
+}
+.todo-card-row:hover {
+  background: var(--surface-hover);
+}
+.todo-card-row.is-focusing {
+  background: color-mix(in srgb, var(--accent-primary) 7%, transparent);
+}
+.todo-card-row.is-done .todo-title-btn {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* 44x44 touch target wrapping a crisp 20x20 visual circle (immune to vertical stretch) */
+.todo-check-hit {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.todo-check-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: transparent;
+  color: var(--on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.todo-check-hit.checked .todo-check-circle {
+  background: var(--crystal);
+  border-color: var(--crystal);
+}
+
+.todo-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.todo-title-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.todo-title-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.todo-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.todo-prio-pill {
+  border: 1px solid
+    color-mix(in srgb, var(--prio-color, var(--active)) 45%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--prio-color, var(--active)) 12%,
+    transparent
+  );
+  color: var(--prio-color, var(--active));
+  border-radius: 999px;
+  padding: 1px 7px;
+  min-height: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.todo-carried-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(217, 119, 6, 0.14);
+  color: var(--spark);
+  flex-shrink: 0;
+}
+
+.todo-due-chip,
+.todo-status-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+
+.todo-due-chip.is-overdue {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.todo-focus-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.todo-focus-btn.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--on-accent);
+}
+
+.todos-empty-card {
+  padding: 24px 16px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.todos-empty-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.todos-empty-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 760px) {
+  .todos-folder-grid {
+    grid-template-columns: 1fr;
+  }
+}

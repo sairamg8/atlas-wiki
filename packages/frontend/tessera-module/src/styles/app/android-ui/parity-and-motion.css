@@ -1,0 +1,104 @@
+/* Android Parity for Overdue Carryover, River Intel, Tablet Layouts & Reduced Motion */
+
+.app-root.is-android-ui .overdue-banner {
+  border-radius: 16px;
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.app-root.is-android-ui .desk-top-overlay {
+  top: 10px;
+  left: 10px;
+  right: 10px;
+}
+
+.app-root.is-android-ui .overdue-banner-floating {
+  width: 100%;
+  max-width: 100%;
+}
+
+.app-root.is-android-ui .overdue-banner-actions {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.app-root.is-android-ui .android-focus-mini.break-mode,
+.app-root.is-android-ui .android-focus-mini.break-prompt-mode {
+  border-color: color-mix(in srgb, var(--crystal) 45%, var(--border-subtle));
+}
+
+.app-root.is-android-ui .android-focus-dot.break-dot {
+  background: var(--crystal);
+}
+
+.app-root.is-android-ui .river-intel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.app-root.is-android-ui .river-intel-grid > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 380px) {
+  .app-root.is-android-ui .river-intel-grid {
+    grid-template-columns: 1fr;
+  }
+  .app-root.is-android-ui .river-intel-grid > :nth-child(3) {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  :is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui) .android-sheet-panel {
+    max-width: 640px;
+    margin-bottom: 16px;
+    border-radius: 24px;
+    border: 1px solid var(--border-strong);
+  }
+  .app-root.is-android-ui .android-more-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .app-root.is-android-ui .river-intel-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .app-root.is-android-ui .river-intel-grid > :nth-child(3) {
+    grid-column: auto;
+  }
+}
+
+.app-root.is-android-ui .river-intel-card {
+  border-radius: var(--card-radius, 14px);
+  padding: 12px 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-root.is-android-ui .river-metric-value {
+  font-size: var(--text-title);
+}
+
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui) .focus-complete-card {
+  gap: 12px;
+}
+
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui) :is(.focus-complete-primary, .focus-complete-extend-btn, .focus-complete-secondary-btn, .focus-alarm-ringing-bar, .focus-complete-upnext-item) {
+  min-height: 48px;
+  border-radius: var(--btn-radius, 9px);
+}
+
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui) .focus-complete-upnext-item {
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-root.is-android-ui *,
+  .app-root.is-android-ui *::before,
+  .app-root.is-android-ui *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

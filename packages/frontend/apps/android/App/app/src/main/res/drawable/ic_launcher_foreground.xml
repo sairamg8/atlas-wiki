@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Atlas: the Atlas Wiki mark (apps/web icon.svg) without its disc, scaled
+  0.62 around the centre so it sits inside the adaptive-icon safe zone
+  (66dp circle). Ring r=23, core r=9.6, moon r=3.2; the moon's gap in the
+  ring is a background-coloured circle drawn over it.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <path
+      android:pathData="M54,31 A23,23 0 1,0 54,77 A23,23 0 1,0 54,31 Z"
+      android:fillColor="#00000000"
+      android:strokeColor="#FFFFFF"
+      android:strokeWidth="2.2"/>
+  <path
+      android:pathData="M61.84,28.44 A4,4 0 1,0 61.84,36.44 A4,4 0 1,0 61.84,28.44 Z"
+      android:fillColor="#2674D0"/>
+  <path
+      android:pathData="M61.84,29.24 A3.2,3.2 0 1,0 61.84,35.64 A3.2,3.2 0 1,0 61.84,29.24 Z"
+      android:fillColor="#FFFFFF"/>
+  <path
+      android:pathData="M54,44.4 A9.6,9.6 0 1,0 54,63.6 A9.6,9.6 0 1,0 54,44.4 Z"
+      android:fillColor="#FFFFFF"/>
+</vector>

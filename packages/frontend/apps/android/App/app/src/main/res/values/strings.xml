@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Atlas Wiki</string>
+    <string name="title_activity_main">Atlas Wiki</string>
+    <string name="package_name">com.tessera.atlas.app</string>
+    <string name="custom_url_scheme">com.tessera.atlas.app</string>
+</resources>

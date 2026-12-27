@@ -1,0 +1,22 @@
+{
+  "extends": "../../../tsconfig.web.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
+    "emitDeclarationOnly": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": false,
+    "useDefineForClassFields": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "references": [
+    { "path": "../atlas-shared" },
+    { "path": "../atlas-theme" },
+    { "path": "../tessera-core" }
+  ],
+  "include": ["./src"]
+}

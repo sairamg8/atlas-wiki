@@ -1,0 +1,20 @@
+/* Atlas: date-grouped Todos screen */
+.todos-create-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: var(--text-micro);
+  white-space: nowrap;
+}
+.todos-group-empty {
+  margin: 0;
+  padding: 6px 14px 12px;
+  font-size: var(--text-micro);
+  color: var(--text-muted);
+}
+.todos-date-groups
+  .todos-folder-card[data-group-kind='today']
+  .todos-folder-head {
+  font-weight: 600;
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@affine/track",
+  "type": "module",
+  "private": true,
+  "version": "0.27.5",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@affine/debug": "workspace:*",
+    "react": "^19.2.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.1",
+    "vitest": "^4.1.11"
+  }
+}

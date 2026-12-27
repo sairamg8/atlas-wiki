@@ -1,0 +1,15 @@
+# Files where the old names stay on purpose. brand.mjs does not touch them.
+
+# They speak about the AFFiNE project: its releases, its files, its license.
+packages/frontend/apps/electron/resources/atlas-wiki.metainfo.xml
+packages/frontend/apps/electron/src/main/atlas-upstream.ts
+packages/frontend/core/src/desktop/dialogs/setting/general-setting/about/index.tsx
+packages/frontend/core/src/desktop/dialogs/setting/general-setting/about/upstream.tsx
+packages/frontend/core/src/desktop/dialogs/setting/general-setting/backup/import-workspace.tsx
+packages/frontend/core/src/desktop/pages/root/affine-update-prompt.tsx
+
+# They find data that carries an old name: Drive folder, data folder, keyring.
+packages/common/nbstore/src/impls/gdrive/api.ts
+packages/frontend/apps/electron/src/main/index.ts
+packages/frontend/apps/electron/src/main/profile.ts
+packages/frontend/atlas-shared/src/drive.ts

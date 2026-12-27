@@ -1,0 +1,149 @@
+import { Skeleton } from '@affine/component';
+import { useAppSettingHelper } from '@affine/core/components/hooks/affine/use-app-setting-helper';
+import { RootAppSidebar } from '@affine/core/components/root-app-sidebar';
+import { AppSidebarService } from '@affine/core/modules/app-sidebar';
+import {
+  AppSidebarFallback,
+  SidebarSwitch,
+} from '@affine/core/modules/app-sidebar/views';
+import { AppTabsHeader } from '@affine/core/modules/app-tabs-header';
+import { NavigationButtons } from '@affine/core/modules/navigation';
+import { WorkspaceService } from '@affine/core/modules/workspace';
+import {
+  useLiveData,
+  useService,
+  useServiceOptional,
+} from '@toeverything/infra';
+import clsx from 'clsx';
+import {
+  forwardRef,
+  type HTMLAttributes,
+  type PropsWithChildren,
+  type ReactElement,
+} from 'react';
+
+import * as styles from './styles.css';
+
+export const AppContainer = ({
+  children,
+  className,
+  fallback = false,
+  ...rest
+}: PropsWithChildren<{
+  className?: string;
+  fallback?: boolean;
+}>) => {
+  const { appSettings } = useAppSettingHelper();
+
+  const noisyBackground =
+    BUILD_CONFIG.isElectron && appSettings.enableNoisyBackground;
+  const blurBackground =
+    BUILD_CONFIG.isElectron &&
+    environment.isMacOs &&
+    appSettings.enableBlurBackground;
+  return (
+    <div
+      {...rest}
+      className={clsx(styles.appStyle, className, {
+        'noisy-background': noisyBackground,
+        'blur-background': blurBackground,
+      })}
+      data-noise-background={noisyBackground}
+      data-translucent={blurBackground}
+    >
+      <LayoutComponent fallback={fallback}>{children}</LayoutComponent>
+    </div>
+  );
+};
+
+const DesktopLayout = ({
+  children,
+  fallback = false,
+}: PropsWithChildren<{ fallback?: boolean }>) => {
+  const workspaceService = useServiceOptional(WorkspaceService);
+  const isInWorkspace = !!workspaceService;
+  return (
+    <div className={styles.desktopAppViewContainer}>
+      <div className={styles.desktopTabsHeader}>
+        <AppTabsHeader
+          left={
+            <>
+              {isInWorkspace && <SidebarSwitch show />}
+              {isInWorkspace && <NavigationButtons />}
+            </>
+          }
+        />
+      </div>
+      <div className={styles.desktopAppViewMain}>
+        {fallback ? (
+          <AppSidebarFallback />
+        ) : (
+          isInWorkspace && <RootAppSidebar />
+        )}
+        <MainContainer>
+          {children ?? (fallback ? <MainFallback /> : null)}
+        </MainContainer>
+      </div>
+    </div>
+  );
+};
+
+const BrowserLayout = ({
+  children,
+  fallback = false,
+}: PropsWithChildren<{ fallback?: boolean }>) => {
+  const workspaceService = useServiceOptional(WorkspaceService);
+  const isInWorkspace = !!workspaceService;
+
+  return (
+    <div className={styles.browserAppViewContainer}>
+      {fallback ? <AppSidebarFallback /> : isInWorkspace && <RootAppSidebar />}
+      <MainContainer>
+        {children ?? (fallback ? <MainFallback /> : null)}
+      </MainContainer>
+    </div>
+  );
+};
+
+const MAIN_FALLBACK_LINES = ['92%', '78%', '85%', '64%', '88%', '45%'];
+
+/** Atlas: the main area showed nothing while loading; now a doc outline. */
+const MainFallback = () => (
+  <div className={styles.mainFallback} data-testid="main-fallback">
+    <Skeleton variant="rectangular" width="45%" height={32} />
+    <div style={{ height: 12 }} />
+    {MAIN_FALLBACK_LINES.map(width => (
+      <Skeleton key={width} variant="rectangular" width={width} height={14} />
+    ))}
+  </div>
+);
+
+const LayoutComponent = BUILD_CONFIG.isElectron ? DesktopLayout : BrowserLayout;
+
+const MainContainer = forwardRef<
+  HTMLDivElement,
+  PropsWithChildren<HTMLAttributes<HTMLDivElement>>
+>(function MainContainer({ className, children, ...props }, ref): ReactElement {
+  const workspaceService = useServiceOptional(WorkspaceService);
+  const isInWorkspace = !!workspaceService;
+  const { appSettings } = useAppSettingHelper();
+  const appSidebarService = useService(AppSidebarService).sidebar;
+  const open = useLiveData(appSidebarService.open$);
+
+  return (
+    <div
+      {...props}
+      className={clsx(styles.mainContainerStyle, className)}
+      data-is-desktop={BUILD_CONFIG.isElectron}
+      data-transparent={false}
+      data-client-border={appSettings.clientBorder}
+      data-side-bar-open={open && isInWorkspace}
+      data-testid="main-container"
+      ref={ref}
+    >
+      {children}
+    </div>
+  );
+});
+
+MainContainer.displayName = 'MainContainer';

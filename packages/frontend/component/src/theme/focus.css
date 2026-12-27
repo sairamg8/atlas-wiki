@@ -1,0 +1,22 @@
+/*
+ * A keyboard focus that can be seen, for every control that has none of its own.
+ * global.css removes the outline of the browser from buttons. `:where` keeps
+ * the weight of one class, so a component can still draw its own.
+ */
+:where(
+  button,
+  a,
+  summary,
+  [role='button'],
+  [role='checkbox'],
+  [role='link'],
+  [role='option'],
+  [role='radio'],
+  [role='slider'],
+  [role='switch'],
+  [role='tab'],
+  [role='treeitem']
+):focus-visible {
+  outline: 2px solid var(--affine-primary-color);
+  outline-offset: -2px;
+}

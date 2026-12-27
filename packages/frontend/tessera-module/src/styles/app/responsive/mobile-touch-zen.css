@@ -1,0 +1,229 @@
+/* Split from mobile-touch.css (imported right before it): the rest of the <=640px phone rules,
+   then <=390px and short-window rules. Same media query, same order, so the cascade is unchanged. */
+
+@media (max-width: 640px) {
+  .view-title {
+    font-size: var(--text-headline);
+    line-height: 1.25;
+  }
+  .mobile-table-list {
+    gap: 8px;
+  }
+  .mobile-group-header {
+    font-size: var(--text-meta);
+    padding: 7px 4px 0;
+  }
+  .mobile-note-card {
+    padding: 10px 12px 10px 4px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .mobile-status-check {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .mobile-note-title {
+    font-size: var(--text-body);
+    line-height: 1.35;
+  }
+  .mobile-note-excerpt {
+    font-size: var(--fs-secondary);
+    line-height: 1.45;
+  }
+  .vitality-pill {
+    font-size: var(--text-meta);
+    padding: 4px 9px;
+  }
+  .status-select,
+  .focus-btn {
+    font-size: var(--text-meta);
+    padding: 7px 10px;
+  }
+  .key-badge {
+    font-size: var(--text-meta);
+  }
+  .jira-group-row td {
+    font-size: var(--text-meta);
+  }
+  .pagination-bar {
+    padding: 9px 10px;
+    justify-content: center;
+    gap: 8px;
+  }
+  .popover-menu {
+    max-width: calc(100vw - 20px);
+  }
+  .popover-menu button {
+    min-height: 44px;
+    font-size: var(--fs-secondary);
+  }
+  .desk-top-overlay {
+    left: 10px;
+    right: 10px;
+    top: 10px;
+  }
+  .desk-tabs-bar {
+    left: auto;
+    right: auto;
+    top: auto;
+  }
+  .desk-hud {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100% - 20px);
+  }
+  .desk-hud > div {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+  .board-mobile-complete {
+    display: inline-flex;
+  }
+  .mobile-complete-btn,
+  .mobile-complete-state {
+    flex: 1 1 100%;
+  }
+  .toast-pill {
+    left: 12px;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+  }
+  .scroll-view.settings-scroll-host {
+    padding: 18px 14px calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  .settings-view {
+    gap: 16px;
+  }
+  .theme-choice {
+    min-height: 44px;
+    padding: 8px 11px;
+    font-size: var(--fs-secondary);
+  }
+  .zen-sheet {
+    inset: 0;
+    width: auto;
+    border-radius: 0;
+    border: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .atlas-shell .zen-sheet {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .zen-sheet input[type='text'],
+  .zen-sheet textarea,
+  .zen-sheet select {
+    font-size: 16px;
+  }
+  .zen-two-col {
+    grid-template-columns: 1fr;
+  }
+  .app-root.has-zen-editor .top-chrome {
+    display: none;
+  }
+  .zen-header {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .zen-sheet-content {
+    padding: 14px;
+    gap: 12px;
+  }
+  .zen-title-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 0;
+    font-size: var(--text-headline);
+    line-height: 1.25;
+  }
+  .zen-body-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .zen-body-label {
+    font-size: var(--fs-secondary);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .zen-description {
+    min-height: 260px;
+    padding: 14px;
+    font-size: var(--doc-font-size);
+    line-height: 1.65;
+  }
+  .zen-focus-strip {
+    padding: 10px;
+    gap: 10px;
+  }
+  .zen-title-error {
+    color: var(--danger);
+    font-size: var(--fs-secondary);
+    line-height: 1.4;
+  }
+  .zen-draft-meta {
+    display: none;
+  }
+  .zen-accent-swatch {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .zen-accent-dot {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (max-width: 390px) {
+  .brand-name {
+    display: none;
+  }
+}
+
+/* Short windows and non-touch landscape viewports leave too little room below
+   the workspace header for the task editor. Let the open draft claim the full
+   height and scroll its header with the fields. */
+@media (max-height: 500px) {
+  .app-root.has-zen-editor .top-chrome {
+    display: none;
+  }
+  .zen-sheet {
+    top: 0;
+    bottom: 0;
+    border-radius: 0;
+    overflow-y: auto;
+  }
+  .zen-header {
+    max-height: none;
+    overflow: visible;
+    padding: 6px 10px;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .zen-header-row {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .zen-sheet-content {
+    flex: none;
+    overflow: visible;
+    padding-top: 6px;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 960px) {
+  .zen-sheet {
+    inset: 0;
+    width: auto;
+    border: none;
+  }
+}

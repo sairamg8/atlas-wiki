@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<component type="desktop-application">
+  <id>atlas-wiki</id>
+  <name>Atlas Wiki</name>
+  <summary>Notes, canvas, todos and habits</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <url type="homepage">https://github.com/sairamg8/tessera-atlas-releases</url>
+  <developer id="app.atlas.wiki">
+    <name>Atlas Wiki</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Office</category>
+  </categories>
+  <keywords>
+    <keyword>notes</keyword>
+    <keyword>canvas</keyword>
+    <keyword>todos</keyword>
+    <keyword>habits</keyword>
+  </keywords>
+  <recommends>
+    <display_length compare="ge">800</display_length>
+  </recommends>
+  <provides>
+    <mediatype>x-scheme-handler/atlas-wiki</mediatype>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>tablet</control>
+    <control>touch</control>
+  </supports>
+  <description>
+    <p>Atlas Wiki keeps docs, a canvas, todos and habits in one place.</p>
+    <ul>
+      <li>Everything is stored on your computer and works offline</li>
+      <li>Your own Google Drive keeps your computers and phones the same</li>
+      <li>Todos with reminders and a focus timer, habits with streaks</li>
+    </ul>
+    <p>Atlas Wiki is built on AFFiNE by toeverything (MIT license).</p>
+  </description>
+  <launchable type="desktop-id">atlas-wiki.desktop</launchable>
+</component>

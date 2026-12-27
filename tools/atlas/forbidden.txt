@@ -1,0 +1,11 @@
+# Atlas fork: patterns that must never come back in shipped frontend code after an upstream
+# sync. Format: <extended regex><TAB><why>. Checked by tools/atlas/upstream-sync.sh check.
+@sentry/	telemetry removed (REMOVED.md section 1)
+mixpanel	telemetry removed (section 1)
+@affine/core/blocksuite/ai	AI removed (section 2)
+@affine/core/modules/ai-button	AI removed (section 2)
+workspace-indexer-embedding	AI removed (section 2)
+enable_ai	AI feature flags removed (section 2)
+https://(app|insider|ai)\.affine\.pro	AFFiNE cloud endpoints (section 3)
+affine\.pro/(download|blog|terms|privacy|redirect)	AFFiNE links (section 7)
+'pro\.affine\.	AFFiNE app ids (section 7)

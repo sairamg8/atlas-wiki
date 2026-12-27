@@ -1,0 +1,216 @@
+# Known bugs and open checks
+
+State: 27 December 2026. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
+
+How to use it: fix a bug with a test that fails on the old code, then delete its line here and name the ID in the commit. Numbers with `#` are records in the shared memory (`mem read 496`).
+
+## Open bugs
+
+No confirmed open bugs from the completed checks. See the [sweep handoff](sweep/HANDOFF.md) for remaining work.
+
+## Suspicions of the sweep, not checked yet
+
+Seen in passing on 25 December and not confirmed. Check each one with its row in the [checklist](sweep/README.md).
+
+- **CA8 Mouse** Several selected canvases can only go to Trash, there is no "Move". The bar says "2 doc(s) selected". Needs a decision.
+- **CA4 Mouse** The menu of a row on the Canvas page has no "Rename", the menu in the header has it.
+
+## To check on a real phone, with a real Google account
+
+Everything below is covered by tests with a simulated phone, clock and Drive, but has not run for real (#493, #667).
+
+Confirmed on 24 December on a Samsung phone with Android 17, with the packages of `39ca476ef0`, `96824e176f` and `2d3e741b1b`:
+
+- The update over the installed app kept the notes, the todos and the Google sign-in, and sync ended with "Synced".
+- A reminder rang at the exact second with the app closed, and also with the phone locked. A late one said when the todo was due. It rang for 45 seconds and then stayed without sound.
+- Snooze rang again 10 minutes later and Done ticked the todo off, both with the app closed.
+- A reminder played the soft tone of Atlas for 45 seconds, not the sound of the phone. It still vibrates. Its notification went away when the todo was completed in the app.
+- The close button of a message removed it at once.
+- The focus timer ended on time with sound, vibration and its notification. Keep Going and Stop worked.
+- The page came back by itself about 5 seconds after its process was ended (X14).
+
+New with the last hunt:
+
+- [ ] **L1** Habit alarms and a repeating todo still ring after more than a week without opening Atlas. Look at "Pause app activity if unused" in Android's settings of the app: Android stops all alarms of an app that was not opened for months.
+- [ ] **L1** The notification of yesterday is replaced by the one of today. Done and Snooze on it work with the app closed.
+- [ ] **L7** With the tone "Device Default Alarm" a reminder rings with the alarm sound of the phone, and it stops after 45 seconds.
+- [ ] **L9** Back on a changed habit form asks "Discard changes?". Back again keeps the text.
+- [ ] **L12** A workspace with a long Telugu name shows its name on a second device.
+
+New with the hunt of 25 December:
+
+- [ ] **A1** Change from Wi-Fi to mobile data while the Google sign-in page is open. The sign-in still ends well.
+- [ ] **A3** "Download" of a file in a table column puts it into Downloads.
+- [ ] **H6** Snooze a habit alarm a few minutes before midnight. It rings once more after midnight.
+- [ ] Update from Tessera Atlas 1.0.2 to 1.1.0 over the installed app: notes, todos and the Google sign-in are still there.
+
+Still open:
+
+- [ ] **#492** The start page stays below the status bar. The layout was fixed on 20 December (`7d5724db2d`) and not looked at on a screen since.
+- [ ] The notification of a todo goes away when the todo is completed on the computer.
+- [ ] Focus timer: a restart of the phone in the middle.
+- [ ] Alerts refused twice: "Allow Alerts" opens the settings page of the app.
+- [ ] Two Google accounts: each has its own todos and workspaces. Signing in to the second never uploads data of the first.
+- [ ] Sync on mobile data and on Wi-Fi, also with a file over 5 MB.
+- [ ] A journal of the same day on two devices.
+- [ ] Android 8, the lowest version: the app starts. The native library is built for it and needs no function that Android 8 lacks (read from the file, not tried).
+
+## To check on the computer
+
+- [ ] Import and export with real Markdown, HTML, Notion and PDF files.
+- [ ] Google sign-in and `affine:` links in the installed rpm and deb, not only in the development build (E12).
+- [ ] **L10** Two tabs with two workspaces: Done on a habit alarm in one tab ticks the habit in the other one at once.
+- [ ] The update prompt of the installed package, from one version to the next. Also from 1.0.2 to 1.1.0, where the app has to be started once by hand.
+- [ ] **E1** Start Atlas while the keyring is locked, for example with automatic login. A message says so, and after unlocking and a restart Drive works without a new sign-in.
+- [ ] **E5**, **E9**, **E10** The window that offers a restart when the helper process ended, Ctrl+W without a tray icon, a middle click on the last tab.
+
+## Limits we accept
+
+They cost more to change than they hurt. Reopen one if it bothers you.
+
+- **Languages:** the focus is English. Faults of other languages and of right-to-left layout are not looked for and not fixed for now (decision of 25 December). What was fixed before stays.
+
+- **Old damage is not repaired:** pages that turned into canvases (C3), Trash rows that were doubled (W3), notes that an earlier account switch left different until their next edit (D1, D2). A workspace deleted with an older version comes back once (W2).
+- **D4** A half-finished upload starts again after a restart of the app.
+- **T2** Todo changes wait while an attachment transfers.
+- **F1** If two tabs save within about 100 ms, the last one wins.
+- **W1** Files of a deleted table column stay "in use", because AFFiNE keeps the cells in the doc.
+- **#496** A device takes over Drive's time only when it syncs. Edits made with a wrong clock that was set right before the sync keep the wrong time.
+- **N3** A loop of empty canvas folders shows in Folders.
+- **D13** Both devices need the current version. A file that is also used by a duplicated note can be removed by a waiting delete.
+- **A7** Alarms and reminders on Android need WebView 83 (2020) or newer.
+- **L1** A todo that repeats monthly gets 30 dates, so it ends after 30 months without Atlas. If the clock of the computer was far ahead while Atlas ran, its reminders come back only after a restart of Atlas (read in the code, not tried).
+- **L2** A time that is added to a habit on a finished day starts tomorrow.
+- **L11** The ticks of habits that were deleted before this fix stay in the database. So does a single tick that another device makes offline after the deletion.
+- **L13** With a full localStorage, a press on a habit of a workspace that is not open is lost if the app is closed before that workspace is opened.
+- **Canvas snapshots** do not say that they are canvases. The import takes a doc without a note that a page shows as a canvas, so a canvas with a note copied from a page comes back as a page.
+
+## Verified on December 27
+
+- **SH3 Offline** Unknown documents waited indefinitely for Drive. [Missing and deleted links](https://github.com/sairamg8/atlas-affine/actions/runs/52075824725/job/161020872120) now offer a way back offline, with a fresh check when connectivity returns.
+
+- **SH3 Offline** The worker refreshed Drive before returning a queued deletion. [The offline delete completed](https://github.com/sairamg8/atlas-affine/actions/runs/52074295484/job/161015989442) after skipping that refresh, allowing the caller to persist the pending deletion.
+
+- **SH1 Full** Workspace creation silently ignored refused workspace list writes and showed an empty disk error. [Both quota checks](https://github.com/sairamg8/atlas-affine/actions/runs/52071311144/job/161006557978) now show the storage error, preserve the name and reopen the workspace after retry.
+
+- **SH2 Restart** The web onboarding route led to an Electron-only screen with no working exit. [CI confirmed](https://github.com/sairamg8/atlas-affine/actions/runs/52067321871/job/160993853583) that it returned to the workspace and preserved the first note.
+- **HA2 Width** The day list passed at 390 × 400 with reminders off for the layout fixtures. HA8 tested active reminders separately. The earlier Water overlay was not reproduced with this setup.
+
+- **SH2 and DO24 Restart** [Reloading with unsaved edits](https://github.com/sairamg8/atlas-affine/actions/runs/52065709226/job/160988711786) now warns before leaving. Cancelling keeps the writer alive. The first note and journal survived the second reload.
+
+- **CA23 Width** Template tabs were clipped. [All six sizes passed](https://github.com/sairamg8/atlas-affine/actions/runs/52058146077/job/160964667030), including paging to Templates on narrow toolbars.
+
+- **DO18 Two** Interleaved edits could leave search text inside another device’s words. Both devices kept both words and both links in [eight concurrent trials](https://github.com/sairamg8/atlas-affine/actions/runs/52056749922/job/160960236827).
+
+## Fixed on December 26
+
+[Browser and unit checks](https://github.com/sairamg8/atlas-affine/actions/runs/51921106962) passed for the following fixes. DO18 passed four trials here but failed again in the next run.
+
+- **SY1 Mouse** Copy code reported success before the clipboard accepted the code, even on refusal.
+- **TO3 Text** Pasting a title longer than 240 characters silently cut it short.
+- **TO41** Two reminders due together replaced the first message and its Snooze action.
+- **TO42** A reminder appeared without saying that browser notifications were denied.
+
+[Follow-up browser checks](https://github.com/sairamg8/atlas-affine/actions/runs/51954455395) passed for two more fixes.
+
+- **HA9 Keys** Closing the new habit form lost keyboard focus.
+- **TO3 and TO4 Width** The bottom navigation covered Quick Add and priority controls at 390 × 400.
+
+[Browser and unit checks](https://github.com/sairamg8/atlas-affine/actions/runs/51955888716) passed for these cases.
+
+- **TO5 Width** Create covers Start focus on a task at 390 × 844.
+- **ED29 Keys** Ctrl+Shift+Z does nothing while CapsLock is on.
+- **SH9 Width** The sidebar stays closed after the window was narrower than 768 and is wide again.
+- **SH33 Two** The template settings are saved as one value, so two devices that change two settings may lose one.
+- **CA5, CA7 Keys** "Move to folder" in the menu of a canvas folder: the arrow keys and Enter did not move the folder.
+
+[Full storage and undo regressions](https://github.com/sairamg8/atlas-affine/actions/runs/51957465449) passed.
+
+- **SH36 Full** The persistent save warning blocked dialog controls on a short screen.
+- **CA26 Mouse** Deleting a new mind map immediately also undid its creation in a single undo step.
+
+## Fixed in the complete sweep
+
+Found with the [checklist](sweep/README.md) since 25 December. High: data can be lost or the app cannot be used.
+
+| Row          | What went wrong                                                                                                                                          | How bad |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| SY10         | Two devices change one database: cells, options, columns or views of one side were lost                                                                  | high    |
+| SY14         | Tags made or changed on two devices at the same time: those of one device were lost                                                                      | high    |
+| SY11         | Two devices upload todos in the same second: the edit of the first one was lost                                                                          | high    |
+| SY1 Full     | A full localStorage (about 5 MB, mostly todos) replaced every page with an error                                                                         | high    |
+| ED11 Full    | A picture added with a full disk and without Drive was lost, and no message said so                                                                      | high    |
+| TO12 Two     | Two devices upload in the same second: the older edit of a todo was lost if both changed that todo                                                       | high    |
+| TO28 Two     | A whiteboard open on two devices never showed the other one's shapes, and both uploaded without end                                                      | high    |
+| DO7 Two      | Two devices make or change collections at the same time: those of one device were lost, copied, or came back after a delete                              | high    |
+| SY12         | A doc deleted for good on another device stayed open and took text that was lost                                                                         | medium  |
+| SY28         | A picture deleted by hand on Drive was never uploaded again, a new device showed "Image not found"                                                       | medium  |
+| ED11 Two     | A picture that another device added came only after a restart, or showed "not found" until a reload                                                      | medium  |
+| ED13 Mouse   | "/" and "Link": Enter after a typed address made a new doc with that name, no link                                                                       | medium  |
+| ED6 Mouse    | A typed mail address became a link to a website; a full stop after an address was part of the link                                                       | medium  |
+| TO10 Keys    | Enter and the arrow keys did nothing in "Jump or Run"                                                                                                    | medium  |
+| TO21 Two     | One focus stopped on two devices was counted twice in the logged time                                                                                    | medium  |
+| TO33 Full    | With a full localStorage "Auto-carry forward" went back to its old value after a restart                                                                 | medium  |
+| CA19 Keys    | After placing a mind map the keys did nothing until the next click: Escape, Delete, Undo and all tool keys                                               | medium  |
+| CA31 Mouse   | On a canvas a menu of the header closed as soon as the mouse left it for a moment, so "Export to Snapshot" could not be reached                          | medium  |
+| DO8 Mouse    | The dialog of a collection forgot the chosen docs after a look at "Rules", or when another device changed the collection                                 | medium  |
+| DO16 Keys    | In the tag editor, typing a name and Enter did nothing                                                                                                   | medium  |
+| DO6 Mouse    | "Save" with the list of values still open saved the collection without its filter                                                                        | medium  |
+| SY22         | A damaged file on Drive was shown as "invalid_binary"                                                                                                    | low     |
+| SY1 Keys     | Tab moved through many buttons without showing where it was                                                                                              | low     |
+| SY3 Offline  | A file deleted offline stayed on Drive until the next start                                                                                              | low     |
+| SY3 Keys     | Tab moved over checkboxes without showing where it was, and a disabled one could be ticked                                                               | low     |
+| SY25         | The message about a full disk ended with "Unknown error"                                                                                                 | low     |
+| ED18 Keys    | Enter in the title of a database row added an empty line; every other column confirms                                                                    | low     |
+| ED23 Text    | The page of a new database row showed an empty gap where the title goes                                                                                  | low     |
+| ED6 Text     | The link of a typed "www.b.dev" pointed to nowhere in an exported page                                                                                   | low     |
+| ED36 Full    | The message about a full disk came up to 12 seconds late                                                                                                 | low     |
+| ED24 Text    | The search window showed extra letters in a result with a word that appears twice                                                                        | low     |
+| CA23 Text    | Words of a template broke in the middle ("Wh-o") when the font was a little wider on this computer                                                       | low     |
+| CA23 Keys    | Escape did not close the template window                                                                                                                 | low     |
+| CA27 Restart | The position on a canvas was lost when the page or the app closed with the canvas open                                                                   | low     |
+| DO25 Two     | The journal panel still listed and counted docs that were already in Trash, and missed new changes                                                       | low     |
+| DO18 Mouse   | "Mention Members" with a spinner flashed in every "@" search                                                                                             | low     |
+| DO6 Text     | The button of the filter bar said "save" instead of "Save"                                                                                               | low     |
+| DO26 Two     | An open journals page kept saying "No journal for this day" after that journal arrived from another device; in a split view the wrong half could open it | low     |
+| DO22 Two     | The page of an attachment did not notice that another device renamed or deleted the file                                                                 | low     |
+
+## Fixed on 24 December, after the hunts
+
+| What went wrong                                                                                           | Commit                                                                          |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| All findings of the cloud hunt: X1 to X14                                                                 | see below                                                                       |
+| A2 and the low findings of 23 December                                                                    | see below                                                                       |
+| #566 Links to Todos, Journals, Home and Settings were read as links to a doc                              | `a23fbec661`                                                                    |
+| #565 A red test waited for a request to an AFFiNE server that Atlas never sends                           | `0363b53921`                                                                    |
+| Export in split view took the left side, whichever side asked                                             | `abc4ac62e1`                                                                    |
+| Ctrl+Shift+O with a closed sidebar opened the workspace menu outside the window                           | `a3cce6f31d`                                                                    |
+| The snapshot of a canvas came back as a page                                                              | `77e66953e2`                                                                    |
+| A workspace renamed offline kept its old name on Drive                                                    | `aca7e8b720`                                                                    |
+| With several Todos tabs each one rang, and the silence button stopped only its own                        | `d71a0dc548`                                                                    |
+| A snoozed reminder on Android moved with the time zone                                                    | `b387e44d5b`                                                                    |
+| D3 An unused file deleted while signed out of Google came back                                            | `ba8a1505d9`                                                                    |
+| A4 A button on the focus notification, pressed before the todos were loaded, was lost                     | `74569a5bb6`                                                                    |
+| Aligning selected blocks reported failure although it worked, so the key went to other handlers too       | `52c94e9562`                                                                    |
+| #496 A device with a wrong clock won with its older text when two devices edited the same field of a todo | `494a5bb82f`                                                                    |
+| D6 A note that could not be downloaded restarted the sync of its whole workspace again and again          | `7cc50d7b0a`                                                                    |
+| T8 to T17 Snooze on an old Android notification of a completed todo rang once more                        | `bc940a753e`                                                                    |
+| T8 to T17 A carried "ring until done" todo rang as soon as Atlas opened after a day without it            | `bc940a753e`                                                                    |
+| F5 Complete on the Android focus notification did not start the next task                                 | `bc940a753e`                                                                    |
+| F3 Time up on one day, more time on the next: all minutes counted for the first day                       | `bc940a753e`                                                                    |
+| N1, N4 A copied address with `                                                                            | ` got a backslash, and a heading or list item selected as a block lost its mark | `24eea606c9` |
+
+Commits of the takeover from the cloud branch:
+
+| Commit       | Findings                                   |
+| ------------ | ------------------------------------------ |
+| `250e9e9981` | X1, X2, X3, X4, X13: data loss             |
+| `bea52ea687` | D10                                        |
+| `de4861eaa1` | X5, X6                                     |
+| `fd32e07df4` | X14                                        |
+| `2bd44b1718` | X7, smaller apps                           |
+| `5406b60814` | X8, X9, X10, X11, X12                      |
+| `32bd8ac7d7` | E5, E6, E7, E8, E10, E11, E12, U2, U3, A10 |
+| `32d3641c83` | A2, A8, A9, A11, A12, A13, A14             |
+| `7c21bb8585` | D9, D11, E9                                |
+| `82b3e6515d` | C8, C9, C10                                |

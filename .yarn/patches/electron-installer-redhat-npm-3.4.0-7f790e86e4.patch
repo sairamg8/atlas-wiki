@@ -1,0 +1,13 @@
+diff --git a/resources/spec.ejs b/resources/spec.ejs
+index e07a8a3dac52b7ac5e165d203bc26d0ac336c6ec..3bdd556694619e6dfd253c7fb1287063aa42b540 100644
+--- a/resources/spec.ejs
++++ b/resources/spec.ejs
+@@ -24,7 +24,7 @@ print('\n\n\n') }
+ 
+ %>%install
+ mkdir -p %{buildroot}/usr/
+-cp <%= process.platform === 'darwin' ? '-R' : '-r' %> usr/* %{buildroot}/usr/
++cp -r %{_topdir}/BUILD/usr/* %{buildroot}/usr/
+ 
+ 
+ %files

@@ -1,0 +1,31 @@
+import { useTheme } from 'next-themes';
+import type { ReactNode } from 'react';
+
+import dotBgDark from './assets/dot-bg.dark.png';
+import dotBgLight from './assets/dot-bg.light.png';
+import * as styles from './index.css';
+
+export const AffineOtherPageLayout = ({
+  children,
+}: {
+  children: ReactNode;
+}) => {
+  const { resolvedTheme } = useTheme();
+  const backgroundImage =
+    resolvedTheme === 'dark' && dotBgDark ? dotBgDark : dotBgLight;
+
+  return (
+    <div
+      className={styles.root}
+      style={{ backgroundImage: `url(${backgroundImage})` }}
+    >
+      {/* Atlas fork: no header with AFFiNE's logo, website links and download
+          button. */}
+      {BUILD_CONFIG.isElectron ? (
+        <div className={styles.draggableHeader} />
+      ) : null}
+
+      {children}
+    </div>
+  );
+};

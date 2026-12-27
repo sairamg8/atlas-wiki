@@ -1,0 +1,192 @@
+# Atlas fork: directories removed on purpose. The upstream sync deletes any file that
+# upstream adds or changes under these prefixes (one prefix per line, from repo root).
+# Keep in step with docs/atlas/REMOVED.md.
+
+# Shared server/client native code and AFFiNE sign-in challenges (section 3)
+packages/common/native/
+packages/frontend/native/src/hashcash.rs
+packages/frontend/apps/electron/src/main/ui/challenge.ts
+packages/frontend/apps/android/src/plugins/hashcash/
+packages/frontend/apps/android/App/app/src/main/java/app/affine/pro/plugin/HashCashPlugin.kt
+
+# AI (REMOVED.md section 2)
+packages/frontend/core/src/blocksuite/ai/
+packages/frontend/core/src/blocksuite/view-extensions/ai/
+packages/frontend/core/src/blocksuite/store-extensions/ai/
+packages/frontend/core/src/modules/ai-button/
+packages/frontend/core/src/modules/workspace-indexer-embedding/
+packages/frontend/core/src/__tests__/ai/
+packages/frontend/core/src/desktop/pages/workspace/chat/
+packages/frontend/core/src/desktop/components/ai-island/
+packages/frontend/core/src/modules/peek-view/view/ai-chat-block-peek-view/
+packages/frontend/core/src/components/affine/ai-onboarding/
+packages/frontend/apps/android/src/plugins/ai-button/
+packages/frontend/core/src/desktop/dialogs/setting/workspace-setting/byok/
+
+# Sign-in, cloud, sharing, billing (section 3)
+packages/frontend/core/src/desktop/pages/auth/
+packages/frontend/core/src/desktop/pages/invite/
+packages/frontend/core/src/desktop/pages/expired/
+packages/frontend/core/src/desktop/pages/open-app/
+packages/frontend/core/src/desktop/pages/subscribe/
+packages/frontend/core/src/desktop/pages/upgrade-success/
+packages/frontend/core/src/desktop/pages/upgrade-to-team/
+packages/frontend/core/src/desktop/pages/ai-upgrade-success/
+packages/frontend/core/src/desktop/dialogs/setting/account-setting/
+packages/frontend/core/src/desktop/dialogs/setting/general-setting/plans/
+packages/frontend/core/src/desktop/dialogs/setting/general-setting/billing/
+packages/frontend/core/src/desktop/dialogs/setting/general-setting/notifications/
+packages/frontend/core/src/desktop/dialogs/setting/workspace-setting/billing/
+packages/frontend/core/src/desktop/dialogs/setting/workspace-setting/license/
+packages/frontend/core/src/desktop/dialogs/setting/workspace-setting/members/
+packages/frontend/core/src/desktop/dialogs/setting/workspace-setting/integration/
+packages/frontend/core/src/desktop/dialogs/setting/star-affine-modal/
+packages/frontend/core/src/components/workspace-selector/user-with-workspace-list/add-server/
+packages/frontend/core/src/blocksuite/block-suite-header/menu/history-tips-modal/
+
+# Platforms and backend removed from this fork
+packages/frontend/apps/ios/
+packages/frontend/admin/
+packages/backend/server/
+blocksuite/docs-site/
+
+# Everything else this fork deleted on purpose (cloud, AI, billing, server, mobile UI,
+# their tests and tooling). Directories with nothing left in the fork, else exact files.
+# Without these, an AFFiNE change to a deleted file stops the merge as a
+# modify/delete conflict (first seen with AFFiNE v0.27.5-beta.7 on packages/backend/native).
+.docker/
+.github/workflows/build-images.yml
+.github/workflows/copilot-test-automatically.yml
+.github/workflows/copilot-test.yml
+.render/
+packages/backend/
+packages/frontend/apps/android/App/app/src/main/java/app/affine/pro/AuthInitializer.kt
+packages/frontend/apps/android/App/app/src/main/java/app/affine/pro/utils/logger/CrashlyticsTree.kt
+packages/frontend/apps/android/App/app/src/main/res/mipmap-hdpi/ic_launcher.webp
+packages/frontend/apps/android/App/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp
+packages/frontend/apps/android/App/app/src/main/res/mipmap-mdpi/ic_launcher.webp
+packages/frontend/apps/android/App/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp
+packages/frontend/apps/android/App/app/src/main/res/mipmap-xhdpi/ic_launcher.webp
+packages/frontend/apps/android/App/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp
+packages/frontend/apps/android/App/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp
+packages/frontend/apps/android/App/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp
+packages/frontend/apps/android/App/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp
+packages/frontend/apps/android/App/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp
+packages/frontend/apps/electron/resources/app-update.yml
+packages/frontend/apps/electron/src/main/updater/
+packages/frontend/apps/electron/test/main/mocks/
+packages/frontend/apps/electron/test/main/updater.spec.ts
+packages/frontend/core/public/imgs/app-icon-beta.ico
+packages/frontend/core/public/imgs/app-icon-canary.ico
+packages/frontend/core/public/imgs/app-icon-internal.ico
+packages/frontend/core/public/imgs/app-icon-stable.ico
+packages/frontend/core/src/__tests__/oauth-flow.spec.ts
+packages/frontend/core/src/commands/affine-updates.tsx
+packages/frontend/core/src/components/affine/auth/style.css.ts
+packages/frontend/core/src/components/affine/auth/user-plan-button.tsx
+packages/frontend/core/src/components/affine/page-history-modal/
+packages/frontend/core/src/components/affine/subscription-landing/
+packages/frontend/core/src/components/atoms/page-history.ts
+packages/frontend/core/src/components/hooks/affine/use-ai-chat-config.ts
+packages/frontend/core/src/components/hooks/affine/use-ai-specs.ts
+packages/frontend/core/src/components/hooks/affine/use-ai-subscribe.ts
+packages/frontend/core/src/components/hooks/affine/use-enable-ai.ts
+packages/frontend/core/src/components/hooks/affine/use-subscription-notify.tsx
+packages/frontend/core/src/components/hooks/use-app-updater.ts
+packages/frontend/core/src/components/over-capacity/
+packages/frontend/core/src/components/root-app-sidebar/invite-members-button.tsx
+packages/frontend/core/src/components/root-app-sidebar/updater-button.tsx
+packages/frontend/core/src/components/root-app-sidebar/user-info/
+packages/frontend/core/src/components/workspace-selector/user-with-workspace-list/user-account/
+packages/frontend/core/src/desktop/dialogs/create-workspace/server-selector.css.ts
+packages/frontend/core/src/desktop/dialogs/create-workspace/server-selector.tsx
+packages/frontend/core/src/desktop/dialogs/setting/general-setting/about/update-check-section.tsx
+packages/frontend/core/src/desktop/dialogs/setting/workspace-setting/preference/ai.tsx
+packages/frontend/core/src/desktop/dialogs/setting/workspace-setting/preference/enable-cloud.tsx
+packages/frontend/core/src/desktop/dialogs/setting/workspace-setting/preference/sharing.tsx
+packages/frontend/core/src/desktop/dialogs/setting/workspace-setting/storage/workspace-quota.tsx
+packages/frontend/core/src/desktop/pages/workspace/detail-page/tabs/analytics.css.ts
+packages/frontend/core/src/desktop/pages/workspace/detail-page/tabs/analytics.tsx
+packages/frontend/core/src/desktop/pages/workspace/detail-page/tabs/analytics.utils.spec.ts
+packages/frontend/core/src/desktop/pages/workspace/detail-page/tabs/analytics.utils.ts
+packages/frontend/core/src/desktop/pages/workspace/detail-page/tabs/chat.css.ts
+packages/frontend/core/src/desktop/pages/workspace/detail-page/tabs/chat.tsx
+packages/frontend/core/src/mobile/components/user-plan-tag/
+packages/frontend/core/src/mobile/dialogs/setting/subscription/
+packages/frontend/core/src/mobile/dialogs/setting/user-profile/
+packages/frontend/core/src/mobile/dialogs/setting/user-usage/
+packages/frontend/core/src/mobile/pages/auth.tsx
+packages/frontend/core/src/mobile/pages/sign-in.tsx
+packages/frontend/core/src/mobile/pages/workspace/detail/page-header-share-button.tsx
+packages/frontend/core/src/modules/app-sidebar/views/app-download-button/
+packages/frontend/core/src/modules/app-sidebar/views/app-updater-button/
+packages/frontend/core/src/modules/app-sidebar/views/open-in-app-card/
+packages/frontend/core/src/modules/cloud/entities/invoices.ts
+packages/frontend/core/src/modules/cloud/entities/subscription-prices.ts
+packages/frontend/core/src/modules/cloud/entities/subscription.spec.ts
+packages/frontend/core/src/modules/cloud/entities/subscription.ts
+packages/frontend/core/src/modules/cloud/entities/user-copilot-quota.ts
+packages/frontend/core/src/modules/cloud/entities/user-quota.spec.ts
+packages/frontend/core/src/modules/cloud/entities/user-quota.ts
+packages/frontend/core/src/modules/cloud/entities/workspace-invoices.ts
+packages/frontend/core/src/modules/cloud/entities/workspace-subscription.ts
+packages/frontend/core/src/modules/cloud/services/invoices.ts
+packages/frontend/core/src/modules/cloud/services/selfhost-generate-license.ts
+packages/frontend/core/src/modules/cloud/services/selfhost-license.ts
+packages/frontend/core/src/modules/cloud/services/subscription.ts
+packages/frontend/core/src/modules/cloud/services/user-copilot-quota.ts
+packages/frontend/core/src/modules/cloud/services/user-quota.ts
+packages/frontend/core/src/modules/cloud/services/workspace-invoices.ts
+packages/frontend/core/src/modules/cloud/services/workspace-subscription.ts
+packages/frontend/core/src/modules/cloud/stores/invoices.ts
+packages/frontend/core/src/modules/cloud/stores/selfhost-generate-license.ts
+packages/frontend/core/src/modules/cloud/stores/selfhost-license.ts
+packages/frontend/core/src/modules/cloud/stores/subscription.ts
+packages/frontend/core/src/modules/cloud/stores/user-copilot-quota.ts
+packages/frontend/core/src/modules/cloud/stores/user-quota.ts
+packages/frontend/core/src/modules/paywall/
+packages/frontend/core/src/modules/quota/
+packages/frontend/core/src/modules/share-menu/
+packages/frontend/track/src/__tests__/tracker.spec.ts
+packages/frontend/track/src/state.ts
+render.yaml
+tests/affine-cloud-copilot/
+tests/affine-cloud/
+tests/affine-desktop-cloud/
+tests/kit/src/utils/cloud.ts
+tools/copilot-result/
+tools/revert-update/
+
+# Pictures and videos that nothing shows (REMOVED.md section 9)
+packages/frontend/core/public/imgs/screenshot1.png
+packages/frontend/core/public/imgs/screenshot2.png
+packages/frontend/core/public/imgs/screenshot3.png
+packages/frontend/core/public/onboarding/
+packages/frontend/core/public/static/047ebf2c9a5c7c9d8521c2ea5e6140ff7732ef9e28a9f944e9bf3ca4.png
+packages/frontend/core/public/static/1326bc48553a572c6756d9ee1b30a0dfdda26222fc2d2c872b14e609.gif
+packages/frontend/core/public/static/27f983d0765289c19d10ee0b51c00c3c7665236a1a82406370d46e0a.gif
+packages/frontend/core/public/static/28516717d63e469cd98729ff46be6595711898bab3dc43302319a987.gif
+packages/frontend/core/public/static/6aa785ee927547ce9dd9d7b43e01eac948337fe57571443e87bc3a60.png
+packages/frontend/core/public/static/9288be57321c8772d04e05dbb69a22742372b3534442607a2d6a9998.gif
+packages/frontend/core/public/static/c820edeeba50006b531883903f5bb0b96bf523c9a6b3ce5868f03db5.gif
+packages/frontend/core/public/static/e93536e1be97e3b5206d43bf0793fdef24e60044d174f0abdefebe08.gif
+packages/frontend/core/public/static/githubStar.mp4
+
+# AFFiNE's logo, name and links (REMOVED.md section 7)
+packages/frontend/apps/electron/resources/affine.metainfo.xml
+packages/frontend/component/src/components/affine-other-page-layout/desktop-navbar.tsx
+packages/frontend/component/src/components/affine-other-page-layout/mobile-navbar.tsx
+packages/frontend/component/src/components/affine-other-page-layout/use-nav-config.ts
+packages/frontend/core/public/imgs/affine-text-logo.png
+packages/frontend/templates/stickers/Contorted Stickers/Content/AFFiNE.svg
+packages/frontend/templates/stickers/Contorted Stickers/Cover/AFFiNE.svg
+packages/frontend/templates/stickers/Paper/Content/AFFiNE AI.svg
+packages/frontend/templates/stickers/Paper/Cover/AFFiNE AI.svg
+
+# Proprietary fonts removed (Fontshare FFL forbids public redistribution)
+packages/frontend/core/public/fonts/Satoshi-Bold.woff2
+packages/frontend/core/public/fonts/Satoshi-BoldItalic.woff2
+packages/frontend/core/public/fonts/Satoshi-Italic.woff2
+packages/frontend/core/public/fonts/Satoshi-Light.woff2
+packages/frontend/core/public/fonts/Satoshi-LightItalic.woff2
+packages/frontend/core/public/fonts/Satoshi-Regular.woff2

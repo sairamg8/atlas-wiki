@@ -1,0 +1,297 @@
+/* Dedicated Todos View (Daily Focus + P0-P3 Priority + Carry-Forward) */
+.todos-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.todos-header-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.todos-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.todos-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.todos-filter-row:empty {
+  display: none;
+}
+
+.todos-day-title-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.todos-day-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.todos-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-1);
+}
+
+.todos-search {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--fs-secondary);
+  outline: none;
+}
+
+.todos-scope-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.todos-scope-tabs::-webkit-scrollbar {
+  display: none;
+}
+.todos-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.todos-scope-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  min-height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.todos-scope-tab.active {
+  background: var(--surface-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.todos-scope-count {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unified Quick-Add Bar */
+.todos-quick-bar {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.todos-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.todos-quick-plus {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.todos-quick-main-input {
+  flex: 1;
+  min-height: 2em;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--fs-secondary);
+  outline: none;
+  padding: 4px 0;
+}
+
+.todos-quick-submit {
+  padding: 5px 12px;
+  min-height: 32px;
+  flex-shrink: 0;
+}
+
+.todos-quick-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.todos-prio-pills,
+.todos-date-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.todos-prio-chip,
+.todos-date-chip {
+  position: relative;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  border-radius: var(--btn-radius, 9px);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.todos-prio-chip.is-selected {
+  border-color: var(--prio-color, var(--accent-primary));
+  background: color-mix(
+    in srgb,
+    var(--prio-color, var(--accent-primary)) 16%,
+    transparent
+  );
+  color: var(--prio-color, var(--accent-primary));
+}
+
+.todos-date-chip.is-selected {
+  background: var(--accent-glow);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.todos-date-picker-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--btn-radius, 9px);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.todos-date-input {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 11px;
+  min-height: 24px;
+  outline: none;
+}
+
+.todos-ws-select {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  border-radius: var(--btn-radius, 9px);
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.todos-date-error {
+  font-size: 12px;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* "More options" of the quick-add bar */
+.todos-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.todos-quick-more {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.todos-quick-notes {
+  resize: vertical;
+}
+
+.todo-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.todo-step,
+.todo-ring-select {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.todo-step .inline-field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The app's reset hides native checkboxes. */
+.todo-step input[type='checkbox'] {
+  appearance: auto;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}

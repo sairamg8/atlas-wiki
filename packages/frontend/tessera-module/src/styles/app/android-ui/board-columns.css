@@ -1,0 +1,93 @@
+/* Split from zen-and-board.css (imported right after it): board column quick-jump pills and short landscape. */
+
+/* Board View Column Quick-Jump Pills */
+.android-board-col-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 0 6px;
+}
+
+.android-board-col-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.android-board-col-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: var(--text-meta);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.android-board-col-pill.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--on-accent);
+}
+
+.android-board-col-count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-micro);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+
+.android-board-col-pill.active .android-board-col-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--on-accent);
+}
+
+.app-root.is-android-ui .kanban-col {
+  border-radius: var(--card-radius, 14px);
+  max-height: max(260px, calc(100dvh - 280px));
+}
+
+/* In landscape the workspace header and the keyboard can leave less than
+   one row for the editor. Give the draft the entire remaining workbench. */
+@media (max-height: 500px) {
+  .app-root.is-android-ui.has-zen-editor .top-chrome {
+    display: none;
+  }
+
+  .app-root.is-android-ui .zen-sheet {
+    inset: 0;
+    width: auto;
+    border: none;
+    border-radius: 0;
+    overflow-y: auto;
+  }
+
+  .app-root.is-android-ui .zen-header {
+    max-height: none;
+    overflow: visible;
+    padding: 6px 10px;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .app-root.is-android-ui .zen-header-row {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .app-root.is-android-ui .zen-sheet-content {
+    flex: none;
+    overflow: visible;
+    padding-top: 6px;
+  }
+}

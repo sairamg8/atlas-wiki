@@ -1,0 +1,213 @@
+/* ==========================================================================
+   Atlas Wiki — Android Native Touch Contract, Motion Curves & Top Chrome
+   ========================================================================== */
+
+@keyframes androidSheetSlideUp {
+  from {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0.7;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes androidFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes androidPulseDot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.65;
+  }
+}
+
+.app-root.is-android-ui {
+  height: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior: contain;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  --android-focus-height: 52px;
+}
+
+:is(.app-root, .atlas-focus-portal).is-android-ui {
+  --android-nav-item-height: 48px;
+  /* One pixel of border and four of top padding, plus the gesture clearance. */
+  --android-nav-height: calc(
+    5px + var(--android-nav-item-height) + var(--android-nav-padding, 5px)
+  );
+}
+
+.app-root.is-android-ui :where(h1, h2) {
+  font-size: var(--text-headline);
+  line-height: 1.25;
+}
+
+.app-root.is-android-ui h3 {
+  font-size: var(--text-title);
+  line-height: 1.25;
+}
+
+/* Balanced Android Touch Ergonomics: 34-40px visual controls with >=46px ::after touch hit area */
+.app-root.is-android-ui button:not(.river-heatmap-cell):not(.excalidraw *),
+.atlas-focus-portal.is-android-ui
+  button:not(.river-heatmap-cell):not(.excalidraw *),
+.app-root.is-android-ui select:not(.excalidraw *),
+.atlas-focus-portal.is-android-ui select:not(.excalidraw *),
+.app-root.is-android-ui
+  [role='button']:not(.river-heatmap-cell):not(.excalidraw *),
+.atlas-focus-portal.is-android-ui
+  [role='button']:not(.river-heatmap-cell):not(.excalidraw *) {
+  min-height: 34px;
+}
+
+.app-root.is-android-ui .excalidraw button,
+.app-root.is-android-ui .excalidraw [role='button'] {
+  min-height: 0;
+}
+
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+    .excalidraw *
+  ),
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  button.primary-btn:not(.excalidraw *),
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  .primary-btn:not(.excalidraw *) {
+  min-height: 44px;
+}
+
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+    .excalidraw *
+  ),
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  select:not(.excalidraw *),
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  textarea:not(.excalidraw *) {
+  font-size: max(16px, var(--fs-secondary));
+  line-height: 1.4;
+}
+
+:where(
+  .app-root.is-android-ui
+    button:not(.excalidraw button):not(.toast-undo-btn):not(.android-fab):not(
+      .river-heatmap-cell
+    ):not(.atlas-select-option):not(.focus-popover-close),
+  .atlas-focus-portal.is-android-ui
+    button:not(.excalidraw button):not(.toast-undo-btn):not(.android-fab):not(
+      .river-heatmap-cell
+    ):not(.atlas-select-option):not(.focus-popover-close)
+),
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  :where(
+    .icon-btn,
+    .pill-btn,
+    .cmd-btn,
+    .ws-switch-btn,
+    .ws-date-clear-btn,
+    .wip-indicator-btn,
+    .focus-btn,
+    .android-focus-mini-btn,
+    .android-board-col-pill,
+    .mobile-complete-btn,
+    .table-filter-toggle-btn,
+    .atlas-select-trigger,
+    .tab-del-x
+  ):not(.excalidraw *):not(.focus-popover-close) {
+  position: relative;
+}
+
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  :where(
+    .icon-btn,
+    .pill-btn,
+    .cmd-btn,
+    .ws-switch-btn,
+    .ws-date-clear-btn,
+    .wip-indicator-btn,
+    .focus-btn,
+    .android-focus-mini-btn,
+    .android-board-col-pill,
+    .mobile-complete-btn,
+    .table-filter-toggle-btn,
+    .atlas-select-trigger,
+    .tab-del-x
+  ):not(.excalidraw *)::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+
+/* Consistent rounded button corners matching Web & Desktop */
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  :where(
+    .primary-btn,
+    .pill-btn,
+    .icon-btn,
+    .cmd-btn,
+    .ws-switch-btn,
+    .ws-date-clear-btn,
+    .wip-indicator-btn,
+    .status-select,
+    .select-pill,
+    .focus-btn,
+    .mobile-complete-btn,
+    .mobile-complete-state,
+    .search-input-box,
+    .theme-choice
+  ):not(.excalidraw *) {
+  border-radius: var(--btn-radius, 9px);
+}
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  .key-badge:not(.excalidraw *) {
+  border-radius: var(--btn-radius-sm, 7px);
+}
+:is(.app-root.is-android-ui, .atlas-focus-portal.is-android-ui)
+  :where(.vitality-pill, .zen-tag-chip):not(.excalidraw *) {
+  border-radius: 999px;
+}
+
+/* GPU-composited M3 press feedback */
+.app-root.is-android-ui button:not(.excalidraw button):not(.river-heatmap-cell),
+.atlas-focus-portal.is-android-ui
+  button:not(.excalidraw button):not(.river-heatmap-cell),
+.app-root.is-android-ui
+  [role='button']:not(.excalidraw [role='button']):not(.river-heatmap-cell),
+.atlas-focus-portal.is-android-ui
+  [role='button']:not(.excalidraw [role='button']):not(.river-heatmap-cell) {
+  transition:
+    transform 150ms var(--ease-fast-effects),
+    background-color 150ms var(--ease-fast-effects),
+    border-color 150ms var(--ease-fast-effects),
+    opacity 150ms var(--ease-fast-effects);
+}
+
+.app-root.is-android-ui
+  button:not(.excalidraw button):not(.river-heatmap-cell):active:not(:disabled),
+.atlas-focus-portal.is-android-ui
+  button:not(.excalidraw button):not(.river-heatmap-cell):active:not(:disabled),
+.app-root.is-android-ui
+  [role='button']:not(.excalidraw [role='button']):not(
+    .river-heatmap-cell
+  ):active,
+.atlas-focus-portal.is-android-ui
+  [role='button']:not(.excalidraw [role='button']):not(
+    .river-heatmap-cell
+  ):active {
+  transform: scale(0.97);
+}

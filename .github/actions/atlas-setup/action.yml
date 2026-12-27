@@ -1,0 +1,25 @@
+name: 'Atlas setup'
+description: 'Node.js and all packages, for atlas-test.yml'
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: '.nvmrc'
+    - name: Find the package cache
+      id: yarn
+      shell: bash
+      run: |
+        corepack enable
+        echo "folder=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      with:
+        path: ${{ steps.yarn.outputs.folder }}
+        key: atlas-yarn-${{ hashFiles('yarn.lock') }}
+        restore-keys: atlas-yarn-
+    - name: Install packages
+      shell: bash
+      run: yarn install --immutable
+      env:
+        HUSKY: '0'
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'

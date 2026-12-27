@@ -1,0 +1,111 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { applyUpdate, type Doc as YDoc, encodeStateAsUpdate } from 'yjs';
+
+import { dayOf } from '../stats';
+import { device, draft } from './device';
+
+const TODAY = '2026-12-24';
+const YESTERDAY = '2026-12-23';
+
+/** Both devices get each other's changes. */
+function sync(a: { doc: YDoc }, b: { doc: YDoc }) {
+  applyUpdate(b.doc, encodeStateAsUpdate(a.doc));
+  applyUpdate(a.doc, encodeStateAsUpdate(b.doc));
+}
+
+/** Two devices with the same habit, about to go offline. */
+function pair() {
+  const a = device();
+  const b = device();
+  const id = a.service.add(draft(), YESTERDAY);
+  sync(a, b);
+  return { a, b, id };
+}
+
+// Habits are made early in the morning of the first day.
+const MADE = new Date(`${YESTERDAY}T00:00`).getTime();
+beforeEach(() => void vi.useFakeTimers({ now: MADE, toFake: ['Date'] }));
+afterEach(() => void vi.useRealTimers());
+
+test('Y1 ticks of other times and days all stay', () => {
+  const { a, b, id } = pair();
+  a.service.tick(id, TODAY, '09:00', true);
+  b.service.tick(id, TODAY, '21:00', true);
+  b.service.tick(id, YESTERDAY, '09:00', true);
+  sync(a, b);
+  for (const { one } of [a, b]) {
+    expect(dayOf(one(), TODAY, TODAY).state).toBe('done');
+    expect(dayOf(one(), YESTERDAY, TODAY).done).toBe(1);
+  }
+});
+
+test('Y2 a tick, a new name and a new schedule all stay', () => {
+  const { a, b, id } = pair();
+  a.service.tick(id, TODAY, '09:00', true);
+  b.service.edit(id, draft({ name: 'Vitamins' }), TODAY);
+  a.service.edit(id, draft({ days: '1111100' }), TODAY);
+  sync(a, b);
+  for (const { one } of [a, b]) {
+    expect(one().name).toBe('Vitamins');
+    expect(one().plans.at(-1)?.days).toBe('1111100');
+    expect(dayOf(one(), TODAY, TODAY).done).toBe(1);
+  }
+});
+
+test('L5 days from one device and times from the other both stay', () => {
+  const { a, b, id } = pair();
+  a.service.edit(id, { days: '1111100', name: 'Vitamins' }, TODAY);
+  sync(a, b);
+  // Its form was open since before that.
+  b.service.edit(
+    id,
+    { times: [{ was: '09:00', time: '10:00' }], notes: 'with water' },
+    TODAY
+  );
+  sync(a, b);
+  for (const { one } of [a, b])
+    expect(one()).toMatchObject({
+      name: 'Vitamins',
+      notes: 'with water',
+      leadMin: 0,
+      everyMin: 10,
+      plans: [{}, { from: TODAY, days: '1111100', times: ['10:00'] }],
+    });
+});
+
+test('Y3 a tick against an untick ends the same on both', () => {
+  const { a, b, id } = pair();
+  a.service.tick(id, TODAY, '09:00', true);
+  sync(a, b);
+  a.service.tick(id, TODAY, '09:00', false);
+  b.service.tick(id, TODAY, '09:00', false);
+  b.service.tick(id, TODAY, '09:00', true);
+  sync(a, b);
+  expect(a.one().done).toEqual(b.one().done);
+});
+
+test('Y4 a deleted habit does not come back by a tick', () => {
+  const { a, b, id } = pair();
+  a.service.remove(id);
+  b.service.tick(id, TODAY, '09:00', true);
+  b.service.edit(id, draft({ name: 'Vitamins' }), TODAY);
+  sync(a, b);
+  expect(a.service.habits$.value).toEqual([]);
+  expect(b.service.habits$.value).toEqual([]);
+  // Its page or its alarm can still be open.
+  b.service.tick(id, TODAY, '21:00', true);
+  b.service.snooze(id, '21:00', 5);
+  b.service.edit(id, draft(), TODAY);
+  expect(b.service.habits$.value).toEqual([]);
+});
+
+test('Y6 the ticks and times of a deleted habit are deleted on every device', () => {
+  const { a, b, id } = pair();
+  a.service.tick(id, TODAY, '09:00', true);
+  a.service.snooze(id, '21:00', 5);
+  sync(a, b);
+  a.service.remove(id);
+  sync(a, b);
+  for (const { doc } of [a, b])
+    expect(doc.getMap(id).toJSON()).toEqual({ id, $$DELETED: true });
+});
