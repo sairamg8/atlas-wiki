@@ -10,7 +10,7 @@ No confirmed open bugs from the completed checks. See the [sweep handoff](sweep/
 
 ## Suspicions of the sweep, not checked yet
 
-None. The last two, CA4 and CA8, were real and are fixed: the menu of a canvas on the Canvas page has "Rename", and the bar for several selected canvases has "Move to folder". Their tests have not run yet: `canvas-menus.spec.tsx`, `canvas.spec.ts` and `tools/atlas/sweep-canvas-menus.mjs`.
+None. The last two, CA4 and CA8, were real and are fixed: the menu of a canvas on the Canvas page has "Rename", and the bar for several selected canvases has "Move to folder". Their tests passed on GitHub on 28 December: `canvas-menus.spec.tsx`, `canvas.spec.ts` and `tools/atlas/sweep-canvas-menus.mjs`.
 
 ## To check on a real phone, with a real Google account
 

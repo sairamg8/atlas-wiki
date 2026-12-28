@@ -15,6 +15,7 @@ const notify = vi.hoisted(() =>
 const api = vi.hoisted(() => ({
   status: vi.fn(),
   update: vi.fn(),
+  look: vi.fn(),
   dryRun: vi.fn(),
   publish: vi.fn(),
 }));
@@ -22,6 +23,23 @@ vi.mock('@affine/component', () => ({
   notify,
   Button: 'button',
   RadioGroup: () => null,
+  Menu: ({ items, children }: Record<string, ReactNode>) => (
+    <>
+      {children}
+      {items}
+    </>
+  ),
+  MenuItem: ({
+    children,
+    onSelect,
+  }: {
+    children: ReactNode;
+    onSelect: () => void;
+  }) => <button onClick={onSelect}>{children}</button>,
+  MenuSeparator: () => null,
+  MenuTrigger: ({ children }: { children: ReactNode }) => (
+    <span>{children}</span>
+  ),
 }));
 vi.mock('@affine/component/setting-components', () => ({
   SettingWrapper: ({ children }: { children: ReactNode }) => children,
@@ -67,7 +85,7 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-it('DE4 offers once, respects Not now, and requires an explicit Update for the displayed commit', async () => {
+it('DE4 offers once, respects Not now, and requires an explicit yes for the displayed commit', async () => {
   render(
     <>
       <AffineUpdatePrompt />
@@ -85,7 +103,7 @@ it('DE4 offers once, respects Not now, and requires an explicit Update for the d
   expect(screen.getByText(/Skipped for now/)).toBeTruthy();
   expect(api.update).not.toHaveBeenCalled();
   expect(api.publish).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByText('Update'));
+  fireEvent.click(screen.getByText('Upgrade now'));
   await flush();
   expect(api.update.mock.calls).toEqual([[{ tag: offer.tag, tip: offer.tip }]]);
 
@@ -106,7 +124,8 @@ it('keeps a retry separate from checking and merging an update', async () => {
   render(<UpstreamSettings />);
   await flush();
   fireEvent.click(screen.getByText('Check now'));
-  expect(api.dryRun).toHaveBeenCalledWith('stable');
+  expect(api.look).toHaveBeenCalledOnce();
+  expect(api.dryRun).not.toHaveBeenCalled();
   expect(api.publish).not.toHaveBeenCalled();
   api.publish.mockRejectedValueOnce(new Error('Insufficient disk space'));
   fireEvent.click(screen.getByText('Build and publish again'));
@@ -114,4 +133,42 @@ it('keeps a retry separate from checking and merging an update', async () => {
   expect(api.publish).toHaveBeenCalledOnce();
   expect(api.update).not.toHaveBeenCalled();
   expect(screen.getByText('Insufficient disk space')).toBeTruthy();
+});
+
+it('upgrades or downgrades to a chosen version, with the dry run first', async () => {
+  api.status.mockResolvedValue({
+    ...state,
+    offer: null,
+    versions: {
+      current: 'v0.29.0',
+      versions: [
+        { tag: 'v0.30.0-beta.1', older: false },
+        { tag: 'v0.28.0', older: true },
+      ],
+    },
+  });
+  render(<UpstreamSettings />);
+  await flush();
+  expect(screen.getByText('Atlas Wiki has AFFiNE v0.29.0')).toBeTruthy();
+  // Stable is followed, so the beta is there to choose but not proposed.
+  expect(screen.getByText('Choose a version')).toBeTruthy();
+  expect(screen.getByText('Upgrade')).toHaveProperty('disabled', true);
+  fireEvent.click(screen.getByRole('button', { name: 'v0.28.0' }));
+  fireEvent.click(screen.getByText('Downgrade'));
+  await flush();
+  expect(api.dryRun).toHaveBeenLastCalledWith('v0.28.0');
+  fireEvent.click(screen.getByRole('button', { name: 'v0.30.0-beta.1' }));
+  fireEvent.click(screen.getByText('Upgrade'));
+  await flush();
+  expect(api.dryRun).toHaveBeenLastCalledWith('v0.30.0-beta.1');
+  expect(api.update).not.toHaveBeenCalled();
+});
+
+it('shows why it could not look for new versions', async () => {
+  render(<UpstreamSettings />);
+  await flush();
+  api.look.mockRejectedValueOnce(new Error('Fetch failed or timed out'));
+  fireEvent.click(screen.getByText('Check now'));
+  await flush();
+  expect(screen.getByText('Fetch failed or timed out')).toBeTruthy();
 });

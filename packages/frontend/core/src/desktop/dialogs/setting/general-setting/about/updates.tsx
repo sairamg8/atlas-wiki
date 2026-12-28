@@ -1,15 +1,16 @@
+import { Button } from '@affine/component';
 import {
   SettingRow,
   SettingWrapper,
 } from '@affine/component/setting-components';
 import { useUpdates } from '@affine/core/modules/atlas-update';
 
-// Status only: the app checks, downloads, verifies and installs by itself
-// (core/src/modules/atlas-update). The system shows the only prompt.
+// The app checks, downloads and verifies by itself, then asks before it installs
+// (core/src/modules/atlas-update). After "Not now" the button here remains.
 export function UpdateSettings() {
   const controller = useUpdates();
   if (!controller?.available) return null;
-  const { update, message, checkedAt } = controller;
+  const { update, message, checkedAt, install } = controller;
   return (
     <SettingWrapper title="Application updates">
       <SettingRow
@@ -26,7 +27,13 @@ export function UpdateSettings() {
               : ''}
           </span>
         }
-      />
+      >
+        {install ? (
+          <Button variant="primary" onClick={install}>
+            Update
+          </Button>
+        ) : null}
+      </SettingRow>
     </SettingWrapper>
   );
 }

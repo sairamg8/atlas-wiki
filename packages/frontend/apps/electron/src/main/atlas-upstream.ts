@@ -5,6 +5,7 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
+  rmSync,
 } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -12,13 +13,13 @@ import { join } from 'node:path';
 import type { NamespaceHandlers } from './type';
 
 // "AFFiNE updates" panel in desktop Settings: shows the live state of
-// tools/atlas/upstream-sync.sh (written by tools/atlas/sync-status.mjs) and
-// starts a dry run. Only on the machine that holds the Atlas repository; the
-// path is the repository this app was built from.
+// tools/atlas/upstream-sync.sh (written by tools/atlas/sync-status.mjs), looks
+// for new AFFiNE versions and starts the dry run of a chosen one. Only on the
+// machine that holds the Atlas repository; the path is the repository this app
+// was built from.
 declare const __ATLAS_REPO_ROOT__: string;
 
-export type UpstreamChannel = 'stable' | 'beta' | 'canary';
-/** The AFFiNE line the daily check follows and offers (tools/atlas/scheduled.sh). */
+/** The AFFiNE line whose new versions the app announces. */
 export type FollowedChannel = 'stable' | 'beta';
 const FOLLOWED = new Set<FollowedChannel>(['stable', 'beta']);
 /** The exact release the user saw when choosing Update. */
@@ -53,7 +54,6 @@ export async function setFollowedChannel(
   if (offer && offer.channel !== channel)
     await rm(join(dir, 'offer.json'), { force: true });
 }
-const CHANNELS = new Set<UpstreamChannel>(['stable', 'beta', 'canary']);
 
 export function repoRoot(root: string = __ATLAS_REPO_ROOT__) {
   return root && existsSync(join(root, 'tools/atlas/upstream-sync.sh'))
@@ -114,13 +114,17 @@ export async function readUpstreamStatus(root: string | null = repoRoot()) {
         .filter(Boolean)
     )
     .catch(() => []);
-  // A newer AFFiNE release that passed a dry run, waiting for Update / Not now.
+  // An AFFiNE version that passed its dry run, waiting for the last yes.
   const saved = await readFile(join(dir, 'offer.json'), 'utf8')
     .then(text => JSON.parse(text))
     .catch(() => null);
   const followed = await readFollowedChannel(dir);
   // Only the followed line is ever offered.
   const offer = saved?.channel === followed ? saved : null;
+  // The versions to choose from, newest first (tools/atlas/affine-versions.mjs).
+  const versions = await readFile(join(dir, 'versions.json'), 'utf8')
+    .then(text => JSON.parse(text))
+    .catch(() => null);
   // Merged, but the build or the upload failed.
   const unpublished = existsSync(join(dir, 'unpublished.json'));
   return {
@@ -129,6 +133,7 @@ export async function readUpstreamStatus(root: string | null = repoRoot()) {
     history,
     offer,
     followed,
+    versions,
     unpublished,
   };
 }
@@ -155,26 +160,56 @@ function startLogged(
   }
 }
 
-/** Starts `upstream-sync.sh dry-run` in the background; status.json shows progress. */
+/** Runs upstream-sync.sh with Node 22 from nvm; its lock refuses a second run. */
+const syncArgs = (...args: string[]) => [
+  '-c',
+  '[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" && nvm use 22 >/dev/null; exec tools/atlas/upstream-sync.sh "$@"',
+  'bash',
+  ...args,
+];
+
+/** Fetches AFFiNE's version tags. Takes seconds and changes no code. */
+export async function lookForVersions(
+  root: string | null = repoRoot(),
+  execImpl: typeof execFile = execFile
+) {
+  if (!root) throw new Error('The Atlas repository is not on this computer');
+  await new Promise<void>((resolve, reject) => {
+    execImpl('bash', syncArgs('versions'), { cwd: root }, (error, _, stderr) =>
+      error
+        ? reject(new Error(stderr.trim().split('\n').at(-1) || error.message))
+        : resolve()
+    );
+  });
+}
+
+/**
+ * Tries a stable or beta version, newer or older, in a scratch copy
+ * (`upstream-sync.sh dry-run`). status.json shows progress; when every check
+ * passes it is on offer and the app asks once more.
+ */
 export function startDryRun(
-  channel: UpstreamChannel,
+  tag: string,
   root: string | null = repoRoot(),
   spawnImpl: typeof spawn = spawn
 ) {
   if (!root) throw new Error('The Atlas repository is not on this computer');
-  if (!CHANNELS.has(channel)) throw new Error('Unknown channel');
-  mkdirSync(join(root, '.atlas-sync'), { recursive: true });
-  // Node 22 comes from nvm, as in tools/atlas/scheduled.sh. The script's own
-  // lock refuses a second run ("Another upstream check is active").
+  if (!/^v\d+\.\d+\.\d+(-beta\.\d+)?$/.test(tag))
+    throw new Error('Choose a stable or beta version of AFFiNE');
+  const dir = join(root, '.atlas-sync');
+  mkdirSync(dir, { recursive: true });
+  // The version on offer until now is no longer the one the user wants.
+  rmSync(join(dir, 'offer.json'), { force: true });
   startLogged(
     spawnImpl,
-    [
-      '-c',
-      '[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" && nvm use 22 >/dev/null; exec tools/atlas/upstream-sync.sh dry-run',
-    ],
+    syncArgs('dry-run', 'refs/upstream-tags/' + tag),
     root,
-    join(root, '.atlas-sync', 'app-dry-run.log'),
-    { ...process.env, ATLAS_SYNC_CHANNEL: channel }
+    join(dir, 'app-dry-run.log'),
+    {
+      ...process.env,
+      ATLAS_SYNC_CHANNEL: toFollowed(readTextSync(join(dir, 'channel'))),
+      ATLAS_SYNC_PICKED: '1',
+    }
   );
 }
 
@@ -238,10 +273,19 @@ export function startPublish(
   );
 }
 
+const LOOK_EVERY_MS = 6 * 60 * 60 * 1000;
+let lookedAt = -Infinity;
+
 export const atlasUpstreamHandlers = {
   status: async () => readUpstreamStatus(),
-  dryRun: async (_event, channel: UpstreamChannel) => {
-    startDryRun(channel);
+  /** `regular`: every tab asks after its start; one look in six hours is enough. */
+  look: async (_event, regular?: boolean) => {
+    if (regular && Date.now() - lookedAt < LOOK_EVERY_MS) return;
+    await lookForVersions();
+    lookedAt = Date.now();
+  },
+  dryRun: async (_event, tag: string) => {
+    startDryRun(tag);
   },
   update: async (_event, approved: ApprovedRelease) => {
     startUpdate(approved);

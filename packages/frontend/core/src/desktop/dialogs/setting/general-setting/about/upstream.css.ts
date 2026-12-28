@@ -11,6 +11,11 @@ export const actions = style({
   flexShrink: 0,
 });
 
+export const versions = style({
+  maxHeight: 320,
+  overflowY: 'auto',
+});
+
 export const statusLine = style({
   display: 'inline-flex',
   alignItems: 'center',

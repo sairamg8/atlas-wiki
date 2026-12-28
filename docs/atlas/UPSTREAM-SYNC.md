@@ -16,35 +16,36 @@ use the refs already fetched, offline. The chosen tag is written to
 `.atlas-sync/upstream-tag.txt` and into the merge commit subject
 (`chore(atlas): merge checked AFFiNE v0.27.5`).
 
-| Command                                | Result                                                                                         |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `tools/atlas/upstream-sync.sh dry-run` | Validate a detached candidate from committed `atlas`. Leave the checkout and branch untouched. |
-| `tools/atlas/upstream-sync.sh merge`   | Save a verified candidate to a local review branch.                                            |
-| `tools/atlas/upstream-sync.sh auto`    | Fast-forward a clean, unchanged `atlas` to the verified result.                                |
-| `tools/atlas/upstream-sync.sh check`   | Run the checks against the checkout without merging.                                           |
-| `tools/atlas/install-timer.sh`         | Enable the daily user timer on this machine.                                                  |
+| Command                                 | Result                                                                                         |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `tools/atlas/upstream-sync.sh dry-run`  | Validate a detached candidate from committed `atlas`. Leave the checkout and branch untouched. |
+| `tools/atlas/upstream-sync.sh merge`    | Save a verified candidate to a local review branch.                                            |
+| `tools/atlas/upstream-sync.sh auto`     | Fast-forward a clean, unchanged `atlas` to the verified result.                                |
+| `tools/atlas/upstream-sync.sh check`    | Run the checks against the checkout without merging.                                           |
+| `tools/atlas/upstream-sync.sh versions` | Fetch the version tags and list them in `.atlas-sync/versions.json`. Takes seconds.            |
 
 Only one run at a time: a second run stops with `Another upstream check is active`.
 
-The timer runs every day at 09:00 local time and catches up after login. It
-runs `scheduled.sh`: a dry run only, on the line chosen in Settings → About →
-AFFiNE updates → Follow AFFiNE releases (Stable or Beta, saved in
-`.atlas-sync/channel`; switching drops an offer from the other line). Only the
-followed line is ever offered: a check by hand of Canary, the other line or a
-named ref reports its result and leaves the offer alone.
-**Check now** in the same panel runs that check at once. Nothing is merged,
-built or published by the timer. A release that is already part of `atlas`
-ends the run at once; a release that already passed on the same `atlas` is not
-checked again (`ATLAS_SYNC_SKIP_CHECKED=1`).
+There is no separate service. The desktop app looks for new versions 15 seconds
+after its start and every six hours (`upstream-sync.sh versions`). It only
+fetches tags. When the line chosen in Settings → About → AFFiNE updates (Stable
+or Beta, saved in `.atlas-sync/channel`) has a newer version, the app says so.
 
-When a newer AFFiNE release passes, the dry run writes `.atlas-sync/offer.json`
-and the user is asked once per release:
+**Upgrade** in that message, or **Upgrade** / **Downgrade** next to the version
+list in Settings, first starts the dry run of that version. The list holds every
+newer stable and beta version, never canary, and the older ones that use the same
+database (`tools/atlas/database-paths.txt`). An older version with another
+database could not open the notes, so the script refuses it.
 
-- a desktop notification ("AFFiNE vX.Y.Z is available"), and
-- in the desktop app, a prompt with **Update** and **Not now**, plus the same
-  choice in Settings → About → AFFiNE updates.
+When the dry run passes, it writes `.atlas-sync/offer.json` and the app asks one
+last time. When it does not, the app shows the reason and nothing has changed.
 
-**Not now** hides the prompt until a newer release passes; Update stays
+A switch merges against the AFFiNE version that is in `atlas` now, so it works in
+both directions, and the result always gets a higher Atlas version. Conflicts that
+were solved by hand at the last switch are solved the same way
+(`tools/atlas/reuse-merges.mjs`). Other conflicts stop the dry run.
+
+**Not now** hides the prompt for that version; it stays
 available in Settings. **Update** is bound to the tag and commit shown when it
 was pressed: if another release is on offer by then, or the upstream tag moved
 to another commit, nothing is merged and the app says so. It runs `tools/atlas/update-and-publish.sh`:
@@ -58,9 +59,10 @@ uncommitted edits.
 
 The panel and the prompt exist only in the desktop app on the computer that
 holds this repository (the path is the build's root, `__ATLAS_REPO_ROOT__`).
-Logs: `.atlas-sync/scheduled.log`, `app-dry-run.log`, `app-update.log`,
+Logs: `app-dry-run.log`, `app-update.log`,
 `release.log`, `conflicts.txt`, `forbidden.txt`, per-check logs, and
-`status.json` / `history.jsonl` for the panel. Disable the timer with
+`status.json` / `history.jsonl` for the panel. An
+earlier version used a systemd timer. Remove it with
 `systemctl --user disable --now atlas-upstream.timer`.
 
 ## After an update: smoke test
@@ -82,9 +84,9 @@ Devices install a published release within six hours or at the next start
 and publish a patch release with `node tools/atlas/version.mjs patch`,
 `npm run release` and `npm run release:publish`.
 
-To take the AFFiNE version back out, follow
-[these steps](RENAME-AND-DOWNGRADE.md#take-an-official-affine-version-back-out).
-No update runs until it is put back: git counts its commits as merged and would
+To take the AFFiNE version back out, choose an older one in Settings. After a
+manual [git revert](RENAME-AND-DOWNGRADE.md#take-an-official-affine-version-back-out)
+no update runs until it is put back: git counts its commits as merged and would
 leave their changes out of every later update.
 
 ## Review gates

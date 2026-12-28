@@ -1,0 +1,2 @@
+packages/frontend/native/schema/src
+packages/common/nbstore/src/impls/idb/schema.ts

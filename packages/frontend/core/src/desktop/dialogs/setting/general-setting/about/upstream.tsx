@@ -3,6 +3,7 @@ import {
   SettingRow,
   SettingWrapper,
 } from '@affine/component/setting-components';
+import { offerText } from '@affine/core/modules/atlas-update/offer-text';
 import {
   type FollowedChannel,
   type RunState,
@@ -12,10 +13,11 @@ import {
 import clsx from 'clsx';
 import { useState } from 'react';
 
+import { AffineVersion } from './affine-version';
 import * as styles from './upstream.css';
 
-// "AFFiNE updates": which AFFiNE line to follow, the release on offer and the
-// last check, on the computer that holds the Atlas repository (desktop only).
+// "AFFiNE updates": which AFFiNE line to follow, the version to switch to, the
+// one that passed and the last check, on the computer that holds the Atlas repository (desktop only).
 // See docs/atlas/UPSTREAM-SYNC.md.
 
 type Tone = keyof typeof styles.dotColor;
@@ -149,17 +151,21 @@ export function UpstreamSettings() {
     history,
     offer,
     followed,
+    versions,
     unpublished,
     follow,
     notNow,
     error,
+    look,
     start,
     update,
     publish,
     skip,
   } = useUpstreamRuns();
+  const [looking, setLooking] = useState(false);
   if (!available) return null;
   const running = run?.state === 'running';
+  const skipped = !!offer && notNow.includes(offer.tag);
   return (
     <SettingWrapper title="AFFiNE updates">
       <SettingRow
@@ -180,17 +186,23 @@ export function UpstreamSettings() {
           }}
         />
       </SettingRow>
+      {versions ? (
+        <AffineVersion
+          list={versions}
+          followed={followed}
+          disabled={running || unpublished}
+          onStart={tag => {
+            start(tag).catch(console.error);
+          }}
+        />
+      ) : null}
       {offer ? (
         <SettingRow
-          name={`AFFiNE ${offer.tag} is available`}
-          desc={
-            offer.tag === notNow
-              ? 'Skipped for now. Update stays available here.'
-              : 'Passed every check. Update merges, builds and publishes it (about an hour).'
-          }
+          name={offerText(offer).title}
+          desc={(skipped ? 'Skipped for now. ' : '') + offerText(offer).message}
         >
           <div className={styles.actions}>
-            {offer.tag === notNow ? null : (
+            {skipped ? null : (
               <Button variant="secondary" onClick={() => skip(offer.tag)}>
                 Not now
               </Button>
@@ -202,7 +214,7 @@ export function UpstreamSettings() {
                 update(offer).catch(console.error);
               }}
             >
-              Update
+              {offerText(offer).action}
             </Button>
           </div>
         </SettingRow>
@@ -229,7 +241,7 @@ export function UpstreamSettings() {
             {run ? (
               <Detail run={run} />
             ) : (
-              'Checks run every day at 09:00 in a scratch copy.'
+              'Atlas looks for new versions shortly after its start.'
             )}
             {error ? (
               <div className={styles.textColor.failed}>{error}</div>
@@ -239,12 +251,15 @@ export function UpstreamSettings() {
         }
       >
         <Button
-          disabled={running}
+          disabled={running || looking}
           onClick={() => {
-            start(followed).catch(console.error);
+            setLooking(true);
+            look()
+              .catch(console.error)
+              .finally(() => setLooking(false));
           }}
         >
-          {running ? 'Checking…' : 'Check now'}
+          {running || looking ? 'Checking…' : 'Check now'}
         </Button>
       </SettingRow>
     </SettingWrapper>

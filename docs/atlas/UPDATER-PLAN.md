@@ -27,8 +27,8 @@ verification key is pinned in `tools/atlas/update-public.txt`.
    `release-assets.githubusercontent.com` (`REDIRECT_HOSTS` in
    `apps/electron/src/main/atlas-update.ts`, `UpdateRedirects.kt` on Android).
    Automatic checks are on by default: 15 seconds after startup and every six
-   hours while the app is open. A newer version is downloaded and offered by
-   itself; there is no setting to turn this off or to use another feed. Only a
+   hours while the app is open. A newer version is downloaded by itself, and the
+   app asks before it installs it; there is no setting to turn this off or to use another feed. Only a
    newer signed Atlas release is eligible.
    Version 1.0.1 and older cannot follow redirects: install 1.0.2 by hand once.
 

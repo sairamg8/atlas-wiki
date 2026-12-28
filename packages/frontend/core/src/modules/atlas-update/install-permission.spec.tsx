@@ -2,7 +2,9 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-const notify = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const notify = vi.hoisted(() =>
+  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() })
+);
 const services = vi.hoisted(() => ({ desktop: undefined as unknown }));
 vi.mock('@affine/component', () => ({ notify }));
 vi.mock('@affine/core/modules/desktop-api', () => ({
@@ -39,9 +41,18 @@ const comeBack = () =>
     await vi.advanceTimersByTimeAsync(0);
   });
 const wait = (ms: number) => act(async () => vi.advanceTimersByTimeAsync(ms));
+/** Presses a button of the newest "is available" message. */
+const answer = (key: 'update' | 'not-now') =>
+  act(async () => {
+    const { actions } = notify.mock.lastCall?.[0] ?? {};
+    actions.find((action: { key: string }) => action.key === key).onClick();
+    await vi.advanceTimersByTimeAsync(0);
+  });
 
 beforeEach(() => {
   vi.useFakeTimers();
+  localStorage.clear();
+  notify.mockReturnValue('toast');
   allowed = false;
   show('visible');
   services.desktop = undefined;
@@ -53,9 +64,46 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+it('tells the user about an update and installs it only after a yes', async () => {
+  allowed = true;
+  const { result } = renderHook(() => useUpdateController());
+  await wait(15_000);
+  expect(notify).toHaveBeenCalledOnce();
+  expect(notify.mock.calls[0][0].title).toBe('Atlas Wiki 1.2.3 is available');
+  // No answer yet: the regular check neither installs nor asks twice.
+  await wait(6 * 60 * 60 * 1000);
+  expect(notify).toHaveBeenCalledOnce();
+  expect(install).not.toHaveBeenCalled();
+  await answer('update');
+  expect(install).toHaveBeenCalledOnce();
+  expect(result.current.install).toBeUndefined();
+});
+
+it('keeps quiet after "Not now", but Settings can still install', async () => {
+  allowed = true;
+  const first = renderHook(() => useUpdateController());
+  await wait(15_000);
+  await answer('not-now');
+  first.unmount();
+  // The next start.
+  const { result } = renderHook(() => useUpdateController());
+  await wait(15_000);
+  expect(notify).toHaveBeenCalledOnce();
+  expect(install).not.toHaveBeenCalled();
+  await act(async () => result.current.install?.());
+  expect(install).toHaveBeenCalledOnce();
+  // A newer version is worth a new message.
+  check.mockResolvedValueOnce({
+    update: { version: '1.2.4', ready: true, bytes: 12 },
+  });
+  await wait(6 * 60 * 60 * 1000);
+  expect(notify.mock.lastCall?.[0].title).toContain('1.2.4');
+});
+
 it('opens the permission page once, however often the user comes back', async () => {
   const { result } = renderHook(() => useUpdateController());
   await wait(15_000);
+  await answer('update');
   expect(install).toHaveBeenCalledTimes(1);
   for (let i = 0; i < 3; i++) await comeBack();
   expect(install).toHaveBeenCalledTimes(1);
@@ -72,6 +120,7 @@ it('opens the permission page once, however often the user comes back', async ()
 it('installs when the user comes back with the permission', async () => {
   const { result } = renderHook(() => useUpdateController());
   await wait(15_000);
+  await answer('update');
   await comeBack();
   allowed = true;
   await comeBack();
@@ -87,6 +136,7 @@ it('does not loop when the host cannot tell', async () => {
   bindUpdateApi({ check, install });
   renderHook(() => useUpdateController());
   await wait(15_000);
+  await answer('update');
   for (let i = 0; i < 3; i++) await comeBack();
   expect(install).toHaveBeenCalledTimes(1);
 });
@@ -99,14 +149,16 @@ it('does not ask again in a tab opened after the prompt was refused', async () =
   const { result } = renderHook(() => useUpdateController());
   await wait(15_000);
   expect(install).not.toHaveBeenCalled();
-  expect(result.current.message).toContain('installs at the next start');
+  expect(notify).not.toHaveBeenCalled();
+  expect(result.current.message).toContain('asks again at the next start');
 });
 
 it('opens the system installer once, and only while the app is on screen', async () => {
   allowed = true;
-  show('hidden');
   const { result } = renderHook(() => useUpdateController());
   await wait(15_000);
+  show('hidden');
+  await answer('update');
   expect(install).not.toHaveBeenCalled();
   await comeBack();
   expect(install).toHaveBeenCalledTimes(1);
@@ -131,7 +183,7 @@ it('tries again soon when the release server was not reached', async () => {
     act(async () => window.dispatchEvent(new Event('online')));
   await online();
   expect(check).toHaveBeenCalledTimes(3);
-  expect(install).toHaveBeenCalledTimes(1);
+  expect(notify).toHaveBeenCalledTimes(1);
   await online();
   await wait(60 * 60 * 1000);
   expect(check).toHaveBeenCalledTimes(3);
@@ -161,6 +213,7 @@ it('says once that an announced install did not work', async () => {
   install.mockRejectedValue(new Error('Install failed: disk full'));
   renderHook(() => useUpdateController());
   await wait(15_000);
+  await answer('update');
   await wait(6 * 60 * 60 * 1000);
   expect(install).toHaveBeenCalledTimes(2);
   expect(notify.success).toHaveBeenCalledTimes(1);

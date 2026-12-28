@@ -126,6 +126,8 @@ How they get in is in [UPSTREAM-SYNC.md](UPSTREAM-SYNC.md). For the new name thi
 
 ### Take an official AFFiNE version back out
 
+Use Settings → About → AFFiNE updates: choose the older version and press **Downgrade** ([how it works](UPSTREAM-SYNC.md)). The steps below are only for undoing a merge by hand.
+
 1. Find the merge, then undo it:
 
    ```bash

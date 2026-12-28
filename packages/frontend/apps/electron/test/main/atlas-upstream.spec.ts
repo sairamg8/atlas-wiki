@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 
 import {
+  lookForVersions,
   readUpstreamStatus,
   repoRoot,
   setFollowedChannel,
@@ -41,6 +42,7 @@ it('is only available where the Atlas repository exists', async () => {
     history: [],
     offer: null,
     followed: 'stable',
+    versions: null,
     unpublished: false,
   });
 });
@@ -97,26 +99,63 @@ it('builds a merged release again when it was not published', async () => {
   );
 });
 
-it('starts a detached dry run on the chosen channel only', () => {
+it('looks for versions with the script and passes its reason on', async () => {
   const root = repo();
+  const script = join(root, 'tools/atlas/upstream-sync.sh');
+  mkdirSync(join(root, '.atlas-sync'));
+  const list = {
+    current: 'v1.0.0',
+    versions: [{ tag: 'v1.1.0', older: false }],
+  };
+  writeFileSync(
+    script,
+    `#!/bin/sh\n[ "$*" = versions ] && echo '${JSON.stringify(list)}' > .atlas-sync/versions.json\n`,
+    { mode: 0o755 }
+  );
+  await lookForVersions(root);
+  const result = await readUpstreamStatus(root);
+  expect(result.available && result.versions).toEqual(list);
+  writeFileSync(
+    script,
+    '#!/bin/sh\necho detail >&2\necho "Fetch failed" >&2\nexit 1\n'
+  );
+  await expect(lookForVersions(root)).rejects.toThrow(/^Fetch failed$/);
+  await expect(lookForVersions(null)).rejects.toThrow('not on this computer');
+});
+
+it('starts a detached dry run of the chosen version, newer or older', () => {
+  const root = repo();
+  mkdirSync(join(root, '.atlas-sync'));
+  writeFileSync(join(root, '.atlas-sync/channel'), 'beta\n');
+  const offer = join(root, '.atlas-sync/offer.json');
+  writeFileSync(offer, '{}');
   const unref = vi.fn();
   const spawn = vi.fn(() => ({ unref }));
-  startDryRun('beta', root, spawn as never);
+  startDryRun('v0.27.5-beta.8', root, spawn as never);
   const [cmd, args, options] = spawn.mock.calls[0] as unknown as [
     string,
     string[],
     { cwd: string; detached: boolean; env: Record<string, string> },
   ];
   expect(cmd).toBe('bash');
-  expect(args[1]).toContain('tools/atlas/upstream-sync.sh dry-run');
+  expect(args[1]).toContain('tools/atlas/upstream-sync.sh "$@"');
+  expect(args.slice(3)).toEqual([
+    'dry-run',
+    'refs/upstream-tags/v0.27.5-beta.8',
+  ]);
   expect(options.cwd).toBe(root);
   expect(options.detached).toBe(true);
   expect(options.env.ATLAS_SYNC_CHANNEL).toBe('beta');
+  expect(options.env.ATLAS_SYNC_PICKED).toBe('1');
   expect(unref).toHaveBeenCalled();
-  expect(() => startDryRun('nightly' as never, root, spawn as never)).toThrow(
-    'Unknown channel'
-  );
-  expect(() => startDryRun('stable', null, spawn as never)).toThrow(
+  // Another version is wanted now.
+  expect(existsSync(offer)).toBe(false);
+  for (const tag of ['canary', 'v2026.12.16-canary.905', 'v1.0.0; reboot'])
+    expect(() => startDryRun(tag, root, spawn as never)).toThrow(
+      'stable or beta version'
+    );
+  expect(spawn).toHaveBeenCalledTimes(1);
+  expect(() => startDryRun('v1.0.0', null, spawn as never)).toThrow(
     'not on this computer'
   );
 });
@@ -197,13 +236,13 @@ it('closes its own copy of the log file; the script still writes to it', async (
     exits.push(once(child, 'close'));
     return child;
   };
-  startDryRun('stable', root, spawn as never);
   startUpdate({ tag: 'v1', tip: 'aaa' }, root, spawn as never);
+  startDryRun('v1.0.0', root, spawn as never);
   const failing = (_cmd: string, _args: string[], options: never) => {
     logs.push((options as { stdio: number[] }).stdio[1]);
     throw new Error('no bash');
   };
-  expect(() => startDryRun('stable', root, failing as never)).toThrow(
+  expect(() => startDryRun('v1.0.0', root, failing as never)).toThrow(
     'no bash'
   );
   // Checked before anything else can reuse the descriptor numbers.

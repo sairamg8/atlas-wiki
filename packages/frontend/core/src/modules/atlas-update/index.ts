@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 
+import { useAskInstall } from './ask-install';
 import { ipcErrorText } from './error-text';
 
 export type UpdateInfo = {
@@ -53,10 +54,11 @@ export type UpdatePhase =
   | 'waiting'
   | 'error';
 
-// No buttons: the app checks, downloads and verifies by itself, then installs.
-// The only prompt left is the system's own (polkit password on Linux, the
-// package installer on Android). It opens once per version until the next
-// start, on Android only while the app is on screen. The Android permission page opens once per start at most: after
+// The app checks, downloads and verifies by itself, tells the user that there is
+// an update and installs it after a yes. Then the system asks too (polkit
+// password on Linux, the package installer on Android): once per version until
+// the next start, on Android only while the app is on screen. The Android
+// permission page opens once per start at most: after
 // that the app only looks whether the permission is there, when it comes back
 // to the foreground and at the regular checks, and installs once it is.
 export function useUpdateController() {
@@ -66,6 +68,9 @@ export function useUpdateController() {
   const [message, setMessage] = useState('');
   const [phase, setPhase] = useState<UpdatePhase>('idle');
   const [checkedAt, setCheckedAt] = useState<number>();
+  /** Ready, and waiting for the user's yes. */
+  const [asking, setAsking] = useState<UpdateInfo>();
+  const accepted = useRef('');
   const lock = useRef(false);
   const declined = useRef('');
   const announced = useRef('');
@@ -83,80 +88,104 @@ export function useUpdateController() {
     needsPermission.current = !allowed;
     return !allowed;
   }, [api]);
-  const cycle = useCallback(async () => {
-    if (!api || lock.current) return;
-    lock.current = true;
-    try {
-      setPhase('checking');
-      setMessage('Checking for updates…');
-      unreached.current = true;
-      const result = await api.check({ feed: DEFAULT_FEED, download: true });
-      unreached.current = false;
-      setCheckedAt(Date.now());
-      setUpdate(result.update);
-      const next = result.update;
-      offered.current = next?.version ?? '';
-      if (!next) {
-        setPhase('idle');
-        setMessage('This version is up to date.');
-        return;
-      }
-      const refused = next.declined || declined.current === next.version;
-      if (!next.ready || refused) {
-        setPhase('waiting');
-        setMessage(
-          refused
-            ? `Version ${next.version} is ready. It installs at the next start.`
-            : `Version ${next.version} is downloading.`
-        );
-        return;
-      }
-      if (await stillBlocked()) {
-        setPhase('waiting');
-        setMessage(
-          `Version ${next.version} is ready. To install it, allow installs from Atlas Wiki in Android settings.`
-        );
-        return;
-      }
-      if (!desktop && document.visibilityState !== 'visible') {
-        waitsForScreen.current = true;
-        setPhase('waiting');
-        setMessage(`Version ${next.version} is ready.`);
-        return;
-      }
-      setPhase('installing');
-      setMessage(`Verified. Installing ${next.version}…`);
-      if (announced.current !== next.version) {
-        announced.current = next.version;
-        notify.success({ title: `Installing Atlas Wiki ${next.version}…` });
-      }
-      await api.install();
-      declined.current = next.version;
-      setPhase('waiting');
-      setMessage('Finish the update in the system installer.');
-    } catch (error) {
-      const text = ipcErrorText(error, 'Could not update.');
-      if (/No release is published|Release server returned/.test(text))
-        unreached.current = false;
-      const version = offered.current;
-      if (/not authorized|cancel/i.test(text) && version)
-        declined.current = version;
-      else if (/Allow installs/i.test(text)) needsPermission.current = true;
-      else if (version && announced.current === version) {
-        // The user saw "Installing…", so tell them that it did not work.
-        if (failed.current !== version)
-          notify.error({
-            title: `Atlas Wiki ${version} was not installed`,
-            message: text,
+  /** Checks for an update, or installs the one the user just said yes to. */
+  const cycle = useCallback(
+    async (yes?: UpdateInfo) => {
+      if (!api || lock.current) return;
+      lock.current = true;
+      try {
+        let next = yes;
+        if (!next) {
+          setPhase('checking');
+          setMessage('Checking for updates…');
+          unreached.current = true;
+          const result = await api.check({
+            feed: DEFAULT_FEED,
+            download: true,
           });
-        failed.current = version;
+          unreached.current = false;
+          setCheckedAt(Date.now());
+          setUpdate(result.update);
+          setAsking(undefined);
+          next = result.update;
+          offered.current = next?.version ?? '';
+          if (!next) {
+            setPhase('idle');
+            setMessage('This version is up to date.');
+            return;
+          }
+          const refused = next.declined || declined.current === next.version;
+          if (!next.ready || refused) {
+            setPhase('waiting');
+            setMessage(
+              refused
+                ? `Version ${next.version} is ready. Atlas asks again at the next start.`
+                : `Version ${next.version} is downloading.`
+            );
+            return;
+          }
+          if (accepted.current !== next.version) {
+            setPhase('waiting');
+            setMessage(`Version ${next.version} is ready to install.`);
+            setAsking(next);
+            return;
+          }
+        }
+        if (await stillBlocked()) {
+          setPhase('waiting');
+          setMessage(
+            `Version ${next.version} is ready. To install it, allow installs from Atlas Wiki in Android settings.`
+          );
+          return;
+        }
+        if (!desktop && document.visibilityState !== 'visible') {
+          waitsForScreen.current = true;
+          setPhase('waiting');
+          setMessage(`Version ${next.version} is ready.`);
+          return;
+        }
+        setPhase('installing');
+        setMessage(`Verified. Installing ${next.version}…`);
+        if (announced.current !== next.version) {
+          announced.current = next.version;
+          notify.success({ title: `Installing Atlas Wiki ${next.version}…` });
+        }
+        await api.install();
+        declined.current = next.version;
+        setPhase('waiting');
+        setMessage('Finish the update in the system installer.');
+      } catch (error) {
+        const text = ipcErrorText(error, 'Could not update.');
+        if (/No release is published|Release server returned/.test(text))
+          unreached.current = false;
+        const version = offered.current;
+        if (/not authorized|cancel/i.test(text) && version)
+          declined.current = version;
+        else if (/Allow installs/i.test(text)) needsPermission.current = true;
+        else if (version && announced.current === version) {
+          // The user saw "Installing…", so tell them that it did not work.
+          if (failed.current !== version)
+            notify.error({
+              title: `Atlas Wiki ${version} was not installed`,
+              message: text,
+            });
+          failed.current = version;
+        }
+        setPhase('error');
+        setMessage(text);
+      } finally {
+        lock.current = false;
       }
-      setPhase('error');
-      setMessage(text);
-    } finally {
-      lock.current = false;
-    }
-  }, [api, desktop, stillBlocked]);
+    },
+    [api, desktop, stillBlocked]
+  );
+  const install = useCallback(() => {
+    if (!asking) return;
+    accepted.current = asking.version;
+    setAsking(undefined);
+    cycle(asking).catch(console.error);
+  }, [asking, cycle]);
+  useAskInstall(asking?.version, install);
   useEffect(() => {
     if (!api) return;
     let retry: ReturnType<typeof setTimeout>;
@@ -197,7 +226,15 @@ export function useUpdateController() {
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [api, cycle, stillBlocked]);
-  return { available: !!api, update, phase, message, checkedAt };
+  return {
+    available: !!api,
+    update,
+    phase,
+    message,
+    checkedAt,
+    /** Only while an update waits for the user's yes. */
+    install: asking ? install : undefined,
+  };
 }
 
 export const UpdateContext = createContext<ReturnType<

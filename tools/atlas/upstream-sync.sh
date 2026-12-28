@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Usage: upstream-sync.sh dry-run|merge|auto [ref]  OR  upstream-sync.sh check
+# Usage: upstream-sync.sh dry-run|merge|auto [ref]  OR  upstream-sync.sh check|versions
 # Always test the exact candidate in isolation. Never push or sign packages.
 # ATLAS_SYNC_CHANNEL picks the AFFiNE line when no ref is given:
 #   stable (default) newest vX.Y.Z tag, beta newest vX.Y.Z or vX.Y.Z-beta.N tag,
 #   canary the canary branch. Tags are fetched into refs/upstream-tags/ so they
 #   never mix with this fork's own tags.
+# The ref refs/upstream-tags/vX.Y.Z[-beta.N] switches to that version, also to an
+#   older one. ATLAS_SYNC_PICKED=1: the user chose it in the app, so offer it.
+# versions only fetches AFFiNE's tags and lists the versions to choose from
+#   (.atlas-sync/versions.json). The app does this after it has started.
 # ATLAS_SYNC_EXPECT_TIP (update-and-publish.sh) is the approved commit: stop when
 #   the ref no longer points to it.
 set -euo pipefail
@@ -17,10 +21,10 @@ exec 9>"$report/sync.lock"
 flock -n 9 || { echo "Another upstream check is active" >&2; exit 1; }
 # Live status for the desktop Settings panel (.atlas-sync/status.json).
 status_on=0
-sstat() { node "$tools/sync-status.mjs" "$report" "$@" || true; }
+sstat() { [[ $status_on == 0 ]] || node "$tools/sync-status.mjs" "$report" "$@" || true; }
 fail() {
   echo "Upstream check stopped. $*" >&2
-  [[ $status_on == 0 ]] || sstat finish stopped "$*"
+  sstat finish stopped "$*"
   exit 1
 }
 clean_atlas() {
@@ -31,80 +35,10 @@ clean_atlas() {
     [[ ! -e $(git rev-parse --git-path "$op") ]] || fail "Git operation in progress"
   done
 }
-prefixes() { grep -vE '^\s*(#|$)' "$tools/removed-dirs.txt"; }
-# A new upstream consumer must stop the update, not silently restore the crate.
-guard_native() {
-  local code=0
-  git grep -nE '(^|[^[:alnum:]_])affine[-_]common([^[:alnum:]_]|$)|common/native([^[:alnum:]_]|$)' -- \
-    Cargo.toml '*/Cargo.toml' '*.rs' "$@" > "$report/native-references.txt" || code=$?
-  ((code == 1)) || fail "Review shared native references in $report/native-references.txt"
-}
-guards() {
-  guard_native Cargo.lock
-  local prefix pat why code
-  while IFS= read -r prefix; do
-    [[ -z $(git ls-files -- "$prefix") ]] || fail "Removed area restored: $prefix"
-  done < <(prefixes)
-  : > "$report/forbidden.txt"
-  while IFS=$'\t' read -r pat why; do
-    case "$pat" in ''|'#'*) continue ;; esac
-    code=0
-    git grep -n -I -E -e "$pat" -- packages/frontend tools/cli \
-      ':!**/*.spec.ts' ':!**/*.spec.tsx' ':!**/__tests__/**' \
-      ':!packages/frontend/i18n/**' ':!packages/frontend/admin/**' > "$report/matches" || code=$?
-    ((code <= 1)) || fail "Pattern search failed: $why"
-    awk -F: 'NR==FNR {allow[$0]=1;next} !($1 in allow)' \
-      "$tools/forbidden-allow.txt" "$report/matches" >> "$report/forbidden.txt"
-  done < "$tools/forbidden.txt"
-  [[ ! -s "$report/forbidden.txt" ]] || fail "See $report/forbidden.txt"
-  node "$tools/brand.mjs" --check
-  git diff --check "$base"
-}
-check() {
-  local name=$1
-  shift
-  echo "Checking $name"
-  sstat step "$name"
-  if ! "$@" > "$report/$name.log" 2>&1; then
-    if [[ $name == tsc ]]; then
-      grep -m10 'error TS' "$report/$name.log" || tail -20 "$report/$name.log"
-    else
-      tail -20 "$report/$name.log"
-    fi
-    fail "See $report/$name.log"
-  fi
-}
-verify() {
-  sstat step guards
-  guards
-  check tsc yarn typecheck
-  check oxlint yarn lint:ox
-  check drive yarn vitest run \
-    packages/frontend/apps/android/src/gdrive/native-fetch.spec.ts \
-    packages/frontend/tessera-module/src/hooks/useDriveSync.spec.ts \
-    packages/frontend/tessera-module/src/hooks/useDriveSyncEffects.spec.ts \
-    packages/frontend/tessera-module/src/hooks/useTodosPlatform.spec.ts \
-    packages/frontend/core/src/desktop/pages/workspace/trashed-folders.spec.tsx \
-    packages/frontend/core/src/modules/canvas/__tests__/template.spec.ts \
-    packages/frontend/core/src/components/gdrive-auto-sync \
-    packages/common/nbstore/src/telemetry/__tests__/queue.spec.ts \
-    packages/common/nbstore/src/impls/gdrive/__tests__ \
-    packages/common/nbstore/src/__tests__/sync.spec.ts --maxWorkers=2
-  check habits yarn vitest run \
-    packages/frontend/core/src/modules/habits/__tests__ \
-    packages/frontend/core/src/desktop/pages/workspace/habits \
-    packages/frontend/core/src/modules/atlas-update --maxWorkers=2
-  check atlas-shared yarn workspace @atlas/shared test
-  check todos-core yarn workspace @tessera/core test
-  check todos yarn workspace @tessera/module test
-  check reminders yarn workspace @affine/electron vitest run \
-    test/main/tessera-focus.spec.ts test/main/tessera-reminders.spec.ts \
-    test/main/tessera-repeat-reminders.spec.ts test/main/tessera-weekly-reminders.spec.ts \
-    test/main/protocol.spec.ts test/main/atlas-update test/main/atlas-upstream.spec.ts
-}
+source "$tools/sync-checks.bash"
 base=$(git rev-parse --verify refs/heads/atlas)
 action=${1:-dry-run}
-status_on=1
+[[ $action == versions ]] || status_on=1
 trap 'sstat finish-if-running "Stopped unexpectedly (exit $?)"' EXIT
 case $action in
   check)
@@ -112,8 +46,8 @@ case $action in
     verify
     sstat finish passed 'All checks passed'
     exit 0 ;;
-  dry-run|merge|auto) ;;
-  *) fail "Expected dry-run, merge, auto or check" ;;
+  dry-run|merge|auto|versions) ;;
+  *) fail "Expected dry-run, merge, auto, check or versions" ;;
 esac
 sstat start "$action" "${ATLAS_SYNC_CHANNEL:-stable}" "$base"
 [[ $action != auto ]] || clean_atlas
@@ -137,7 +71,7 @@ if [[ ${ATLAS_SYNC_NO_FETCH:-0} != 1 ]]; then
     https://github.com/toeverything/AFFiNE.git|git@github.com:toeverything/AFFiNE.git) ;;
     *) fail 'Verify the upstream remote before running automatic updates' ;;
   esac
-  if [[ -n ${2:-} || $channel == canary ]]; then
+  if [[ $channel == canary || ( -n ${2:-} && $2 != refs/upstream-tags/* ) ]]; then
     spec=canary:refs/remotes/upstream/canary
   else
     spec='+refs/tags/v*:refs/upstream-tags/v*'
@@ -149,6 +83,17 @@ if [[ ${ATLAS_SYNC_NO_FETCH:-0} != 1 ]]; then
   git for-each-ref --format='delete %(refname)' 'refs/upstream-tags/*-canary.*' |
     git update-ref --stdin
 fi
+# The last switch and the AFFiNE commit it brought in. Every switch, up or down,
+# is a merge commit with that commit as its second parent.
+switches=$(git log --topo-order --format=%H --grep='^chore(atlas): merge checked AFFiNE' "$base")
+last=${switches%%$'\n'*}
+from_label=
+if [[ -n $last ]]; then
+  from_label=$(git log -1 --format=%s "$last")
+  from_label=${from_label##* }
+  node "$tools/affine-versions.mjs" "$report" "$last^2" "$from_label"
+fi
+[[ $action != versions ]] || exit 0
 label=
 if [[ -n ${2:-} ]]; then
   ref=$2
@@ -170,7 +115,7 @@ sstat target "$label" "$tip"
 offers=0
 followed=$(cat "$report/channel" 2>/dev/null || true)
 [[ $followed == beta ]] || followed=stable
-[[ -n ${2:-} || $channel != "$followed" ]] || offers=1
+[[ ( -n ${2:-} && ${ATLAS_SYNC_PICKED:-0} != 1 ) || $channel != "$followed" ]] || offers=1
 if [[ -n ${ATLAS_SYNC_EXPECT_TIP:-} && $tip != "$ATLAS_SYNC_EXPECT_TIP" ]]; then
   # Withdraw it: the next check offers the new commit once it has passed.
   sstat offer-clear
@@ -182,19 +127,31 @@ for undo in $(git log --format=%H --grep='^Revert "\(Reapply "\)*chore(atlas): m
   [[ -n $(git log -1 --format=%h --grep="^This reverts commit $undo" "$base" --not "$tip") ]] ||
     fail "An AFFiNE version was taken back in ${undo:0:12}. Put it back first: git revert $undo"
 done
-if git merge-base --is-ancestor "$tip" "$base"; then
+# Is the wanted AFFiNE older? By version, or by commit when one has none.
+is_older() {
+  case $(node "$tools/affine-versions.mjs" compare "$label" "$from_label") in
+    -*) return 0 ;;
+    0) ! git merge-base --is-ancestor "$from" "$tip" ;;
+    *) return 1 ;;
+  esac
+}
+from=$(git rev-parse -q --verify "${last:-none}^2^{commit}" || git merge-base "$base" "$tip")
+# A version chosen by name may be older. A check of a line only looks for newer ones.
+if [[ $tip == "$from" ]] ||
+  { [[ ${2:-} != refs/upstream-tags/* ]] && git merge-base --is-ancestor "$tip" "$base"; }; then
   [[ $offers == 0 && -z ${ATLAS_SYNC_EXPECT_TIP:-} ]] || sstat offer-clear
-  sstat finish up-to-date "Already up to date with AFFiNE $label"
-  echo "Already up to date with AFFiNE $label"
+  message="Already up to date with AFFiNE $label"
+  [[ $tip == "$from" || -n ${2:-} ]] || message="No $channel AFFiNE is newer than $label. Atlas has $from_label"
+  sstat finish up-to-date "$message"
+  echo "$message"
   exit 0
 fi
-# The daily check skips a release that already passed on this exact atlas.
-if [[ $action == dry-run && ${ATLAS_SYNC_SKIP_CHECKED:-0} == 1 && -f $report/offer.json ]] &&
-  node -e 'const o = require(process.argv[1]); process.exit(o.tip === process.argv[2] && o.base === process.argv[3] ? 0 : 1)' \
-    "$report/offer.json" "$tip" "$base"; then
-  sstat finish passed "AFFiNE $label already passed every check; waiting for Update"
-  echo "Already checked AFFiNE $label"
-  exit 0
+mapfile -t database < "$tools/database-paths.txt"
+one_way=
+if ! git diff --quiet "$from" "$tip" -- "${database[@]}"; then
+  ! is_older ||
+    fail "AFFiNE $label uses another database and could not open your notes. Nothing was changed"
+  one_way=one-way
 fi
 [[ $action == dry-run ]] || clean_atlas
 : > "$report/conflicts.txt"
@@ -207,15 +164,22 @@ cleanup() {
 }
 trap 'rc=$?; cleanup; sstat finish-if-running "Stopped unexpectedly (exit $rc)"' EXIT
 sstat step merge
-git worktree add -q --detach "$candidate" "$base"
+# Merge against the AFFiNE version that is in atlas now. Git itself would call an
+# older version merged already.
+ours=$(git commit-tree "$base^{tree}" -p "$from" -m atlas)
+theirs=$(git commit-tree "$tip^{tree}" -p "$from" -m "AFFiNE $label")
+git worktree add -q --detach "$candidate" "$ours"
 cd "$candidate"
-if ! git merge --no-commit --no-ff "$tip"; then
+if ! git merge --no-commit --no-ff "$theirs"; then
   git rev-parse -q --verify MERGE_HEAD >/dev/null || fail 'Merge did not start'
 fi
 # Only keep deliberate removals. Never discard a content/rename conflict.
-while IFS= read -r prefix; do
-  git rm -q -rf --ignore-unmatch -- "$prefix"
-done < <(prefixes)
+mapfile -t removed < <(prefixes)
+git rm -q -rf --ignore-unmatch -- "${removed[@]}"
+if [[ $switches == *$'\n'* ]]; then
+  before=${switches#*$'\n'}
+  node "$tools/reuse-merges.mjs" "$last" "${before%%$'\n'*}^2" "$tip"
+fi
 node "$tools/resolve-overlays.mjs"
 guard_native
 git diff --name-only --diff-filter=U > "$report/conflicts.txt"
@@ -261,15 +225,14 @@ verify
 git diff --quiet && [[ $(git write-tree) == "$verified" ]] || fail "Candidate changed during checks"
 git diff --stat "$base" > "$report/changes.txt"
 if [[ $action == dry-run ]]; then
-  # A newer AFFiNE that passed every check: the app offers Update / Not now.
-  [[ $offers == 0 ]] || sstat offer "$label" "$ref" "$tip" "$base"
+  # An AFFiNE that passed every check: the app offers it.
+  [[ $offers == 0 ]] || sstat offer "$label" "$ref" "$tip" "$base" "$from_label" $one_way
   sstat finish passed "Dry run passed with AFFiNE $label; atlas unchanged"
   echo 'Dry run passed; atlas unchanged'
   exit 0
 fi
-git commit -qm "chore(atlas): merge checked AFFiNE $label" -m "Upstream commit $tip, channel $channel."
-[[ $(git rev-parse 'HEAD^{tree}') == "$verified" ]] || fail 'Commit differs from tested tree'
-result=$(git rev-parse HEAD)
+result=$(git commit-tree "$verified" -p "$base" -p "$tip" \
+  -m "chore(atlas): merge checked AFFiNE $label" -m "Upstream commit $tip, channel $channel.")
 cd "$root"
 clean_atlas
 if [[ $action == merge ]]; then
@@ -277,10 +240,9 @@ if [[ $action == merge ]]; then
   sstat finish passed "Review branch upstream-sync/${tip:0:12}"
   echo "Review upstream-sync/${tip:0:12}"
 else
-  [[ $(git rev-parse "$result^1") == "$base" && $(git rev-parse "$result^2") == "$tip" ]] ||
-    fail "Unexpected merge parents"
   git merge --ff-only "$result"
   sstat offer-clear
+  node "$tools/affine-versions.mjs" "$report" "$tip" "$label"
   sstat finish promoted "Updated atlas to AFFiNE $label (${result:0:12}). Nothing pushed."
   echo "Updated atlas to $result. Nothing pushed."
 fi

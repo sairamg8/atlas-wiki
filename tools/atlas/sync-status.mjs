@@ -10,7 +10,9 @@
 //   sync-status.mjs <report-dir> finish <state> <message>
 //       state: passed | promoted | up-to-date | stopped
 //   sync-status.mjs <report-dir> finish-if-running <message>
-//   sync-status.mjs <report-dir> offer <tag> <ref> <tip> <base>  (newer AFFiNE passed: offer it)
+//   sync-status.mjs <report-dir> offer <tag> <ref> <tip> <base> <tag in atlas> [one-way]
+//       (an AFFiNE passed: offer it. one-way: it changes the database, so there
+//       is no way back)
 //   sync-status.mjs <report-dir> offer-clear                (merged or up to date)
 import {
   appendFileSync,
@@ -21,6 +23,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+
+import { compareVersions } from './affine-versions.mjs';
 
 const [dir, event, ...args] = process.argv.slice(2);
 const file = join(dir, 'status.json');
@@ -52,14 +56,21 @@ const lines = name => {
 
 const offerFile = join(dir, 'offer.json');
 if (event === 'offer') {
-  const [tag, ref, tip, base] = args;
+  const [tag, ref, tip, base, from, oneWay] = args;
   const channel = read()?.channel ?? 'stable';
+  const offer = {
+    tag,
+    ref,
+    tip,
+    base,
+    channel,
+    checkedAt: now,
+    from,
+    older: compareVersions(tag, from) < 0,
+    oneWay: oneWay === 'one-way',
+  };
   const temp = offerFile + '.' + process.pid;
-  writeFileSync(
-    temp,
-    JSON.stringify({ tag, ref, tip, base, channel, checkedAt: now }, null, 2) +
-      '\n'
-  );
+  writeFileSync(temp, JSON.stringify(offer, null, 2) + '\n');
   renameSync(temp, offerFile);
   process.exit(0);
 }

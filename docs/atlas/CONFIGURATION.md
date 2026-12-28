@@ -78,11 +78,8 @@ behavior, retained removals and product identity before accepting changes.
 The [update guide](UPSTREAM-SYNC.md) explains the review and automatic modes.
 The desktop **Update** action can merge, build and publish a release.
 
-The Linux timer stores the checkout's absolute path. After moving the checkout,
-run `tools/atlas/install-timer.sh` from the new location if you use the timer.
-Verify with `systemctl --user cat atlas-upstream.service` and
-`systemctl --user list-timers atlas-upstream.timer`. Rebuild the desktop app
-to refresh its embedded checkout path.
+The desktop app stores the checkout's absolute path. Rebuild it after moving the
+checkout, or it cannot look for AFFiNE versions.
 
 ## Before distributing a fork
 
