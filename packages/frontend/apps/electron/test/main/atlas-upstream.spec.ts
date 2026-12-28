@@ -26,7 +26,7 @@ import {
 function repo() {
   const root = mkdtempSync(join(tmpdir(), 'atlas-upstream-'));
   mkdirSync(join(root, 'tools/atlas'), { recursive: true });
-  writeFileSync(join(root, 'tools/atlas/upstream-sync.sh'), '');
+  writeFileSync(join(root, 'tools/atlas/upstream-sync.sh'), '', { mode: 0o755 });
   return root;
 }
 
@@ -109,8 +109,7 @@ it('looks for versions with the script and passes its reason on', async () => {
   };
   writeFileSync(
     script,
-    `#!/bin/sh\n[ "$*" = versions ] && echo '${JSON.stringify(list)}' > .atlas-sync/versions.json\n`,
-    { mode: 0o755 }
+    `#!/bin/sh\n[ "$*" = versions ] && echo '${JSON.stringify(list)}' > .atlas-sync/versions.json\n`
   );
   await lookForVersions(root);
   const result = await readUpstreamStatus(root);

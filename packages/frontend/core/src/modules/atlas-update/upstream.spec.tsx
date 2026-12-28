@@ -45,7 +45,7 @@ vi.mock('@affine/component/setting-components', () => ({
   SettingWrapper: ({ children }: { children: ReactNode }) => children,
   SettingRow: ({ name, desc, children }: Record<string, ReactNode>) => (
     <div>
-      {name}
+      <span>{name}</span>
       {desc}
       {children}
     </div>
