@@ -19,7 +19,13 @@ const at = (time: string) => new Date(`${TODAY}T${time}`).getTime();
 const settle = () => act(() => vi.advanceTimersByTimeAsync(500));
 
 async function open(over: Partial<TesseraItem>) {
-  const item = { ...demo.items[0]!, dueDate: TODAY, repeat: null, ...over };
+  const item = {
+    ...demo.items[0]!,
+    status: 'todo', // the first demo todo is done
+    dueDate: TODAY,
+    repeat: null,
+    ...over,
+  };
   localStorage.setItem(
     SNAPSHOT_STORAGE_KEY,
     JSON.stringify({ ...demo, items: [item], sessions: [] })

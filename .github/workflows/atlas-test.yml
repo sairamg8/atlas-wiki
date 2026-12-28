@@ -170,7 +170,8 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           yarn playwright install --with-deps --only-shell chromium
-          yarn vitest --run preview.integration
+          # Typst loads its fonts from cdn.jsdelivr.net, where a single download can fail.
+          yarn vitest --run --retry=2 preview.integration
 
   android:
     name: Android alarms
