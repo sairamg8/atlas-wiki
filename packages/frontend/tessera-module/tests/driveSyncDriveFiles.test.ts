@@ -258,3 +258,36 @@ test('a checkpoint saved separately from the task list cannot hide a same-count 
     restore();
   }
 });
+
+test('old todos in a new file do not replace newer ones after the first file was trashed', async () => {
+  const { base, syncState } = fixtures();
+  const [todo] = base.items;
+  const newer = {
+    ...base,
+    items: [{ ...todo!, title: 'newer', updatedAt: todo!.updatedAt + 1000 }],
+  };
+  const gone: PersistedSyncState = {
+    ...syncState,
+    lastSyncedSeq: syncState.localSeq,
+    // What a poll leaves that found no file.
+    lastSyncedFileId: null,
+    lastSyncedRevId: null,
+    baseSnapshot: newer,
+  };
+  const restore = withFetch(url => {
+    if (url.includes('alt=media')) return okJson({ ...base, items: [todo] });
+    if (url.includes('upload/drive'))
+      return okJson({ id: 'drive-file', headRevisionId: 'rev-2' });
+    return url.includes('/files?') ? listFiles() : metadata();
+  });
+  try {
+    const { merged } = await syncWithGoogleDrive({
+      local: newer,
+      syncState: gone,
+      accessToken: 'token',
+    });
+    assert.equal(merged.items[0]?.title, 'newer');
+  } finally {
+    restore();
+  }
+});

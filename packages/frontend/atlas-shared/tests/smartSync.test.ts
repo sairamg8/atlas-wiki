@@ -265,3 +265,29 @@ test("resilientFetch gives a large upload the time it needs on a slow line", asy
   t.mock.timers.tick(1);
   await failed;
 });
+
+test("resilientFetch ends an answer that stops halfway, but not a slow one", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const settled = () => new Promise((resolve) => setImmediate(resolve));
+  let server!: ReadableStreamDefaultController<Uint8Array>;
+  const answer = () =>
+    resilientFetch("https://example.test/file", {
+      fetchImpl: async () => new Response(new ReadableStream({ start: (c) => void (server = c) })),
+    });
+  const part = (text: string) => server.enqueue(new TextEncoder().encode(text));
+
+  const slow = (await answer()).text();
+  for (const text of ["one ", "two ", "three"]) {
+    t.mock.timers.tick(15_000);
+    part(text);
+    await settled();
+  }
+  server.close();
+  assert.equal(await slow, "one two three");
+
+  const failed = assert.rejects((await answer()).text(), /Request timed out/);
+  part('{"items":');
+  await settled();
+  t.mock.timers.tick(20_000);
+  await failed;
+});

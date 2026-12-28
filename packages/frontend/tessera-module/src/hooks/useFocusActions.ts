@@ -22,7 +22,10 @@ import {
 import { AudioEngine } from '../services/audio';
 import { requestWebNotificationPermissionOnce } from '../services/webNotifications';
 import type { DialogConfig, DialogResult } from '../components/modalTypes';
-import { createFocusStopActions } from './focusStopActions';
+import {
+  createFocusStopActions,
+  type FocusStopDependencies,
+} from './focusStopActions';
 import { useFocusExtend } from './useFocusExtend';
 import { useTetherActions } from './useTetherActions';
 
@@ -33,7 +36,7 @@ interface FocusActionDependencies {
   setActiveFocus: Dispatch<SetStateAction<ActiveFocusState | null>>;
   setSnapshot: Dispatch<SetStateAction<TesseraSnapshot>>;
   askDialog: (config: DialogConfig) => Promise<DialogResult | null>;
-  applyItemUpdateWithWip: (id: string, patch: Partial<TesseraItem>) => void;
+  applyItemUpdateWithWip: FocusStopDependencies['applyItemUpdateWithWip'];
   showToast: (message: string) => void;
   toneSettings: ToneSettings;
   singleWipMode?: boolean;

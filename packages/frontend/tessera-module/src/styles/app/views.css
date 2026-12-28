@@ -59,6 +59,7 @@
   flex-direction: column;
   gap: 8px;
   user-select: none;
+  overflow-wrap: anywhere;
   border-top: 3px solid transparent;
 }
 .desk-card.selected { box-shadow: 0 0 0 2px var(--accent-primary), var(--shadow-float); }
@@ -212,6 +213,10 @@
   padding-top: 52px;
 }
 
+/* It would cover Close and Pin of the editor. */
+.app-root.has-zen-editor .restore-chrome-btn {
+  display: none;
+}
 .restore-chrome-btn {
   position: absolute;
   top: calc(12px + env(safe-area-inset-top, 0px));

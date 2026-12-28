@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { DeskTab, TimeFilter, VitalityState } from "@tessera/core";
 import { ChevronDown, LayoutGrid, Trash2 } from "lucide-react";
+import { useEscapeCloses } from "../hooks/useEscapeCloses";
 
 interface DeskScopeControlsProps {
   controlsHidden: boolean;
@@ -38,6 +39,10 @@ export function DeskScopeControls({
     document.addEventListener("click", onDoc);
     return () => document.removeEventListener("click", onDoc);
   }, [controlsHidden, deskMenuOpen, showFilters]);
+  useEscapeCloses(deskMenuOpen || showFilters, () => {
+    setDeskMenuOpen(false);
+    setShowFilters(false);
+  });
   const scopeLabel: Record<TimeFilter, string> = {
     today: "Today Only", this_week: "This Week", last_week: "Last Week",
     this_month: "This Month", this_year: "This Year", all: "All Time"

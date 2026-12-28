@@ -22,7 +22,7 @@ use the refs already fetched, offline. The chosen tag is written to
 | `tools/atlas/upstream-sync.sh merge`   | Save a verified candidate to a local review branch.                                            |
 | `tools/atlas/upstream-sync.sh auto`    | Fast-forward a clean, unchanged `atlas` to the verified result.                                |
 | `tools/atlas/upstream-sync.sh check`   | Run the checks against the checkout without merging.                                           |
-| `tools/atlas/install-timer.sh`         | Enable the weekly user timer on this machine.                                                  |
+| `tools/atlas/install-timer.sh`         | Enable the daily user timer on this machine.                                                  |
 
 Only one run at a time: a second run stops with `Another upstream check is active`.
 

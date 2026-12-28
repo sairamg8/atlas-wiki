@@ -20,9 +20,9 @@ export function replayPendingNativeFocusActions(
   initial: ActiveFocusState | null,
   actions: PendingNativeFocusAction[],
   deviceId: string
-): { next: ActiveFocusState | null; completeRequested: boolean } {
+): { next: ActiveFocusState | null; completeRequested: boolean; completedAt: number | null } {
   let cur = initial;
-  let completeRequested = false;
+  let completedAt: number | null = null;
 
   for (const item of actions) {
     const atMs = typeof item.atMs === "number" && Number.isFinite(item.atMs) ? item.atMs : Date.now();
@@ -32,7 +32,7 @@ export function replayPendingNativeFocusActions(
     if (item.action === "complete") {
       // Stop counting at the press. The wait until the app is opened is not a pause, so leave none open.
       if (cur.running) cur = { ...pauseActiveFocus(tickActiveFocus(cur, atMs).next, atMs), lastPauseAt: null };
-      completeRequested = true;
+      completedAt = atMs;
       break;
     }
 
@@ -55,5 +55,5 @@ export function replayPendingNativeFocusActions(
     }
   }
 
-  return { next: cur, completeRequested };
+  return { next: cur, completeRequested: completedAt !== null, completedAt };
 }

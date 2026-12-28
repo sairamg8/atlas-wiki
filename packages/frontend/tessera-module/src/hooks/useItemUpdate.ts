@@ -8,6 +8,7 @@ import type {
   TaskStatus,
 } from '@tessera/core';
 import {
+  chosenDate,
   completeRepeating,
   computeActiveElapsedMs,
   finalizeFocusSession,
@@ -29,6 +30,16 @@ interface ItemUpdateDependencies {
   showToast: (message: string, opts?: ShowToastOptions) => void;
 }
 
+/**
+ * The date a todo was completed for at `pressedAt`. The app can hear of it on a later day, when
+ * the todo is already open for the next date.
+ */
+function completedDate(item: TesseraItem, pressedAt: number) {
+  const pressed = toLocalIsoDate(pressedAt);
+  const chosen = chosenDate(item);
+  return chosen && chosen > pressed ? chosen : pressed;
+}
+
 export function useItemUpdate({
   prefs,
   snapshotRef,
@@ -38,8 +49,16 @@ export function useItemUpdate({
   showToast,
 }: ItemUpdateDependencies) {
   const applyItemUpdateWithWip = useCallback(
-    /** `alertDate`: the date of the alert the todo was completed from. */
-    (id: string, patch: Partial<TesseraItem>, alertDate?: string) => {
+    /**
+     * `alertDate`: the date of the alert the todo was completed from.
+     * `pressedAt`: when its focus was completed on the Android notification.
+     */
+    (
+      id: string,
+      patch: Partial<TesseraItem>,
+      alertDate?: string,
+      pressedAt?: number
+    ) => {
       const latestItems = snapshotRef.current.items;
       const existingItem = latestItems.find(
         item => item.id === id && !item.deletedAt
@@ -70,7 +89,12 @@ export function useItemUpdate({
             computeActiveElapsedMs(curFocus, now) / 1000
           );
           if (item && elapsedSec >= 15) {
-            loggedSession = finalizeFocusSession(curFocus, item, true, now);
+            loggedSession = finalizeFocusSession(
+              curFocus,
+              item,
+              true,
+              pressedAt ?? now
+            );
             extraLoggedMin = loggedSession.actualMinutes;
           }
           setActiveFocus(null);
@@ -108,7 +132,11 @@ export function useItemUpdate({
       const completes =
         patch.status === 'done' && existingItem.status !== 'done';
       const nextDate = completes
-        ? completeRepeating(existingItem, todayIso, alertDate)
+        ? completeRepeating(
+            existingItem,
+            todayIso,
+            pressedAt ? completedDate(existingItem, pressedAt) : alertDate
+          )
         : null;
       const resolvedPatch: Partial<TesseraItem> = {
         ...patch,

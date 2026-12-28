@@ -51,3 +51,20 @@ it('offers one hour, as the default reminder of the settings does', () => {
   fireEvent.click(hour!);
   expect(patch).toHaveBeenCalledWith({ alertBeforeMin: 60 });
 });
+
+it('a half-typed time keeps the reminder, a cleared one does not', () => {
+  show(10);
+  patch.mockClear();
+  const time = screen.getByLabelText('Due time');
+  let badInput = true;
+  Object.defineProperty(time, 'validity', { get: () => ({ badInput }) });
+  fireEvent.change(time, { target: { value: '' } });
+  expect(patch).not.toHaveBeenCalled();
+  badInput = false;
+  fireEvent.change(time, { target: { value: '11:00' } });
+  fireEvent.change(time, { target: { value: '' } });
+  expect(patch).toHaveBeenLastCalledWith({
+    dueTime: null,
+    alertBeforeMin: null,
+  });
+});

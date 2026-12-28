@@ -120,3 +120,13 @@ it('a recovered draft keeps what synced in, and what was removed stays removed',
   expect(stored.tags.sort()).toEqual(['phone', 'x']);
   expect(stored.priority).toBe('high');
 });
+
+it('discarded edits do not come back', async () => {
+  render(<App item={todo} />);
+  typeStep('Balcony');
+  ask.mockResolvedValue({ value: '' });
+  await act(async () => void fireEvent.click(screen.getByText('Open')));
+  expect(ask).toHaveBeenCalledOnce();
+  expect(screen.getByLabelText('New subtask')).toHaveProperty('value', '');
+  expect(loadZenDraftJournal(undefined, 'a')).toBeNull();
+});

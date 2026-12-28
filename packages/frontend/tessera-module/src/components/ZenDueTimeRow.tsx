@@ -44,6 +44,8 @@ export function ZenDueTimeRow({
           className="inline-field zen-due-input"
           value={draft.dueTime ?? ''}
           onChange={e => {
+            // A half-typed time is empty as well, but clears nothing.
+            if (!e.target.value && e.target.validity.badInput) return;
             const nextTime = e.target.value || null;
             if (!nextTime) setCustomAlertMode(false);
             patchDraft({

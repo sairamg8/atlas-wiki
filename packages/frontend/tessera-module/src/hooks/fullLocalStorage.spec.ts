@@ -275,3 +275,19 @@ it('a large completion tone reaches the other tab and survives leaving it', asyn
   expect(saved!.prefs.toneSettings?.customName).toBe('my.mp3');
   tab.unmount();
 });
+
+it('an old copy is not saved over newer todos that could not be read', async () => {
+  (await openThenSaveElsewhere()).unmount();
+  await idbWritesDone();
+  const get = vi.spyOn(IDBObjectStore.prototype, 'get');
+  get.mockImplementation(() => {
+    throw new Error('disk trouble');
+  });
+  const tab = await openTab();
+  get.mockRestore();
+  expect(tab.result.current.toast?.message).toContain('disk trouble');
+  await act(async () => tab.edit({ estimatedMin: 45 }));
+  await blur();
+  expect((await stored()).items[0]!.title).toBe('Renamed');
+  tab.unmount();
+});

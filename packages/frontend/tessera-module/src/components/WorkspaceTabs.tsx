@@ -7,6 +7,7 @@ import {
   normalizeIsoDate,
 } from '@tessera/core';
 import { Calendar, ChevronDown, Layers } from 'lucide-react';
+import { useEscapeCloses } from '../hooks/useEscapeCloses';
 import { useLocalDayKey } from '../hooks/useLocalDayKey';
 import { WorkspaceSwitchMenu } from './WorkspaceSwitchMenu';
 
@@ -78,6 +79,10 @@ export function WorkspaceTabs({
       window.removeEventListener('tessera:close-popovers', onClosePopovers);
     };
   }, [wsOpen, timeOpen]);
+  useEscapeCloses(wsOpen || timeOpen, () => {
+    setWsOpen(false);
+    setTimeOpen(false);
+  });
 
   const activeItems = items.filter(i => !i.deletedAt);
   const sortedWorkspaces = [...workspaces]

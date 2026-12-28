@@ -39,11 +39,13 @@ export class WorkspaceDBTable<
     false
   );
 
+  // The first state comes from the storage worker, a moment later. Until then
+  // an empty table is not known to be empty.
   isLoading$ = LiveData.from(
     this.workspaceService.workspace.engine.doc
       .docState$(this.props.storageDocId)
       .pipe(map(docState => !docState.loaded)),
-    false
+    true
   );
 
   create = this.table.create.bind(this.table) as typeof this.table.create;

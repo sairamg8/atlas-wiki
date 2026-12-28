@@ -2,6 +2,7 @@
 // Atlas Wiki (AFFiNE fork + Todos) release: one command, every artifact in <repo>/releases/.
 //
 //   npm run release                    desktop (deb + rpm) + Android APK + source tarball
+//   npm run release -- --parallel      overlap Linux packaging with Android on larger hosts
 //   npm run release -- --desktop-only  skip Android
 //   npm run release -- --android-only  skip desktop
 //   npm run release -- --skip-web      reuse the last renderer/electron build (packaging only)
@@ -10,13 +11,28 @@
 //   host: electron web build + package, rpm (host rpmbuild 4.20 + patched spec), gradle (host SDK/JDK)
 //   box:  packages + native module, deb (dpkg/fakeroot live in the box), Android web bundle + `cap sync`
 // Google client id/secret and Android signing come from the git-ignored .env.local.
-import { execFileSync, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { writeReleaseFeed } from '../tools/atlas/feed.mjs';
+import {
+  lockRelease,
+  releaseVersion,
+  sha256,
+} from '../tools/atlas/release-checks.mjs';
+import {
+  checkSigning,
+  collect,
+  desktopStamp,
+  findOne,
+  prepareDependencies,
+  promote,
+  releaseOptions,
+  signingCommand,
+  verifyApk,
+} from './atlas-release-setup.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEST = path.join(ROOT, 'releases');
@@ -27,14 +43,9 @@ const ELECTRON = path.join(ROOT, 'packages/frontend/apps/electron');
 const ANDROID = path.join(ROOT, 'packages/frontend/apps/android');
 const BOX_NAME = 'ubuntu';
 const IN_BOX = fs.existsSync('/run/.containerenv');
-const args = new Set(process.argv.slice(2));
-const doDesktop = !args.has('--android-only');
-const doAndroid = !args.has('--desktop-only');
-const skipWeb = args.has('--skip-web');
-
-const version = JSON.parse(
-  fs.readFileSync(path.join(ELECTRON, 'package.json'), 'utf8')
-).version;
+const { doDesktop, doAndroid, skipWeb, parallel } = releaseOptions();
+const lock = lockRelease(ROOT);
+const version = releaseVersion(ROOT);
 const NAME = 'Atlas-Wiki';
 
 // Node 22 through nvm on both sides (repo engines: >=22.12 <23). Corepack keeps its yarn cache
@@ -47,11 +58,11 @@ function q(s) {
   return `'${String(s).replace(/'/g, `'\\''`)}'`;
 }
 
-/** Run a bash script on the host or in the box, tee'd to .release-logs/<log>.log. */
-function run(where, log, script) {
+/** Run a bash script on the host or in the box, logged to .release-logs/<log>.log. */
+async function run(where, log, script) {
   const logFile = path.join(LOGS, `${log}.log`);
-  const body = `set -eo pipefail; cd ${q(ROOT)}; ${script}`;
-  const wrapped = `( ${body} ) > ${q(logFile)} 2>&1`;
+  const body = `set -eo pipefail; cd ${q(ROOT)}; export CARGO_BUILD_JOBS=2 JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=2" RAYON_NUM_THREADS=2 XZ_DEFAULTS=-T2 ZSTD_NBTHREADS=2 DPKG_DEB_THREADS_MAX=2; unset SKIP_WEB_BUILD SKIP_GENERATE_ASSETS; ${script}`;
+  const wrapped = `nice -n 10 bash -c ${q(body)} > ${q(logFile)} 2>&1`;
   let cmd;
   let cmdArgs;
   if (where === 'host') {
@@ -64,48 +75,26 @@ function run(where, log, script) {
       : ['distrobox', ['enter', BOX_NAME, '--', 'bash', '-lc', wrapped]];
   }
   const started = Date.now();
-  process.stdout.write(`- ${log} (${where}) ... `);
-  const res = spawnSync(cmd, cmdArgs, { stdio: 'inherit' });
+  console.log(`- ${log} (${where}) ...`);
+  const status = await new Promise((resolve, reject) => {
+    const child = spawn(cmd, cmdArgs, {
+      stdio: ['inherit', 'inherit', 'inherit', lock],
+    });
+    child.once('error', reject);
+    child.once('close', resolve);
+  });
   const secs = Math.round((Date.now() - started) / 1000);
-  if (res.status !== 0) {
+  if (status !== 0) {
     console.log(`FAILED after ${secs}s`);
     const tail = fs.existsSync(logFile)
       ? fs.readFileSync(logFile, 'utf8').split('\n').slice(-40).join('\n')
       : '(no log)';
     console.error(`\nLast lines of ${logFile}:\n${tail}`);
-    process.exit(1);
+    throw new Error(`${log} failed`);
   }
-  console.log(`ok (${secs}s)`);
+  console.log(`- ${log} ok (${secs}s)`);
 }
 
-function findOne(dir, ext) {
-  if (!fs.existsSync(dir)) return null;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      const hit = findOne(p, ext);
-      if (hit) return hit;
-    } else if (entry.name.endsWith(ext)) {
-      return p;
-    }
-  }
-  return null;
-}
-
-function collect(src, destName) {
-  if (!src || !fs.existsSync(src)) {
-    console.error(`Expected build output not found for ${destName}`);
-    process.exit(1);
-  }
-  fs.copyFileSync(src, path.join(OUT, destName));
-  return destName;
-}
-
-function sha256(file) {
-  return createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-}
-
-// ---------------------------------------------------------------------------------------------
 if (!fs.existsSync(path.join(ROOT, '.env.local'))) {
   console.error(
     'Missing .env.local (Google client + Android signing). Cannot release.'
@@ -128,6 +117,12 @@ const revision = execFileSync('git', ['rev-parse', 'HEAD'], {
   encoding: 'utf8',
 }).trim();
 
+const updateKey = checkSigning(ROOT, doAndroid);
+
+const previous = path.join(LOGS, 'previous');
+if (!fs.existsSync(DEST) && fs.existsSync(previous))
+  fs.renameSync(previous, DEST);
+if (skipWeb) desktopStamp(ROOT, revision, false);
 fs.rmSync(LOGS, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(LOGS, { recursive: true });
@@ -136,22 +131,30 @@ console.log(
 );
 
 const made = [];
+if (doAndroid) await run('host', 'check-signing', signingCommand);
 
-if (!skipWeb) {
+if (!skipWeb || doAndroid) {
   // An AFFiNE update can bring other packages, templates and Rust code. Only
   // the box has the tools for the native module (cmake, clang).
-  run(
-    'box',
-    'install',
-    `${NODE} && yarn install --immutable && yarn affine init && yarn workspace @affine/templates build`
-  );
-  if (doDesktop) {
-    // Keep the committed index.js and index.d.ts: a Linux build would drop the
-    // classes that exist only on macOS, and change tracked files.
+  await prepareDependencies(ROOT, () =>
     run(
       'box',
+      'install',
+      `${NODE} && yarn install --immutable && yarn affine init`
+    )
+  );
+  await run(
+    'box',
+    'templates',
+    `${NODE} && yarn workspace @affine/templates build`
+  );
+  if (doDesktop && !skipWeb) {
+    // Use Cargo's dependency checks without napi's forced type generation.
+    // The cross-platform JS loader and declarations are already tracked.
+    await run(
+      'box',
       'native',
-      `${NODE} && yarn workspace @affine/native build --no-js --dts ../../../.release-logs/native.d.ts`
+      `${NODE} && cd packages/frontend/native && CARGO_TARGET_DIR=../../../target cargo build --locked --release --target x86_64-unknown-linux-gnu -p affine_native --lib && cp ../../../target/x86_64-unknown-linux-gnu/release/libaffine_native.so affine.linux-x64-gnu.node`
     );
   }
 }
@@ -162,17 +165,33 @@ if (doDesktop) {
   if (!skipWeb) {
     // Renderer + electron main/preload, then copy into resources/. Host: the box build lacked the
     // Google defines once (see atlas-affine START-HERE).
-    run(
+    await run(
       'host',
       'desktop-web',
       `${NODE} && BUILD_TYPE=stable yarn affine @affine/electron generate-assets`
     );
+    desktopStamp(ROOT, revision, true);
   }
-  run(
+  await run(
     'host',
     'desktop-package',
     `${NODE} && BUILD_TYPE=stable SKIP_WEB_BUILD=1 SKIP_GENERATE_ASSETS=1 yarn affine @affine/electron package --platform linux --arch x64`
   );
+  if (doAndroid && parallel) {
+    for (const result of await Promise.allSettled([
+      makeLinux(make),
+      buildAndroid(),
+    ]))
+      if (result.status === 'rejected') throw result.reason;
+  } else {
+    await makeLinux(make);
+    if (doAndroid) await buildAndroid();
+  }
+} else if (doAndroid) {
+  await buildAndroid();
+}
+
+async function makeLinux(make) {
   // rpm: the patched spec copies from %{_topdir}/BUILD, which rpm 4.20 only uses with this macro.
   const rpmHome = path.join(ROOT, 'node_modules/.cache/atlas-rpmhome');
   fs.mkdirSync(rpmHome, { recursive: true });
@@ -180,41 +199,50 @@ if (doDesktop) {
     path.join(rpmHome, '.rpmmacros'),
     '%_builddir %{_topdir}/BUILD\n'
   );
-  run(
+  await run(
     'host',
     'desktop-rpm',
     `${NODE} && BUILD_TYPE=stable SKIP_WEB_BUILD=1 SKIP_GENERATE_ASSETS=1 HOME=${q(rpmHome)} yarn affine @affine/electron make --skip-package --platform linux --arch x64 --targets @electron-forge/maker-rpm`
   );
-  run(
+  await run(
     'box',
     'desktop-deb',
     `${NODE} && BUILD_TYPE=stable SKIP_WEB_BUILD=1 SKIP_GENERATE_ASSETS=1 yarn affine @affine/electron make --skip-package --platform linux --arch x64 --targets @electron-forge/maker-deb`
   );
-  made.push(
-    collect(
-      findOne(path.join(make, 'rpm'), '.rpm'),
-      `${NAME}-${version}-1.x86_64.rpm`
-    )
+  const rpm = findOne(path.join(make, 'rpm'), '.rpm');
+  const deb = findOne(path.join(make, 'deb'), '.deb');
+  if (!rpm || !deb) throw new Error('Missing Linux package');
+  await run(
+    'host',
+    'verify-rpm',
+    `test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' ${q(rpm)})" = 'atlas-wiki ${version} x86_64'`
+  );
+  await run(
+    'box',
+    'verify-deb',
+    `test "$(dpkg-deb --show --showformat='\${Package} \${Version} \${Architecture}' ${q(deb)})" = 'atlas-wiki ${version} amd64'`
   );
   made.push(
-    collect(
-      findOne(path.join(make, 'deb'), '.deb'),
-      `${NAME}_${version}_amd64.deb`
-    )
+    collect(OUT, rpm, `${NAME}-${version}-1.x86_64.rpm`),
+    collect(OUT, deb, `${NAME}_${version}_amd64.deb`)
   );
 }
 
-if (doAndroid) {
+async function buildAndroid() {
   const apkDir = path.join(ANDROID, 'App/app/build/outputs/apk/stable/release');
   fs.rmSync(apkDir, { recursive: true, force: true });
-  run('box', 'android-web', `${NODE} && yarn affine @affine/android build`);
-  run(
+  await run(
+    'box',
+    'android-web',
+    `${NODE} && yarn affine @affine/android build`
+  );
+  await run(
     'box',
     'android-cap-sync',
     `${NODE} && cd ${q(ANDROID)} && npx cap sync android`
   );
   // Signed release for phones (arm64). Signing env is read by App/app/build.gradle.
-  run(
+  await run(
     'host',
     'android-gradle',
     [
@@ -224,18 +252,19 @@ if (doAndroid) {
       'export JAVA_HOME=$HOME/.gradle/jdks/jetbrains_s_r_o_-21-amd64-linux.2',
       'export ANDROID_HOME=$HOME/Android/Sdk PATH=$HOME/.cargo/bin:$PATH',
       `export AFFINE_ANDROID_NATIVE_TARGET=arm64 AFFINE_ANDROID_CARGO_PROFILE=release VERSION_NAME=v${version}`,
-      './gradlew assembleStableRelease --console=plain',
+      './gradlew assembleStableRelease --max-workers=2 --no-daemon --build-cache --console=plain',
     ].join('; ')
   );
-  made.push(
-    collect(findOne(apkDir, '.apk'), `${NAME}-${version}-android-arm64.apk`)
-  );
+  const apk = findOne(apkDir, '.apk');
+  if (!apk) throw new Error('Missing release APK');
+  await run('host', 'verify-apk', verifyApk(q(apk), version));
+  made.push(collect(OUT, apk, `${NAME}-${version}-android-arm64.apk`));
 }
 
 // Source tarball of the committed tree (no node_modules, no secrets: .env.local and .keys/ are ignored).
 const srcName = `${NAME}-${version}-source.tar.gz`;
-run(
-  'box',
+await run(
+  'host',
   'source',
   `git archive --format=tar.gz --prefix=${NAME}-${version}/ -o ${q(path.join(OUT, srcName))} ${q(revision)}`
 );
@@ -252,14 +281,14 @@ if (
   }).trim()
 )
   throw new Error('Source changed during build');
-writeReleaseFeed(OUT, version, made);
+made.sort();
+writeReleaseFeed(OUT, version, made, updateKey);
 made.push('latest.json');
 const sums =
   made.map(f => `${sha256(path.join(OUT, f))}  ${f}`).join('\n') + '\n';
 fs.writeFileSync(path.join(OUT, 'SHA256SUMS.txt'), sums);
 
-if (fs.existsSync(DEST)) fs.renameSync(DEST, path.join(LOGS, 'previous'));
-fs.renameSync(OUT, DEST);
+promote(LOGS, DEST);
 console.log(`\n${NAME} ${version} release ready in ${DEST}  (logs: ${LOGS})`);
 for (const f of [...made, 'SHA256SUMS.txt']) {
   const mib = (fs.statSync(path.join(DEST, f)).size / 1048576).toFixed(1);

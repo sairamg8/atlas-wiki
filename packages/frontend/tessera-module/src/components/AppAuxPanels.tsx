@@ -1,5 +1,6 @@
 import { lazy, Suspense, type Dispatch, type SetStateAction } from "react";
 import type { AppPreferences, TesseraItem, TesseraSnapshot } from "@tessera/core";
+import type { DialogConfig, DialogResult } from "./modalTypes";
 
 const WhiteboardView = lazy(() => import("./WhiteboardView").then((m) => ({ default: m.WhiteboardView })));
 const ConstellationView = lazy(() => import("./ConstellationView").then((m) => ({ default: m.ConstellationView })));
@@ -14,6 +15,7 @@ interface AppAuxPanelsProps {
   setSnapshot: Dispatch<SetStateAction<TesseraSnapshot>>;
   setBoardWizardPreset: Dispatch<SetStateAction<{ wsId?: string; taskId?: string | null; taskKey?: string | null; defaultTitle?: string } | null>>;
   setBoardWizardOpen: Dispatch<SetStateAction<boolean>>;
+  askDialog: (config: DialogConfig) => Promise<DialogResult | null>;
   showToast: (message: string) => void;
   openItemInZen: (id: string) => Promise<void>;
   applyItemUpdateWithWip: (id: string, patch: Partial<TesseraItem>) => void;
@@ -21,7 +23,7 @@ interface AppAuxPanelsProps {
 
 export function AppAuxPanels({
   prefs, snapshot, filteredItems, workspaceSessions, setPrefs, setSnapshot,
-  setBoardWizardPreset, setBoardWizardOpen, showToast, openItemInZen,
+  setBoardWizardPreset, setBoardWizardOpen, askDialog, showToast, openItemInZen,
   applyItemUpdateWithWip
 }: AppAuxPanelsProps) {
   return (
@@ -62,7 +64,15 @@ export function AppAuxPanels({
                 setBoardWizardPreset(preset ?? null);
                 setBoardWizardOpen(true);
               }}
-              onDeleteBoard={(boardId) => {
+              onDeleteBoard={async (boardId) => {
+                const name = snapshot.whiteboards.find((b) => b.id === boardId)?.name;
+                const res = await askDialog({
+                  title: "Delete Whiteboard?",
+                  message: `Delete "${name}" and its drawing on all your devices? This cannot be undone.`,
+                  confirmText: "Delete",
+                  danger: true
+                });
+                if (!res) return;
                 const now = Date.now();
                 const nextAlive = snapshot.whiteboards.find((b) => !b.deletedAt && b.id !== boardId)?.id ?? null;
                 setSnapshot((prev) => ({

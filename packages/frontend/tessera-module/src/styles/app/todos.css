@@ -287,11 +287,3 @@
   flex: 1;
   min-width: 0;
 }
-
-/* The app's reset hides native checkboxes. */
-.todo-step input[type='checkbox'] {
-  appearance: auto;
-  flex: none;
-  width: 16px;
-  height: 16px;
-}

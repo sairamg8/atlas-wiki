@@ -1,6 +1,6 @@
 import type { ClassifiedSyncError } from "./types.ts";
 
-/** Longest wait for the answer to a request without a body. */
+/** Longest wait for the answer to a request without a body, and for each part of an answer. */
 const BASE_TIMEOUT_MS = 20_000;
 /** A slow line that still works: 32 KB/s. */
 const MIN_BYTES_PER_MS = 32;
@@ -9,6 +9,37 @@ export interface ResilientFetchInit extends RequestInit {
   /** Default: 20 s, plus the time the body needs on a slow line. */
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+}
+
+/** The answer, with an error when its next part takes longer than `limitMs`. */
+function withPartLimit(
+  res: Response,
+  limitMs: number,
+  abort: (reason: Error) => void
+): Response {
+  if (!res.body) return res;
+  const reader = res.body.getReader();
+  const body = new ReadableStream<Uint8Array>({
+    async pull(out) {
+      const timer = setTimeout(() => {
+        const reason = new Error("Request timed out");
+        out.error(reason);
+        abort(reason);
+      }, limitMs);
+      try {
+        const { done, value } = await reader.read();
+        if (done) out.close();
+        else out.enqueue(value);
+      } catch (error) {
+        out.error(error);
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+    cancel: (reason) => reader.cancel(reason),
+  });
+  const { status, statusText, headers } = res;
+  return new Response(body, { status, statusText, headers });
 }
 
 export async function resilientFetch(
@@ -39,10 +70,13 @@ export async function resilientFetch(
   }
 
   try {
-    return await fetchImpl(input, {
+    const res = await fetchImpl(input, {
       ...rest,
       signal: controller?.signal ?? signal,
     });
+    return controller && timeoutMs > 0
+      ? withPartLimit(res, Math.min(timeoutMs, BASE_TIMEOUT_MS), (reason) => controller.abort(reason))
+      : res;
   } finally {
     if (timer) clearTimeout(timer);
     if (signal && onExternalAbort) {

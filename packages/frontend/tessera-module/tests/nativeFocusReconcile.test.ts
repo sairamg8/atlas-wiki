@@ -106,6 +106,7 @@ test('without a focus nothing is completed', () => {
   assert.deepEqual(replay(null, ['complete', 10]), {
     next: null,
     completeRequested: false,
+    completedAt: null,
   });
 });
 

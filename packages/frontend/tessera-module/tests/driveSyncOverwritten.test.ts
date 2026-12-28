@@ -35,16 +35,33 @@ const edited = (
 });
 
 const both = { title: 'from here', priority: 'high' };
-for (const [name, theirs, after, expected] of [
-  ['another field', { priority: 'high' }, -1000, both],
-  ['another field, later', { priority: 'high' }, 1000, both],
-  ['the same field', { title: 'from there' }, -1000, { title: 'from here' }],
-  ['the same field, later', { title: 'there' }, 1000, { title: 'there' }],
+const hundred = Array.from({ length: 100 }, (_, i) => `up-${i}`);
+for (const [name, theirs, after, expected, earlier] of [
+  ['another field', { priority: 'high' }, -1000, both, []],
+  ['another field, later', { priority: 'high' }, 1000, both, []],
+  [
+    'another field, later, 100 uploads',
+    { priority: 'high' },
+    1000,
+    both,
+    hundred,
+  ],
+  [
+    'the same field',
+    { title: 'from there' },
+    -1000,
+    { title: 'from here' },
+    [],
+  ],
+  ['the same field, later', { title: 'there' }, 1000, { title: 'there' }, []],
 ] as const)
   test(`an upload that another device overwrites in the same second is kept: ${name}`, async () => {
     const { base, syncState } = fixtures();
     const now = Date.now();
-    const { file, restore } = drive(base);
+    const { file, restore } = drive({
+      ...base,
+      uploads: earlier,
+    } as TesseraSnapshot);
     try {
       let state: PersistedSyncState = syncState;
       const sync = async (local: TesseraSnapshot) => {
@@ -67,7 +84,7 @@ for (const [name, theirs, after, expected] of [
       // The other device had read the file before that upload.
       file.content = {
         ...edited(base, theirs, now + after),
-        uploads: ['theirs'],
+        uploads: [...earlier.slice(1), 'theirs'],
       } as TesseraSnapshot;
       file.rev++;
       const merged = await sync(mine);

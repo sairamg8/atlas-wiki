@@ -229,7 +229,7 @@ if [[ $(< "$report/conflicts.txt") == Cargo.lock ]]; then
 fi
 [[ ! -s "$report/conflicts.txt" ]] || fail "Review conflicts in $report/conflicts.txt"
 # An upstream change must not be able to remove its own checks or change identity.
-git diff --quiet "$base" -- tools/atlas .husky .yarnrc.yml .keys .env.local scripts/atlas-release.mjs \
+git diff --quiet "$base" -- tools/atlas .husky .yarnrc.yml .keys .env.local 'scripts/atlas-release*.mjs' \
   packages/frontend/apps/android/App/app/build.gradle packages/frontend/apps/android/capacitor.config.ts \
   packages/frontend/apps/electron/forge.config.mjs packages/frontend/track/src packages/frontend/core/src/modules/atlas-update \
   packages/frontend/apps/electron/src/main/atlas-update.ts packages/frontend/apps/android/App/app/src/main/java/app/affine/pro/plugin/AtlasUpdatePlugin.kt \

@@ -1,5 +1,6 @@
 import type { TesseraItem } from '@tessera/core';
 import {
+  chosenDate,
   mergeById3Way,
   mergeTags3Way,
   sanitizeDueDate,
@@ -18,6 +19,8 @@ export function toDraftInput(
     item.dueDate === null || item.dueDate === undefined
       ? null
       : (sanitizeDueDate(item.dueDate, { minIso: todayIso }) ?? todayIso);
+  // A repeating todo carried from Monday to Wednesday still repeats on Mondays.
+  const chosen = item.repeat ? chosenDate(item) : null;
   return {
     title,
     body: item.body,
@@ -37,9 +40,13 @@ export function toDraftInput(
     sketchDataUrl: item.sketchDataUrl,
     dueDate: safeDueDate,
     dueTime: item.dueTime,
-    alertBeforeMin: item.alertBeforeMin,
+    // Null means "No alert" only next to a time.
+    alertBeforeMin: item.dueTime ? item.alertBeforeMin : undefined,
     alertEveryMin: item.alertEveryMin,
     repeat: item.repeat,
+    repeatDay: item.repeatDay,
+    carriedFromDate:
+      chosen && safeDueDate && chosen < safeDueDate ? chosen : null,
     accent: item.accent,
   };
 }
@@ -104,7 +111,7 @@ export function normalizeSavedDraft(
       safeDueDate === null
         ? null
         : (sanitizeDueDate(safeDueDate, { minIso: todayIso }) ?? todayIso);
-    safeCarriedFrom = null;
+    if (!merged.repeat || safeDueDate !== todayIso) safeCarriedFrom = null;
   } else if (draftChanges.dueDate !== undefined) {
     const sanitized = sanitizeDueDate(safeDueDate);
     if (sanitized === null) {

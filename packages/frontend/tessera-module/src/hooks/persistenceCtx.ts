@@ -22,7 +22,7 @@ export interface AppPersistenceDependencies {
   setLocalOAuthConfigured: Dispatch<SetStateAction<boolean>>;
   oauthTokenRef: MutableRefObject<{ accessToken: string; expiresAt: number } | null>;
   quotaWarnedRef: MutableRefObject<boolean>;
-  showToast: (message: string) => void;
+  showToast: (message: string, opts?: { durationMs?: number }) => void;
 }
 
 /**

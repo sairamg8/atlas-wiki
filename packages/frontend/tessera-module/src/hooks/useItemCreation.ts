@@ -49,6 +49,8 @@ export interface ItemDraftInput {
   alertEveryMin?: number | null;
   snoozedUntil?: number | null;
   repeat?: TodoRepeat | null;
+  repeatDay?: number | null;
+  carriedFromDate?: string | null;
   accent?: CardAccent;
   x?: number;
   y?: number;
@@ -144,7 +146,8 @@ export function useItemCreation({
         loggedMin: 0,
         dueDate: safeDueDate,
         ...(partial.dueTime ? { dueTime: partial.dueTime } : {}),
-        ...(partial.alertBeforeMin != null
+        // Null is "No alert"; without a value the todo gets the default one.
+        ...(partial.alertBeforeMin !== undefined
           ? { alertBeforeMin: partial.alertBeforeMin }
           : {}),
         ...(partial.alertEveryMin
@@ -152,7 +155,8 @@ export function useItemCreation({
           : {}),
         ...(partial.snoozedUntil ? { snoozedUntil: partial.snoozedUntil } : {}),
         ...(partial.repeat ? { repeat: partial.repeat } : {}),
-        carriedFromDate: null,
+        ...(partial.repeatDay ? { repeatDay: partial.repeatDay } : {}),
+        carriedFromDate: partial.carriedFromDate ?? null,
         accent: partial.accent ?? 'amber',
         x: partial.x ?? 120 + (snapshot.items.length % 4) * 290,
         y:

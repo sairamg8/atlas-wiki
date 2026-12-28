@@ -1,6 +1,6 @@
 # Known bugs and open checks
 
-State: 27 December 2026. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
+State: 28 December 2026. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
 
 How to use it: fix a bug with a test that fails on the old code, then delete its line here and name the ID in the commit. Numbers with `#` are records in the shared memory (`mem read 496`).
 
@@ -55,8 +55,16 @@ Still open:
 - [ ] A journal of the same day on two devices.
 - [ ] Android 8, the lowest version: the app starts. The native library is built for it and needs no function that Android 8 lacks (read from the file, not tried).
 
+New with the sweep of 28 December. Its fixes are the commits from `2a51eeeb79` to `04f4f7be0a`, and [Atlas tests](https://github.com/sairamg8/atlas-wiki/actions/runs/52278672687) passed with them:
+
+- [ ] Swipe the sheets of Todos down by their handle and by their title.
+- [ ] "Download Attachment" of a todo opens "Save as", also for a PDF.
+- [ ] Snooze a habit twice after midnight. It rings again.
+- [ ] Change the days of a habit on one offline device and its times on another. Both stay after the sync.
+
 ## To check on the computer
 
+- [ ] Todos after the style fixes of 28 December: checkboxes can be seen, long words stay in their box, long menus scroll. No test looks at these.
 - [ ] Import and export with real Markdown, HTML, Notion and PDF files.
 - [ ] Google sign-in and `affine:` links in the installed rpm and deb, not only in the development build (E12).
 - [ ] **L10** Two tabs with two workspaces: Done on a habit alarm in one tab ticks the habit in the other one at once.
@@ -81,6 +89,7 @@ They cost more to change than they hurt. Reopen one if it bothers you.
 - **A7** Alarms and reminders on Android need WebView 83 (2020) or newer.
 - **L1** A todo that repeats monthly gets 30 dates, so it ends after 30 months without Atlas. If the clock of the computer was far ahead while Atlas ran, its reminders come back only after a restart of Atlas (read in the code, not tried).
 - **L2** A time that is added to a habit on a finished day starts tomorrow.
+- **Habit schedules:** days and times from two offline devices both stay only when both have this version. If a schedule is changed on a new version and later that day on an older one, the first change stays.
 - **L11** The ticks of habits that were deleted before this fix stay in the database. So does a single tick that another device makes offline after the deletion.
 - **L13** With a full localStorage, a press on a habit of a workspace that is not open is lost if the app is closed before that workspace is opened.
 - **Canvas snapshots** do not say that they are canvases. The import takes a doc without a note that a page shows as a canvas, so a canvas with a note copied from a page comes back as a page.

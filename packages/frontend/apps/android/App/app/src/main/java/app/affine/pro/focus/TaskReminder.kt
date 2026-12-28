@@ -44,13 +44,18 @@ internal data class TaskReminder(
    */
   fun snoozedUntil(ms: Long): TaskReminder? = when {
     everyMin <= 0 || ms < untilMs -> copy(atMs = ms, nextMs = ms)
-    id.startsWith("habit/") && isMidnight(untilMs) ->
+    id.startsWith("habit/") && isAfterItsDate(untilMs) ->
       copy(atMs = ms, nextMs = ms, untilMs = ms + everyMin * 60_000L)
     else -> null
   }
 
-  private fun isMidnight(ms: Long) =
-    Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalTime() == LocalTime.MIDNIGHT
+  /** True from midnight after the date in [id] on. An earlier end is the next time of the habit. */
+  private fun isAfterItsDate(ms: Long): Boolean = try {
+    val date = LocalDate.parse(id.split('|').getOrElse(1) { "" })
+    Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate() > date
+  } catch (_: DateTimeException) {
+    false
+  }
 
   /** True when Done on the reminder [doneId] also answers this one. An id starts with "todo|date|". */
   fun isAnsweredBy(doneId: String): Boolean {

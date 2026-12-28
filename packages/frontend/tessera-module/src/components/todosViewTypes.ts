@@ -6,10 +6,12 @@ import type {
   Workspace,
 } from '@tessera/core';
 import { PRIORITY_FOLDERS } from '@tessera/core';
+import type { MutableRefObject } from 'react';
 import type {
   CommitNewItemOptions,
   ItemDraftInput,
 } from '../hooks/useItemCreation';
+import type { QuickAddDraft } from './TodosQuickAddMore';
 
 export interface TodosViewProps {
   items: TesseraItem[];
@@ -31,6 +33,8 @@ export interface TodosViewProps {
   defaultReminderMin?: number | null;
   /** Opens the full create form for a todo dated now (title, time, reminder). */
   onCreateTodo?: () => void;
+  /** Keeps the text of the quick-add bar while another view is open. */
+  quickAddDraftRef?: MutableRefObject<QuickAddDraft | null>;
   onUpdateItem: (id: string, patch: Partial<TesseraItem>) => void;
   onSelectItem: (id: string) => void;
   onStartFocus: (id: string) => void;

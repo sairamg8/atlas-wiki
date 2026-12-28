@@ -1,6 +1,10 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from '@testing-library/react';
-import { createActiveFocus, createInitialSnapshot } from '@tessera/core';
+import {
+  createActiveFocus,
+  createInitialSnapshot,
+  toLocalIsoDate,
+} from '@tessera/core';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import {
@@ -140,5 +144,34 @@ it('puts a held todo in progress when it is resumed', async () => {
   expect(status()).toBe('on_hold');
   await act(async () => win.__tesseraOnNativeFocusAction!('toggle_pause'));
   expect(status()).toBe('inprogress');
+  unmount();
+});
+
+it('a repeating todo completed last night is still open today', async () => {
+  const day = (ago: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - ago);
+    return d;
+  };
+  const pressedAt = day(1).setHours(23, 50, 0, 0);
+  const daily = {
+    ...todo,
+    repeat: 'daily',
+    dueDate: toLocalIsoDate(pressedAt),
+  };
+  localStorage.setItem(
+    SNAPSHOT_STORAGE_KEY,
+    JSON.stringify({ ...snapshot, items: [daily] })
+  );
+  const focus = createActiveFocus(todo, pressedAt - 10 * MIN, 'phone');
+  localStorage.setItem(FOCUS_STORAGE_KEY, JSON.stringify(focus));
+  queue.push({ action: 'complete', atMs: pressedAt });
+  const { result, unmount } = await openWikiPage();
+  const { items, sessions } = result.current.snapshot;
+  expect(items.find(it => it.id === todo.id)).toMatchObject({
+    status: 'todo',
+    dueDate: toLocalIsoDate(day(0).getTime()),
+  });
+  expect(sessions[0]).toMatchObject({ actualMinutes: 10, endTime: pressedAt });
   unmount();
 });

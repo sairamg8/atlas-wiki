@@ -15,6 +15,11 @@ export interface HabitPlan {
    * habits from before version 1.1.0: there `createdAt` says it for the day the habit was made.
    */
   over?: string[];
+  /**
+   * What a moved time was called before. A device that did not know of the move yet can still tick
+   * the old time.
+   */
+  was?: Record<string, string[]>;
 }
 
 export interface Habit {
@@ -60,6 +65,30 @@ const minutes = (value: unknown, least: number) =>
   typeof value === 'number' && value >= least ? value : null;
 
 /**
+ * "plan:date" is a whole schedule. What was changed is in "days:date" or "times:date" as well, so
+ * that the days from one device and the times from another both stay.
+ */
+function readPlan(row: Record<string, unknown>, from: string) {
+  const whole = row[`plan:${from}`] as Partial<HabitPlan> | null;
+  const own = row[`times:${from}`] as Partial<HabitPlan> | null | undefined;
+  const ownDays = row[`days:${from}`];
+  if (!isValidIsoDate(from) || !isDays(whole?.days)) return null;
+  const { times, was } = Array.isArray(own?.times) ? own : whole;
+  const plan: HabitPlan = {
+    from,
+    days: isDays(ownDays) ? ownDays : whole.days,
+    times: sortedTimes(Array.isArray(times) ? times.filter(isTime) : []),
+  };
+  const over = [whole.over, own?.over].filter(Array.isArray);
+  if (over.length) plan.over = sortedTimes(over.flat().filter(isTime));
+  if (was)
+    plan.was = Object.fromEntries(
+      Object.entries(was).filter(([, names]) => Array.isArray(names))
+    );
+  return plan;
+}
+
+/**
  * A row of the `habits` table. Each schedule and each tick is a field of its own, so changes from
  * two devices do not overwrite each other. Fields that make no sense are left out.
  */
@@ -78,20 +107,20 @@ export function readHabit(row: { id: string; [field: string]: unknown }) {
         if (typeof value === 'number') snoozed.set(rest, value);
         break;
       case 'plan': {
-        const plan = value as Partial<HabitPlan> | null;
-        if (isValidIsoDate(rest) && isDays(plan?.days)) {
-          const times = Array.isArray(plan.times) ? plan.times : [];
-          plans.push({
-            from: rest,
-            days: plan.days,
-            times: sortedTimes(times.filter(isTime)),
-            ...(Array.isArray(plan.over)
-              ? { over: plan.over.filter(isTime) }
-              : {}),
-          });
-        }
+        const plan = readPlan(row, rest);
+        if (plan) plans.push(plan);
       }
     }
+  }
+  plans.sort((a, b) => (a.from < b.from ? -1 : 1));
+  for (const key of done) {
+    const [date, time] = [key.slice(0, 10), key.slice(11)];
+    const plan = plans.findLast(p => p.from <= date);
+    if (!plan?.was || plan.times.includes(time)) continue;
+    const moved = plan.times.find(t => plan.was?.[t]?.includes(time));
+    // Its own tick, or its removal, says more.
+    if (moved && row[`done:${tickKey(date, moved)}`] === undefined)
+      done.add(tickKey(date, moved));
   }
   return {
     id: row.id,
@@ -100,7 +129,7 @@ export function readHabit(row: { id: string; [field: string]: unknown }) {
     createdAt: typeof row.createdAt === 'number' ? row.createdAt : 0,
     leadMin: minutes(row.leadMin, 0),
     everyMin: minutes(row.everyMin, 1),
-    plans: plans.sort((a, b) => (a.from < b.from ? -1 : 1)),
+    plans,
     done,
     snoozed,
   } satisfies Habit;

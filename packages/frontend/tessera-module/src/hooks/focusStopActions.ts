@@ -19,7 +19,12 @@ export interface FocusStopDependencies {
   activeFocusRef: MutableRefObject<ActiveFocusState | null>;
   setActiveFocus: Dispatch<SetStateAction<ActiveFocusState | null>>;
   setSnapshot: Dispatch<SetStateAction<TesseraSnapshot>>;
-  applyItemUpdateWithWip: (id: string, patch: Partial<TesseraItem>) => void;
+  applyItemUpdateWithWip: (
+    id: string,
+    patch: Partial<TesseraItem>,
+    alertDate?: string,
+    pressedAt?: number
+  ) => void;
   showToast: (message: string) => void;
   toneSettings: ToneSettings;
   singleWipMode: boolean;
@@ -63,7 +68,8 @@ export function createFocusStopActions({
     );
   };
 
-  const handleCompleteFocus = () => {
+  /** `pressedAt`: when it was pressed on the Android notification, maybe on an earlier day. */
+  const handleCompleteFocus = (pressedAt?: number) => {
     const cur = activeFocusRef.current;
     if (!cur) return;
     const now = Date.now();
@@ -83,7 +89,12 @@ export function createFocusStopActions({
       cur.completedSoundPlayed &&
       cur.remainingSec === 0 &&
       !cur.isOvertime;
-    applyItemUpdateWithWip(cur.itemId, { status: 'done' });
+    applyItemUpdateWithWip(
+      cur.itemId,
+      { status: 'done' },
+      undefined,
+      pressedAt
+    );
     if (!completingFromAlarmWait) {
       AudioEngine.playCompletionTone(toneSettings);
     }

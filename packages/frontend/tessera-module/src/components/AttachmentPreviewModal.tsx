@@ -7,6 +7,7 @@ import {
 } from './AttachmentPreviewBody';
 import { idbGetBlob } from '../services/idbStore';
 import {
+  getHostFileSaver,
   isAndroidNative,
   openAndroidLocalMedia,
   readNativeMediaDataUrl,
@@ -87,6 +88,8 @@ export function AttachmentPreviewModal({
     attachment.dataUrl ||
     (fallbackUrl?.startsWith('data:') ? fallbackUrl : null);
   const isPdfDataUrl = Boolean(
+    // The web view of Android cannot show a PDF.
+    !isAndroidNative() &&
     resolvedDataUrl &&
     resolvedDataUrl.startsWith('data:application/pdf;') &&
     (mime === 'application/pdf' || /\.pdf$/i.test(attachment.name))
@@ -122,6 +125,19 @@ export function AttachmentPreviewModal({
       await openAndroidLocalMedia(attachment.localPath, mime || undefined);
     } catch (err) {
       setOpenError(reportError(err, 'Unable to open file externally.'));
+    }
+  };
+
+  const downloadUrl = resolvedDataUrl ?? mediaSrc;
+  const saveWithHost = async (
+    url: string,
+    save: NonNullable<ReturnType<typeof getHostFileSaver>>
+  ) => {
+    setOpenError(null);
+    try {
+      await save(await (await fetch(url)).blob(), attachment.name);
+    } catch (err) {
+      setOpenError(reportError(err, 'Unable to save the file.'));
     }
   };
 
@@ -206,7 +222,7 @@ export function AttachmentPreviewModal({
             </div>
           )}
 
-          {((resolvedDataUrl ?? mediaSrc) || canOpenNative) && (
+          {(downloadUrl || canOpenNative) && (
             <div
               style={{
                 display: 'flex',
@@ -224,11 +240,17 @@ export function AttachmentPreviewModal({
                   Open File
                 </button>
               )}
-              {(resolvedDataUrl ?? mediaSrc) && (
+              {downloadUrl && (
                 <a
                   className="primary-btn"
-                  href={(resolvedDataUrl ?? mediaSrc) || undefined}
+                  href={downloadUrl}
                   download={attachment.name}
+                  onClick={e => {
+                    const save = getHostFileSaver();
+                    if (!save) return;
+                    e.preventDefault();
+                    void saveWithHost(downloadUrl, save);
+                  }}
                   style={{ textDecoration: 'none' }}
                 >
                   ↓ Download Attachment

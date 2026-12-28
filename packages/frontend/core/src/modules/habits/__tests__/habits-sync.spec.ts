@@ -109,3 +109,53 @@ test('Y6 the ticks and times of a deleted habit are deleted on every device', ()
   for (const { doc } of [a, b])
     expect(doc.getMap(id).toJSON()).toEqual({ id, $$DELETED: true });
 });
+
+const MOVED = [{ was: '09:00', time: '09:30' }, { time: '21:00' }];
+
+test('Y7 a tick stays when another device moved its time', () => {
+  const { a, b, id } = pair();
+  a.service.tick(id, TODAY, '09:00', true);
+  b.service.edit(id, { times: MOVED }, TODAY);
+  sync(a, b);
+  for (const { one } of [a, b])
+    expect(dayOf(one(), TODAY, TODAY).times).toEqual([
+      { time: '09:30', done: true },
+      { time: '21:00', done: false },
+    ]);
+  // Ticked off it stays open, also when it is moved once more.
+  a.service.tick(id, TODAY, '09:30', false);
+  sync(a, b);
+  expect(dayOf(b.one(), TODAY, TODAY).done).toBe(0);
+  b.service.edit(
+    id,
+    { times: [{ was: '09:30', time: '10:00' }, { time: '21:00' }] },
+    TODAY
+  );
+  sync(a, b);
+  for (const { one } of [a, b]) expect(dayOf(one(), TODAY, TODAY).done).toBe(0);
+});
+
+test('Y8 days and times that were changed at the same time both stay', () => {
+  const { a, b, id } = pair();
+  a.service.edit(id, { days: '1111100' }, TODAY);
+  b.service.tick(id, TODAY, '09:00', true);
+  b.service.edit(id, { times: MOVED }, TODAY);
+  sync(a, b);
+  for (const { one } of [a, b]) {
+    expect(one().plans.at(-1)).toMatchObject({
+      from: TODAY,
+      days: '1111100',
+      times: ['09:30', '21:00'],
+    });
+    expect(dayOf(one(), TODAY, TODAY).done).toBe(1);
+  }
+  // The next change of each counts as well.
+  b.service.edit(id, { days: '1111110' }, TODAY);
+  a.service.edit(id, { times: [{ time: '12:00' }] }, TODAY);
+  sync(a, b);
+  for (const { one } of [a, b])
+    expect(one().plans.at(-1)).toMatchObject({
+      days: '1111110',
+      times: ['12:00'],
+    });
+});

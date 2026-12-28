@@ -74,6 +74,7 @@
       env(safe-area-inset-bottom, 0px)
   );
 }
+.app-root.has-active-focus:not(.is-android-ui) .desk-hud,
 .app-root.has-active-focus:not(.is-android-ui) .toast-pill {
   bottom: 64px;
 }

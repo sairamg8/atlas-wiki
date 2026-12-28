@@ -52,7 +52,7 @@ export function App({ item }: { item: TesseraItem }) {
   const [target, setTarget] = useState<any>({
     item,
     isNew: false,
-    openToken: 1,
+    openToken: 0, // "Open" counts on from 1
   });
   const [signal, setSignal] = useState(0);
   const zenDirtyRef = useRef(false);

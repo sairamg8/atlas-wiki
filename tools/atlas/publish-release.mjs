@@ -7,19 +7,32 @@
 //   npm run release:publish            # publish releases/ as v<version>
 //   npm run release:publish -- --dry   # verify and print the plan only
 //
-// Order matters: the release is created as a draft with the packages, then
-// latest.json is uploaded, and only then is the release made public and
+// Upload every asset to a draft before the release is made public and
 // marked latest. Clients follow releases/latest/download/latest.json, so they
 // never see a feed whose packages are not downloadable yet.
 // The source archive and SHA256SUMS.txt are uploaded for AGPL-3.0 §6
 // compliance; latest.json lists only the installable update packages.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  checkSource,
+  lockRelease,
+  readFeed,
+  releaseVersion,
+  sha256,
+} from './release-checks.mjs';
 
 export const RELEASE_REPO = 'sairamg8/tessera-atlas-releases';
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = join(root, 'releases');
 const dry = process.argv.includes('--dry');
 
@@ -28,18 +41,25 @@ function fail(message) {
   process.exit(1);
 }
 
+if (process.argv.slice(2).some(arg => arg !== '--dry'))
+  fail('Expected only --dry or no options');
+lockRelease(root);
 const feedPath = join(out, 'latest.json');
 if (!existsSync(feedPath))
   fail('releases/latest.json missing: run npm run release first');
-const { payload } = JSON.parse(readFileSync(feedPath, 'utf8'));
-const { version, artifacts } = JSON.parse(payload);
+const version = releaseVersion(root);
+const { artifacts, sourceSha256 } = readFeed(feedPath, version);
 const files = [];
 for (const [platform, pkg] of Object.entries(artifacts)) {
   const path = join(out, pkg.name);
   if (!existsSync(path)) fail(`${platform} package ${pkg.name} missing`);
-  if (statSync(path).size !== pkg.bytes)
+  if (
+    pkg.bytes <= 0 ||
+    pkg.bytes > 1024 ** 3 ||
+    statSync(path).size !== pkg.bytes
+  )
     fail(`${pkg.name} size differs from latest.json`);
-  const sha = createHash('sha256').update(readFileSync(path)).digest('hex');
+  const sha = sha256(path);
   if (sha !== pkg.sha256) fail(`${pkg.name} checksum differs from latest.json`);
   files.push(path);
 }
@@ -56,52 +76,131 @@ if (!existsSync(sumsPath))
 const expectedSums = new Map();
 for (const line of readFileSync(sumsPath, 'utf8').split(/\r?\n/)) {
   const match = line.match(/^([0-9a-f]{64}) {2}(.+)$/);
-  if (match) expectedSums.set(match[2], match[1]);
+  if (!line) continue;
+  if (!match || expectedSums.has(match[2]))
+    fail('Invalid or duplicate checksum');
+  expectedSums.set(match[2], match[1]);
 }
-const sourceSha = createHash('sha256')
-  .update(readFileSync(sourcePath))
-  .digest('hex');
-if (expectedSums.get(sourceName) !== sourceSha)
+if (
+  expectedSums.size !== files.length + 2 ||
+  expectedSums.get('latest.json') !== sha256(feedPath)
+)
+  fail('Invalid checksums or changed latest.json');
+const sourceSha = sha256(sourcePath);
+if (sourceSha256 !== sourceSha || expectedSums.get(sourceName) !== sourceSha)
   fail(`${sourceName} checksum missing or differs from ${sumsName}`);
 for (const pkg of Object.values(artifacts)) {
   if (expectedSums.get(pkg.name) !== pkg.sha256)
     fail(`${pkg.name} checksum missing or differs from ${sumsName}`);
 }
-const uploadFiles = [...files, sourcePath, sumsPath];
+checkSource(
+  root,
+  sourcePath,
+  execFileSync('git', ['rev-parse', 'HEAD'], {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim()
+);
+const allFiles = [...files, sourcePath, sumsPath, feedPath];
+let uploadFiles = allFiles;
+let draftId;
 
 const tag = 'v' + version;
+const hasGh =
+  !dry && spawnSync('gh', ['--version'], { stdio: 'ignore' }).status === 0;
 const gh = (...args) => {
   console.log(
     '$ gh ' + args.map(a => (a.includes(' ') ? JSON.stringify(a) : a)).join(' ')
   );
   if (dry) return;
-  // Inside the distrobox gh lives on the host.
-  const hasGh =
-    spawnSync('gh', ['--version'], { stdio: 'ignore' }).status === 0;
-  if (hasGh) execFileSync('gh', args, { stdio: 'inherit' });
-  else
-    execFileSync('distrobox-host-exec', ['gh', ...args], { stdio: 'inherit' });
+  const options = { cwd: root };
+  return hasGh
+    ? execFileSync('gh', args, options).toString()
+    : execFileSync('distrobox-host-exec', ['gh', ...args], options).toString();
 };
 
 console.log(
   `Atlas Wiki ${version}: ${files.length} packages, source archive and ${sumsName} verified`
 );
-gh(
-  'release',
-  'create',
-  tag,
-  ...uploadFiles,
-  '--repo',
-  RELEASE_REPO,
-  '--draft',
-  '--title',
-  `Atlas Wiki ${version}`,
-  '--notes',
-  'Signed update feed: latest.json. Install from Settings > About > Updates, or download a package below. Corresponding AGPL-3.0-only source archive: ' +
-    sourceName +
-    '.'
-);
-gh('release', 'upload', tag, feedPath, '--repo', RELEASE_REPO);
+// Only resume a draft created here for the same source snapshot.
+const state = join(root, '.atlas-sync', `draft-${tag}.json`);
+const resume = !dry && existsSync(state);
+if (!resume) {
+  gh(
+    'release',
+    'create',
+    tag,
+    '--repo',
+    RELEASE_REPO,
+    '--draft',
+    '--title',
+    `Atlas Wiki ${version}`,
+    '--notes',
+    'Signed update feed: latest.json. Install from Settings > About > Updates, or download a package below. Corresponding AGPL-3.0-only source archive: ' +
+      sourceName +
+      '.'
+  );
+}
+if (!dry) {
+  const draft = JSON.parse(
+    gh(
+      'release',
+      'view',
+      tag,
+      '--repo',
+      RELEASE_REPO,
+      '--json',
+      'databaseId,isDraft,tagName,assets'
+    )
+  );
+  if (!draft.isDraft || !draft.databaseId || draft.tagName !== tag)
+    fail('Expected an unpublished draft for ' + tag);
+  draftId = draft.databaseId;
+  const identity = JSON.stringify({
+    repo: RELEASE_REPO,
+    id: draft.databaseId,
+    sourceSha,
+  });
+  if (resume && readFileSync(state, 'utf8') !== identity)
+    fail('Draft or source changed. Review the draft before retrying.');
+  const assets = draft.assets.length
+    ? JSON.parse(
+        gh('api', `repos/${RELEASE_REPO}/releases/${draft.databaseId}/assets`)
+      )
+    : [];
+  if (assets.length !== draft.assets.length)
+    fail('Review draft asset list before retrying');
+  for (const asset of assets) {
+    const file = uploadFiles.find(file => basename(file) === asset.name);
+    if (!file || asset.digest !== 'sha256:' + sha256(file))
+      fail('Review the existing draft asset before retrying: ' + asset.name);
+    uploadFiles = uploadFiles.filter(item => item !== file);
+  }
+  mkdirSync(join(root, '.atlas-sync'), { recursive: true });
+  writeFileSync(state, identity);
+}
+if (uploadFiles.length)
+  gh('release', 'upload', tag, ...uploadFiles, '--repo', RELEASE_REPO);
+if (!dry) {
+  const assets = JSON.parse(
+    gh('api', `repos/${RELEASE_REPO}/releases/${draftId}/assets`)
+  );
+  if (
+    assets.length !== allFiles.length ||
+    allFiles.some(
+      file =>
+        !assets.some(
+          asset =>
+            asset.state === 'uploaded' &&
+            asset.name === basename(file) &&
+            asset.digest === 'sha256:' + sha256(file)
+        )
+    )
+  )
+    fail(
+      'Draft assets do not match local release. Kept the draft unpublished.'
+    );
+}
 gh('release', 'edit', tag, '--repo', RELEASE_REPO, '--draft=false', '--latest');
 console.log(
   dry
