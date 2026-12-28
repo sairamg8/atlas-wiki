@@ -83,3 +83,22 @@ test("mergeSnapshots3Way with base prevents skewed-clock remote from resurrectin
   const res = merged.items.find((i) => i.id === "item_skew");
   assert.equal(res?.deletedAt, 3000, "3-way base must let local deletion win despite remote clock skew");
 });
+
+test("a board deleted on this device stays deleted when the other clock runs ahead", () => {
+  const board = { id: "wb_1", title: "Plan", updatedAt: 5000 };
+  const tab = { id: "dt_1", label: "Desk", clusterId: "cl_1", locked: false, updatedAt: 5000 };
+  const snapshot = (at: number, extra = {}) => ({
+    ...createBlankSnapshot(),
+    whiteboards: [{ ...board, updatedAt: at, ...extra }],
+    deskTabs: [{ ...tab, updatedAt: at, ...extra }],
+    updatedAt: at,
+  });
+  const base = snapshot(5000);
+  const deleted = snapshot(3000, { deletedAt: 3000 });
+  // On the device that deleted it, and on the one that hears of it.
+  for (const [local, remote] of [[deleted, snapshot(5000)], [snapshot(5000), deleted]]) {
+    const { merged } = mergeSnapshots3Way(base as never, local as never, remote as never, "auto");
+    assert.equal(merged.whiteboards[0]?.deletedAt, 3000);
+    assert.equal(merged.deskTabs?.[0]?.deletedAt, 3000);
+  }
+});

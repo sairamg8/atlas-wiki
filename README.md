@@ -34,12 +34,15 @@ one and keeps its data, its sign-in and its Drive folder. See
 
 ## Develop
 
+[Configure your own checkout](docs/atlas/CONFIGURATION.md) for offline development,
+optional Drive sync and AFFiNE update checks.
+
 Node 22 and the bundled Yarn are needed, and Rust for the native module.
 
 ```sh
-yarn install
-yarn dev          # web app
-npm run release   # Linux packages, APK, checksums and signed latest.json
+corepack enable
+yarn install --immutable
+yarn affine @affine/web dev
 ```
 
 | Document                                          | Content                                             |

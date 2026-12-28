@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { TaskPriority, Workspace } from '@tessera/core';
 import {
   ALL_WORKSPACES_ID,
@@ -19,7 +19,7 @@ import { addTypedStep, parseTagTokens } from './zenTagUtils';
 
 interface TodosQuickAddProps extends Pick<
   TodosViewProps,
-  'defaultReminderMin' | 'onShowToast' | 'onCreateInline'
+  'defaultReminderMin' | 'onShowToast' | 'onCreateInline' | 'quickAddDraftRef'
 > {
   todayIso: string;
   activeWorkspaceId: string;
@@ -35,20 +35,39 @@ export function TodosQuickAdd({
   defaultReminderMin = DEFAULT_REMINDER_MIN,
   onShowToast,
   onCreateInline,
+  quickAddDraftRef,
 }: TodosQuickAddProps) {
+  const left = quickAddDraftRef?.current;
   const tomorrowIso = shiftLocalIsoDate(todayIso, 1);
-  const [title, setTitle] = useState('');
-  const [priority, setPriority] = useState<TaskPriority>('medium');
-  const date = useQuickAddDate(todayIso);
+  const [title, setTitle] = useState(left?.title ?? '');
+  const [priority, setPriority] = useState<TaskPriority>(
+    left?.priority ?? 'medium'
+  );
+  const date = useQuickAddDate(todayIso, left?.dueDate);
   const { dueDate, error: dateError } = date;
   const [wsId, setWsId] = useState<string>(
-    activeWorkspaceId === ALL_WORKSPACES_ID
-      ? defaultWorkspaceId
-      : activeWorkspaceId
+    left?.wsId ??
+      (activeWorkspaceId === ALL_WORKSPACES_ID
+        ? defaultWorkspaceId
+        : activeWorkspaceId)
   );
-  const [moreOpen, setMoreOpen] = useState(false);
-  const [extras, setExtras] = useState<QuickAddExtras>(NO_EXTRAS);
-  const [newStep, setNewStep] = useState('');
+  const [moreOpen, setMoreOpen] = useState(left?.moreOpen ?? false);
+  const [extras, setExtras] = useState<QuickAddExtras>(
+    left?.extras ?? NO_EXTRAS
+  );
+  const [newStep, setNewStep] = useState(left?.newStep ?? '');
+  useEffect(() => {
+    if (!quickAddDraftRef) return;
+    quickAddDraftRef.current = {
+      title,
+      priority,
+      dueDate,
+      wsId,
+      moreOpen,
+      extras,
+      newStep,
+    };
+  });
   const moreId = useId();
   const { within: focusWithin, handlers: focusHandlers } = useFocusWithin();
   const lastSubmitRef = useRef<{ text: string; at: number } | null>(null);

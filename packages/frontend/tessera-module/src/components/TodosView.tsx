@@ -32,6 +32,7 @@ export function TodosView({
   onRollOverOverdue,
   defaultReminderMin,
   onCreateInline,
+  quickAddDraftRef,
   onCreateTodo,
   onUpdateItem,
   onSelectItem,
@@ -108,6 +109,7 @@ export function TodosView({
           defaultReminderMin={defaultReminderMin}
           onShowToast={onShowToast}
           onCreateInline={onCreateInline}
+          quickAddDraftRef={quickAddDraftRef}
         />
 
         {!autoCarryForward && overdueItems.length > 0 && (

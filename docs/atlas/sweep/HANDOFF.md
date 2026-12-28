@@ -1,3 +1,40 @@
+# Native dependency removal · December 27, 2026 · 45cd2f5ef3
+
+Pushed to private `sweep/atlas-dec26`. The default `atlas` branch is unchanged.
+Removed `packages/common/native`, its Hashcash bindings and Cargo dependencies.
+N-API now converts storage errors directly. The AFFiNE update script prunes
+removed paths and rejects new consumers. The guard applies to the sweep branch.
+The deployment checkout still needs the reviewed changes before using them.
+
+[Run 52089924491](https://github.com/sairamg8/atlas-affine/actions/runs/52089924491)
+started zero steps across all 13 jobs. GitHub reported failed payments or a
+spending limit. After billing is restored, run
+`gh run rerun 52089924491 -R sairamg8/atlas-affine` and check all 13 jobs.
+The earlier green run predates this change. No local test runs. Cargo metadata
+resolved offline with the updated lockfile. The mobile Rust check targets the
+Linux host. Android instrumentation and a signed device build remain unverified.
+
+Leave the repo private. Separate AGPL dependencies include affine_doc_loader,
+affine_importer, affine_merge, affine_preview and memory-indexer. Review license
+obligations and historical content before distribution. Prior setup drafts
+remain uncommitted. The stable AFFiNE conflicts below are still unresolved.
+
+---
+
+# Sweep checkpoint · December 27, 2026 · 792819f5f4
+
+The user switched to failure-driven checks. [Atlas tests 52082966821](https://github.com/sairamg8/atlas-affine/actions/runs/52082966821) passed all 12 jobs on `sweep/atlas-dec26`. The checklist baseline stays at 635/1,812. The new checks are separate.
+
+- 4c3accde64 protects existing backups on replacement failure, refreshes Drive files on retry, detects missing export paths and reports import/export errors.
+- c291d848da queues Drive deletion after native success, surfaces Android deletion failures and expires stale deletion prompts.
+- 792819f5f4 waits for reconnect and clears simulated failures in SY2. The previous run passed 23 tests across the four changed suites but failed SY2.
+
+Publication and renaming await review. The real AFFiNE v0.27.5 dry run against local atlas 3a2da502a4 stopped on Cargo.lock, blocksuite/framework/std/src/inline/range/range-binding.ts and packages/frontend/i18n/src/i18n-completenesses.json. CI fixtures and current branch checks passed separately. No merge, release or visibility change.
+
+Next inspect `cat .atlas-sync/conflicts.txt` and the setup draft in docs/atlas/CONFIGURATION.md. Await the user's decision on conflicts, native licensing, OAuth and migration before changing those areas.
+
+---
+
 # Sweep checkpoint · December 27, 2026 · 07:48 UTC
 
 635/1,812 checks complete. 59 fixes verified. Branch `sweep/atlas-dec26`. [Atlas tests 52075824725](https://github.com/sairamg8/atlas-affine/actions/runs/52075824725) passed all 12 jobs at `ba37f50db4`. No merge or release.

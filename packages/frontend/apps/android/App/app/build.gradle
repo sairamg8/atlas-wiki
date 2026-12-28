@@ -206,6 +206,8 @@ cargo {
     // The oldest Android this app installs on, so the library needs nothing newer.
     apiLevel = rootProject.ext.minSdkVersion
     targetIncludes = ["libaffine_mobile_native.so"]
+    // UniFFI runs on the host. Only cross-compile the Android library.
+    extraCargoBuildArguments = ["--lib"]
     profile = providers.environmentVariable("AFFINE_ANDROID_CARGO_PROFILE").getOrElse("release")
 }
 

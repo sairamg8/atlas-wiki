@@ -54,6 +54,10 @@ class TaskReminderTest {
     val snoozed = habit.snoozedUntil(midnight + 5 * min)!!
     assertEquals(midnight + 5 * min, snoozed.nextMs)
     assertNull(snoozed.after(midnight + 5 * min))
+    // Snoozed again when that ring is over: once more.
+    val again = snoozed.snoozedUntil(midnight + 36 * min)!!
+    assertEquals(midnight + 36 * min, again.nextMs)
+    assertNull(again.after(midnight + 36 * min))
     // Until 23:59 because the habit has another time then: that one takes over.
     assertNull(habit.copy(untilMs = midnight - min).snoozedUntil(midnight + 5 * min))
   }

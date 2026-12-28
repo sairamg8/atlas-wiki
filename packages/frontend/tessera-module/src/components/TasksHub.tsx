@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import {
   toLocalIsoDate,
   type ActiveFocusState,
@@ -12,6 +12,7 @@ import type {
 } from '../hooks/useItemCreation';
 import { promptAndroidFocusPermissions } from '../hooks/androidFocusPermissions';
 import { keepFirstAlert } from '../services/defaultReminder';
+import type { QuickAddDraft } from './TodosQuickAddMore';
 import { TodosView } from './TodosView';
 
 export interface TasksHubProps {
@@ -34,6 +35,7 @@ export interface TasksHubProps {
   openItemInZen: (id: string) => Promise<void>;
   handleStartFocus: (item: string | TesseraItem) => Promise<void>;
   handleRollOverOverdue: () => void;
+  quickAddDraftRef: MutableRefObject<QuickAddDraft | null>;
 }
 
 /** HH:mm for "now", local time. */
@@ -60,6 +62,7 @@ export function TasksHub(props: TasksHubProps) {
     openItemInZen,
     handleStartFocus,
     handleRollOverOverdue,
+    quickAddDraftRef,
   } = props;
 
   return (
@@ -88,6 +91,7 @@ export function TasksHub(props: TasksHubProps) {
           }
           onRollOverOverdue={handleRollOverOverdue}
           defaultReminderMin={prefs.defaultReminderMin}
+          quickAddDraftRef={quickAddDraftRef}
           onCreateInline={(payload, opts) => {
             commitNewItem(
               { ...payload, ...keepFirstAlert(payload, Date.now()) },

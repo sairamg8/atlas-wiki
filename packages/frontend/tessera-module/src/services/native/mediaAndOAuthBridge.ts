@@ -60,6 +60,16 @@ export async function exportBackupFile(filename: string, content: string): Promi
   return null;
 }
 
+/**
+ * The "Save as" of the phone app, whose web view ignores `<a download>`. The host registers it
+ * (registerNativeFileSaver of blocksuite); null elsewhere.
+ */
+export function getHostFileSaver() {
+  return (
+    window as { __AFFINE_NATIVE_FILE_SAVER__?: (blob: Blob, name: string) => Promise<void> }
+  ).__AFFINE_NATIVE_FILE_SAVER__ ?? null;
+}
+
 export async function copyTextToClipboard(text: string): Promise<void> {
   const plugin = getCapacitorNativePlugin();
   if (plugin) {

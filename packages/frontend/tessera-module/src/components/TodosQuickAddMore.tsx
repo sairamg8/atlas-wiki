@@ -1,4 +1,4 @@
-import type { TesseraItem } from '@tessera/core';
+import type { TaskPriority, TesseraItem } from '@tessera/core';
 
 import { TodoRepeatRow } from './TodoRepeatRow';
 import { TodoStepsField } from './TodoStepsField';
@@ -13,6 +13,17 @@ export type QuickAddExtras = Pick<
   /** As typed, separated by commas. */
   tagText: string;
 };
+
+/** What is typed in the quick-add bar and not added yet. */
+export interface QuickAddDraft {
+  title: string;
+  priority: TaskPriority;
+  dueDate: string;
+  wsId: string;
+  moreOpen: boolean;
+  extras: QuickAddExtras;
+  newStep: string;
+}
 
 export const NO_EXTRAS: QuickAddExtras = {
   dueTime: null,

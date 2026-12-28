@@ -296,8 +296,8 @@ const makers = [
           'Conflicts: tessera-atlas',
         ].join('\n'),
         license: 'AGPL-3.0-only',
-        // The default of 2 makes the download 10% larger.
-        compressionLevel: 6,
+        // Trade about 10% more download size for faster packaging.
+        compressionLevel: 2,
       },
     },
   },

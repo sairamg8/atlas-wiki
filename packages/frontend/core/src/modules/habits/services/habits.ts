@@ -7,8 +7,10 @@ import {
   EVERY_DAY,
   type Habit,
   type HabitDraft,
+  type HabitPlan,
   newTimesOver,
   nextDate,
+  planOn,
   readHabit,
   sortedTimes,
   tickKey,
@@ -82,10 +84,21 @@ export class HabitsService extends Service {
     });
     if (old?.days !== plan.days || !isEqual(old.times, plan.times)) {
       const over = finished ? [] : newTimesOver(habit, plan.times, today);
-      change[`plan:${start}`] = { ...plan, over };
+      const was = oldNames(plan.times, draft.times, old);
+      const times = {
+        times: plan.times,
+        over,
+        ...(Object.keys(was).length ? { was } : {}),
+      };
+      change[`plan:${start}`] = { days: plan.days, ...times };
+      const before = planOn(habit, start);
+      if (before?.days !== plan.days) change[`days:${start}`] = plan.days;
+      if (!isEqual(before?.times, plan.times)) change[`times:${start}`] = times;
       // From an edit on a finished day, or from a device that was in tomorrow already.
       for (const { from } of habit.plans)
-        if (from > start) change[`plan:${from}`] = null;
+        if (from > start)
+          for (const field of ['plan', 'days', 'times'])
+            change[`${field}:${from}`] = null;
     }
     // A time that was moved takes today's tick along.
     const moved = (draft.times ?? []).flatMap(({ was, time }) =>
@@ -100,7 +113,14 @@ export class HabitsService extends Service {
   }
 
   tick(id: string, date: string, time: string, done: boolean) {
-    this.write(id, { [`done:${tickKey(date, time)}`]: done });
+    const change = { [`done:${tickKey(date, time)}`]: done };
+    const habit = this.get(id);
+    const plan = habit && planOn(habit, date);
+    // A tick from before the time was moved would count again after the next move.
+    for (const was of (!done && plan?.was?.[time]) || [])
+      if (!plan?.times.includes(was) && habit?.done.has(tickKey(date, was)))
+        change[`done:${tickKey(date, was)}`] = false;
+    this.write(id, change);
   }
 
   /** Quiet this time of the habit until a moment, on every device. */
@@ -120,6 +140,20 @@ export class HabitsService extends Service {
     // It can be deleted on another device while its page or its alarm is still open.
     if (this.get(id)) this.table.update(id, change);
   }
+}
+
+/** The names that `times` had before, also those from the plan that this one replaces. */
+function oldNames(
+  times: string[],
+  rows: HabitDraft['times'] = [],
+  old?: HabitPlan
+) {
+  const names = times.map(time => {
+    const was = rows.find(row => row.time === time)?.was ?? time;
+    const older = old?.was?.[was] ?? [];
+    return [time, was === time ? older : [was, ...older]] as const;
+  });
+  return Object.fromEntries(names.filter(([, was]) => was.length));
 }
 
 const planOf = (draft: Pick<HabitDraft, 'days' | 'times'>) => ({

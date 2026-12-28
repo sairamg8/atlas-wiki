@@ -191,3 +191,27 @@ it('TO3 preserves pasted titles and ignores empty or duplicate Enter presses', (
   }
   expect(onCreate.mock.calls.map(([item]) => item.title)).toEqual(titles);
 });
+
+it('keeps what was typed while another view is open', () => {
+  const quickAddDraftRef = { current: null };
+  const bar = (
+    <TodosQuickAdd
+      todayIso={TODAY}
+      activeWorkspaceId="w"
+      defaultWorkspaceId="w"
+      workspaces={[]}
+      onCreateInline={onCreate}
+      quickAddDraftRef={quickAddDraftRef}
+    />
+  );
+  const { unmount } = render(bar);
+  type('New todo title', 'Take medicine');
+  more();
+  type('Due time', '09:45');
+  unmount();
+  render(bar);
+  expect(add()).toMatchObject({ title: 'Take medicine', dueTime: '09:45' });
+  cleanup();
+  render(bar);
+  expect(screen.getByLabelText('New todo title')).toHaveProperty('value', '');
+});

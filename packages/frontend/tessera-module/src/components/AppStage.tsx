@@ -1,11 +1,17 @@
+import { useRef } from 'react';
+
 import { AppAuxPanels } from './AppAuxPanels';
 import { DeskPanel } from './DeskPanel';
 import { FocusBar } from './FocusBar';
 import { TodosBackupExport } from './TodosBackupExport';
 import { TasksHub } from './TasksHub';
+import type { QuickAddDraft } from './TodosQuickAddMore';
 import { ZenEditorPanel } from './ZenEditorPanel';
 
-export type AppStageProps = Parameters<typeof TasksHub>[0] &
+export type AppStageProps = Omit<
+  Parameters<typeof TasksHub>[0],
+  'quickAddDraftRef'
+> &
   Parameters<typeof DeskPanel>[0] &
   Parameters<typeof AppAuxPanels>[0] &
   Parameters<typeof TodosBackupExport>[0] &
@@ -74,6 +80,7 @@ export function AppStage(props: AppStageProps) {
     onStopAlarm,
     onOpenFocusComplete,
   } = props;
+  const quickAddDraftRef = useRef<QuickAddDraft | null>(null);
   return (
     <main className="stage-main">
       {prefs.view === 'tasks' && (
@@ -91,6 +98,7 @@ export function AppStage(props: AppStageProps) {
           openItemInZen={openItemInZen}
           handleStartFocus={handleStartFocus}
           handleRollOverOverdue={handleRollOverOverdue}
+          quickAddDraftRef={quickAddDraftRef}
         />
       )}
 
@@ -126,6 +134,7 @@ export function AppStage(props: AppStageProps) {
         setSnapshot={setSnapshot}
         setBoardWizardPreset={setBoardWizardPreset}
         setBoardWizardOpen={setBoardWizardOpen}
+        askDialog={askDialog}
         showToast={showToast}
         openItemInZen={openItemInZen}
         applyItemUpdateWithWip={applyItemUpdateWithWip}

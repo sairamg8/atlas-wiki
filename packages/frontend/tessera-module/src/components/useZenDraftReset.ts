@@ -117,6 +117,8 @@ export function useZenDraftReset({
     }
     let recoveredJournal: ReturnType<typeof loadZenDraftJournal> = null;
     if (resetRequired) {
+      // Another draft was open here: its edits are saved, or the user discarded them.
+      if (lastItemIdRef.current) clearZenDraftJournal(lastItemIdRef.current);
       const journal = loadZenDraftJournal(undefined, item.id);
       if (
         journal &&

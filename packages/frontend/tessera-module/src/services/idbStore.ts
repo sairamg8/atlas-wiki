@@ -8,10 +8,13 @@ const STORE_KV = 'kv';
 const STORE_BLOBS = 'action_blobs';
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
-let lastOpenFailed = false;
+let openError: string | null = null;
+/** Keys whose last read failed: they may hold something newer than any other copy. */
+const readErrors = new Map<string, string>();
 
-export function didIdbOpenFail(): boolean {
-  return lastOpenFailed;
+/** Why the last read of `key` failed, or null when it worked. */
+export function idbReadError(key: string): string | null {
+  return readErrors.get(key) ?? null;
 }
 const writeQueues = new Map<string, Promise<boolean>>();
 
@@ -39,22 +42,22 @@ function openDb(): Promise<IDBDatabase | null> {
           db.close();
           dbPromise = null;
         };
-        lastOpenFailed = false;
+        openError = null;
         resolve(db);
       };
       req.onerror = () => {
         dbPromise = null;
-        lastOpenFailed = true;
+        openError = String(req.error);
         resolve(null);
       };
       req.onblocked = () => {
         dbPromise = null;
-        lastOpenFailed = true;
+        openError = 'The database is blocked by another window';
         resolve(null);
       };
-    } catch {
+    } catch (error) {
       dbPromise = null;
-      lastOpenFailed = true;
+      openError = String(error);
       resolve(null);
     }
   });
@@ -63,16 +66,26 @@ function openDb(): Promise<IDBDatabase | null> {
 
 export async function idbGet<T>(key: string): Promise<T | null> {
   const db = await openDb();
-  if (!db) return null;
+  if (!db) {
+    if (openError) readErrors.set(key, openError);
+    return null;
+  }
   return new Promise(resolve => {
+    const fail = (error: unknown) => {
+      readErrors.set(key, String(error));
+      resolve(null);
+    };
     try {
       const tx = db.transaction(STORE_KV, 'readonly');
       const req = tx.objectStore(STORE_KV).get(key);
-      req.onsuccess = () => resolve((req.result as T | undefined) ?? null);
-      req.onerror = () => resolve(null);
-      tx.onabort = () => resolve(null);
-    } catch {
-      resolve(null);
+      req.onsuccess = () => {
+        readErrors.delete(key);
+        resolve((req.result as T | undefined) ?? null);
+      };
+      req.onerror = () => fail(req.error);
+      tx.onabort = () => fail(tx.error);
+    } catch (error) {
+      fail(error);
     }
   });
 }

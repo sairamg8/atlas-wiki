@@ -173,13 +173,13 @@ export async function performDriveSync(
           },
         });
 
+        if (accountChangedMidSync()) {
+          break;
+        }
         if (res.status === 'retry_conflict') {
           // The observed revision has not been applied. Keep the last
           // successful checkpoint until a retry actually merges it.
           continue;
-        }
-        if (accountChangedMidSync()) {
-          break;
         }
         lastPullAtRef.current = Date.now();
 

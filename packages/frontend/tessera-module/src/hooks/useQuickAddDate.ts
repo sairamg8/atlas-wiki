@@ -6,9 +6,9 @@ const PAST_DATE = 'Past dates cannot be selected for new tasks';
  * Due date of the quick-add bar: today unless the user picks a later day. The date input keeps
  * its own draft, since a half-typed date is not one to use yet.
  */
-export function useQuickAddDate(todayIso: string) {
-  const [picked, setPicked] = useState(todayIso);
-  const [draft, setDraft] = useState(todayIso);
+export function useQuickAddDate(todayIso: string, initial = todayIso) {
+  const [picked, setPicked] = useState(initial);
+  const [draft, setDraft] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const dueDate = picked >= todayIso ? picked : todayIso;
 

@@ -1,8 +1,10 @@
-import { createHash, createPublicKey, sign, verify } from 'node:crypto';
+import { sign, verify } from 'node:crypto';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export function writeReleaseFeed(out, version, files) {
+import { publicKey, sha256 } from './release-checks.mjs';
+
+export function writeReleaseFeed(out, version, files, updateKey) {
   const artifacts = {};
   for (const name of files) {
     const platform = name.split('.').at(-1);
@@ -11,30 +13,18 @@ export function writeReleaseFeed(out, version, files) {
     artifacts[platform] = {
       name,
       bytes: statSync(path).size,
-      sha256: createHash('sha256').update(readFileSync(path)).digest('hex'),
+      sha256: sha256(path),
     };
   }
   const payload = JSON.stringify({
     product: 'com.tessera.atlas.app',
     version,
     artifacts,
+    sourceSha256: sha256(join(out, `Atlas-Wiki-${version}-source.tar.gz`)),
   });
-  const privateKey = readFileSync(
-    new URL('../../.keys/atlas-update.pem', import.meta.url)
-  );
-  const key = createPublicKey({
-    key: Buffer.from(
-      readFileSync(
-        new URL('./update-public.txt', import.meta.url),
-        'utf8'
-      ).trim(),
-      'base64'
-    ),
-    type: 'spki',
-    format: 'der',
-  });
+  const privateKey = readFileSync(updateKey);
   const signature = sign('sha256', Buffer.from(payload), privateKey);
-  if (!verify('sha256', Buffer.from(payload), key, signature))
+  if (!verify('sha256', Buffer.from(payload), publicKey, signature))
     throw new Error('Release key does not match the installed clients');
   writeFileSync(
     join(out, 'latest.json'),

@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 // Complete in the focus bar, with the real Todos screen model.
-import { act, renderHook } from '@testing-library/react';
+import { act, render, renderHook } from '@testing-library/react';
 import {
   createActiveFocus,
   createInitialSnapshot,
   tickActiveFocus,
 } from '@tessera/core';
+import { createElement } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { AudioEngine } from '../services/audio';
@@ -17,7 +18,7 @@ import {
 } from '../services/storage';
 import type { NativeFocusWindow } from './useNativeFocusFallback';
 import { useTodosModel } from './useTodosModel';
-import { TodosProvider } from './useTodosSync';
+import { TodosProvider, useTodosContext } from './useTodosSync';
 
 const MIN = 60_000;
 const settle = (ms: number) =>
@@ -33,12 +34,15 @@ const base = {
 const first = { ...base, id: 'a', status: 'inprogress' as const };
 const second = { ...base, id: 'b', key: 'TES-2', status: 'todo' as const };
 
-async function openWithFocus(focus: object) {
+function store(focus: object) {
   localStorage.setItem(
     SNAPSHOT_STORAGE_KEY,
     JSON.stringify({ ...demo, items: [first, second], sessions: [] })
   );
   localStorage.setItem(FOCUS_STORAGE_KEY, JSON.stringify(focus));
+}
+async function openWithFocus(focus: object) {
+  store(focus);
   const view = renderHook(
     () =>
       useTodosModel({ directory: [], dark: false, isActive: true } as never),
@@ -107,3 +111,40 @@ it.each<[string, Press]>([
   },
   15_000
 );
+
+it('starts the next task also when the user leaves Todos before that', async () => {
+  savePreferences({
+    ...loadPreferences(),
+    autoStartNextTask: true,
+    autoStartNextDelaySec: 3,
+  });
+  store(running());
+  let model!: ReturnType<typeof useTodosModel>;
+  let shared!: ReturnType<typeof useTodosContext>;
+  const Screen = () => {
+    model = useTodosModel({
+      directory: [],
+      dark: false,
+      isActive: true,
+    } as never);
+    return null;
+  };
+  const Page = () => {
+    shared = useTodosContext();
+    return null;
+  };
+  const app = (todosOpen: boolean) =>
+    createElement(
+      TodosProvider,
+      null,
+      createElement(Page),
+      todosOpen ? createElement(Screen) : null
+    );
+  const { rerender, unmount } = render(app(true));
+  await settle(300);
+  await act(async () => model.handleCompleteFocus());
+  rerender(app(false));
+  await settle(3300);
+  expect(shared.activeFocus?.itemId).toBe('b');
+  unmount();
+});

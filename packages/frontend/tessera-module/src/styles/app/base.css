@@ -41,9 +41,16 @@ textarea::placeholder {
   color: var(--text-muted);
   opacity: 1;
 }
-/* Atlas: the host resets inputs to appearance:none, which hides a range track; keep the native slider. */
+/* Atlas: the host resets inputs to appearance:none, which hides a range track and checkboxes; keep the native ones. */
 input[type='range'] {
   appearance: auto;
+  accent-color: var(--accent-primary);
+}
+input[type='checkbox'] {
+  appearance: auto;
+  flex: none;
+  width: 16px;
+  height: 16px;
   accent-color: var(--accent-primary);
 }
 

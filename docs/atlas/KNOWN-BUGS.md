@@ -1,12 +1,28 @@
 # Known bugs and open checks
 
-State: 27 December 2026. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
+State: 28 December 2026. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
 
 How to use it: fix a bug with a test that fails on the old code, then delete its line here and name the ID in the commit. Numbers with `#` are records in the shared memory (`mem read 496`).
 
 ## Open bugs
 
 No confirmed open bugs from the completed checks. See the [sweep handoff](sweep/HANDOFF.md) for remaining work.
+
+## Fixed on 28 December, tests not run yet
+
+Found by reading the code of Todos, Habits, sync and the update pipeline. The fixes are the commits from `2a51eeeb79` to `04f4f7be0a`, with new tests for most of them. Type check and lint pass. Delete this section when "Atlas tests" has passed with them.
+
+- **Sync:** a todo that another device overwrote is kept, also after 100 uploads, a restart or a trashed Drive file. A Drive answer that stops halfway ends after 20 seconds.
+- **Todos:** an old copy is never saved over newer todos that could not be read. A new alert rings on time. A focus completed after midnight counts for its own day. Discarded edits stay away.
+- **Todos, screens:** checkboxes can be seen, long words stay in their box, Escape closes only the menu, deleting a whiteboard or a Desk tab asks first.
+- **Habits:** Done and Snooze from an alarm wait until the habits are loaded. A tick counts when another device moved its time. Days and times that were changed on two offline devices both stay.
+- **Updates:** a refused AFFiNE update shows a notification.
+
+Still to try by hand:
+
+- [ ] Phone: swipe the sheets of Todos down by their handle and by their title.
+- [ ] Phone: "Download Attachment" of a todo opens "Save as", also for a PDF.
+- [ ] Phone: snooze a habit twice after midnight. It rings again.
 
 ## Suspicions of the sweep, not checked yet
 
@@ -81,6 +97,7 @@ They cost more to change than they hurt. Reopen one if it bothers you.
 - **A7** Alarms and reminders on Android need WebView 83 (2020) or newer.
 - **L1** A todo that repeats monthly gets 30 dates, so it ends after 30 months without Atlas. If the clock of the computer was far ahead while Atlas ran, its reminders come back only after a restart of Atlas (read in the code, not tried).
 - **L2** A time that is added to a habit on a finished day starts tomorrow.
+- **Habit schedules:** days and times from two offline devices both stay only when both have this version. If a schedule is changed on a new version and later that day on an older one, the first change stays.
 - **L11** The ticks of habits that were deleted before this fix stay in the database. So does a single tick that another device makes offline after the deletion.
 - **L13** With a full localStorage, a press on a habit of a workspace that is not open is lost if the app is closed before that workspace is opened.
 - **Canvas snapshots** do not say that they are canvases. The import takes a doc without a note that a page shows as a canvas, so a canvas with a note copied from a page comes back as a page.

@@ -1,6 +1,7 @@
 import type { TesseraSnapshot } from '@tessera/core';
 
 import { createLocalId } from './createLocalId.ts';
+import { idbGet, idbSet } from './idbStore.ts';
 
 /** How many of its last uploads the Todos file names. */
 const NAMED = 100;
@@ -8,9 +9,26 @@ const NAMED = 100;
 /** The uploads that each snapshot from Drive is made of, the newest one last. */
 const uploadsIn = new WeakMap<TesseraSnapshot, string[]>();
 
-/** The last upload of this device, and what Drive held right before it. */
-let last: { fileId: string; upload: string; before: TesseraSnapshot } | null =
-  null;
+interface LastUpload {
+  fileId: string;
+  upload: string;
+  /** The newest upload that `before` names. */
+  previous?: string;
+  before: TesseraSnapshot;
+}
+/**
+ * The last upload of this device, and what Drive held right before it. Also in IndexedDB: the page
+ * can end before it sees that another device overwrote it. Undefined: not read from there yet.
+ */
+let last: LastUpload | null | undefined;
+const LAST_KEY = 'tessera_last_upload_v1';
+
+/** Call it before {@link baseBeforeOverwrite}. */
+export async function loadLastUpload() {
+  if (last !== undefined) return;
+  const saved = await idbGet<LastUpload>(LAST_KEY);
+  if (last === undefined) last = saved;
+}
 
 export function readUploads(remote: TesseraSnapshot, raw: unknown) {
   const { uploads } = raw as { uploads?: unknown };
@@ -29,7 +47,11 @@ export function rememberUpload(
   before: TesseraSnapshot | null
 ) {
   const upload = uploads.at(-1);
-  last = fileId && upload && before ? { fileId, upload, before } : null;
+  last =
+    fileId && upload && before
+      ? { fileId, upload, previous: uploadsIn.get(before)?.at(-1), before }
+      : null;
+  void idbSet(LAST_KEY, last);
 }
 
 /**
@@ -43,10 +65,15 @@ export function baseBeforeOverwrite(
   fileId: string | null
 ): TesseraSnapshot {
   if (!last || last.fileId !== fileId) return base;
-  const { upload, before } = last;
+  const { upload, previous, before } = last;
   const uploads = uploadsIn.get(remote);
   if (uploads?.includes(upload)) return base;
-  if (uploads && uploads.length < NAMED) return before;
+  // A full list may have dropped the name, but never before those of earlier uploads.
+  if (
+    uploads &&
+    (uploads.length < NAMED || (previous && uploads.includes(previous)))
+  )
+    return before;
   // An older version of the app names no uploads: a todo that is older than this device left it.
   const onDrive = new Map(remote.items.map(item => [item.id, item]));
   const earlier = new Map(before.items.map(item => [item.id, item]));

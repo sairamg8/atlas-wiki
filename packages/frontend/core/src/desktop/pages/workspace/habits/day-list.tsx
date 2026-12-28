@@ -84,9 +84,11 @@ export const DayList = ({
           <section key={part} aria-label={part} className={styles.group}>
             <h3 className={styles.groupTitle}>
               {part}
-              <span>
-                {due.filter(row => row.done).length}/{due.length}
-              </span>
+              {due.length ? (
+                <span>
+                  {due.filter(row => row.done).length}/{due.length}
+                </span>
+              ) : null}
             </h3>
             {own.map(({ habit, time, done }) => (
               <div key={`${habit.id} ${time}`} className={styles.row}>

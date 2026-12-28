@@ -143,7 +143,12 @@ export function useZenDraftActions({
           draft.alertBeforeMin === null ? null : prefs.defaultReminderMin
         );
       if (hasNewAlert(saved, latest, now)) {
-        saved = { ...saved, ...keepFirstAlert(saved, now) };
+        // A snooze of the alert before this edit would delay the new one.
+        saved = {
+          ...saved,
+          snoozedUntil: null,
+          ...keepFirstAlert(saved, now),
+        };
         if (!autoStartPlan.startImmediately)
           promptAndroidFocusPermissions(showToast, true);
       }

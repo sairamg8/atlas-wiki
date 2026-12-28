@@ -19,6 +19,7 @@ const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 let queue: { action: string; atMs: number }[];
 let focusAtComplete: (ActiveFocusState | null)[];
+let pressedAt: number | undefined;
 let focus: ActiveFocusState | null;
 let tick: () => void;
 let root: Root;
@@ -53,7 +54,10 @@ function Todos() {
     } as unknown as Parameters<typeof useTodosPlatform>[1],
     {
       activeFocusItem: item,
-      handleCompleteFocus: () => focusAtComplete.push(activeFocusRef.current),
+      handleCompleteFocus: (at?: number) => {
+        pressedAt = at;
+        focusAtComplete.push(activeFocusRef.current);
+      },
     } as unknown as Parameters<typeof useTodosPlatform>[2],
     { completeFocusTask: noop }
   );
@@ -95,8 +99,10 @@ it.each([0, 1, 3])(
       tick();
       await wait(15);
     }
-    await reopenAfter({ action: 'complete', atMs: Date.now() - 4 * MIN });
+    const atMs = Date.now() - 4 * MIN;
+    await reopenAfter({ action: 'complete', atMs });
     expect(focusAtComplete).toHaveLength(1);
+    expect(pressedAt).toBe(atMs);
     expect(focusAtComplete[0]?.running).toBe(false);
     const activeMs = focusAtComplete[0]?.accumulatedActiveMs ?? 0;
     expect(Math.round(activeMs / MIN)).toBe(6);

@@ -21,15 +21,16 @@ export interface SyncConflict {
   remoteItem: TesseraItem;
 }
 
-/** Break simultaneous edits consistently regardless of which device pulls.
- * A known unchanged copy loses to a one-sided edit, including a restore. */
+/** The later edit wins. Break simultaneous edits consistently regardless of which device pulls.
+ * A known unchanged copy loses to a one-sided edit, including a restore, whatever the clocks say. */
 export function latestEntity<T extends TimestampedEntity>(
   a: T,
   b: T,
   base?: T
 ): T {
   const delta = (a.updatedAt ?? 0) - (b.updatedAt ?? 0);
-  if (delta || a === b) return delta < 0 ? b : a;
+  const later = delta < 0 ? b : a;
+  if (a === b || (delta && !base)) return later;
   const left = JSON.stringify(a);
   const right = JSON.stringify(b);
   if (left === right) return a;
@@ -38,6 +39,7 @@ export function latestEntity<T extends TimestampedEntity>(
     if (left === previous) return b;
     if (right === previous) return a;
   }
+  if (delta) return later;
   if (Boolean(a.deletedAt) !== Boolean(b.deletedAt)) return a.deletedAt ? a : b;
   return left > right ? a : b;
 }

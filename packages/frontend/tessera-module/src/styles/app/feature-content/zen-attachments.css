@@ -27,6 +27,8 @@
   color: var(--accent-primary);
   font-size: var(--text-micro);
   font-weight: 600;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .zen-tag-input {
   flex: 1 1 110px;

@@ -108,7 +108,15 @@ export function DeskPanel({
               setPrefs((p) => ({ ...p, activeDeskTabId: tabId, clusterFilter: clId }));
               showToast(`Added Desk tab "${name}"`);
             }}
-            onDeleteDeskTab={(tabId) => {
+            onDeleteDeskTab={async (tabId) => {
+              const label = deskTabs.find((t) => t.id === tabId)?.label;
+              const res = await askDialog({
+                title: "Delete Desk Tab?",
+                message: `Delete "${label}" and its cluster? Its cards stay on the Desk, without a cluster.`,
+                confirmText: "Delete",
+                danger: true
+              });
+              if (!res) return;
               const now = Date.now();
               const visibleClusterIds = new Set(workspaceClusters.map((c) => c.id));
               const nextAlive = deskTabs.find(

@@ -5,6 +5,7 @@ import {
   type ActiveFocusState,
   type TesseraItem,
 } from '@tessera/core';
+import { AudioEngine } from '../services/audio';
 import { FOCUS_CHANGED_EVENT, syncFocusAlarm } from '../services/focusRemote';
 import {
   loadActiveFocus,
@@ -77,8 +78,17 @@ export function useNativeFocusFallback(state: AppState) {
       setActiveFocus(focus);
       startItem(focus);
       syncFocusAlarm(focus);
+      AudioEngine.playPop(620, 0.07);
+      showToast(`Focusing on ${item.key}: ${item.title}`);
     },
   });
+  const startNextTaskRef = useRef(startNextTask);
+  startNextTaskRef.current = startNextTask;
+  /** For the Todos screen as well: the countdown goes on when the user leaves it. */
+  const startNext = useCallback<typeof startNextTask>(
+    (next, doneId) => startNextTaskRef.current(next, doneId),
+    []
+  );
   startNextRef.current = done => {
     const { items, workspaces } = snapshotRef.current;
     // The workspace shown in Todos, or all of them.
@@ -100,16 +110,21 @@ export function useNativeFocusFallback(state: AppState) {
   const run = useCallback(
     (actions: PendingNativeFocusAction[], pressedNow = false) => {
       const cur = activeFocusRef.current;
-      const { next, completeRequested } = replayPendingNativeFocusActions(
+      const { next, completedAt } = replayPendingNativeFocusActions(
         cur,
         actions,
         syncStateRef.current.deviceId
       );
-      if (next === cur && !completeRequested) return;
+      if (next === cur && completedAt === null) return;
       activeFocusRef.current = next;
       setActiveFocus(next);
-      if (next && completeRequested) {
-        updateItemRef.current(next.itemId, { status: 'done' });
+      if (next && completedAt !== null) {
+        updateItemRef.current(
+          next.itemId,
+          { status: 'done' },
+          undefined,
+          completedAt
+        );
         activeFocusRef.current = null;
         setActiveFocus(null);
         // A press from when the app was closed is maybe hours old: it starts no next task.
@@ -148,5 +163,8 @@ export function useNativeFocusFallback(state: AppState) {
     };
   }, [drain, handle, storageHydrated]);
 
-  return useMemo(() => ({ handle, drain }), [handle, drain]);
+  return useMemo(
+    () => ({ handle, drain, startNext }),
+    [handle, drain, startNext]
+  );
 }

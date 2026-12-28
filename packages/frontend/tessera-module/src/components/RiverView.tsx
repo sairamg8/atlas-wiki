@@ -204,18 +204,20 @@ export function RiverView({
                       <div style={{ fontSize: "var(--text-meta)", color: "var(--text-secondary)" }}>{item.body.slice(0, 120)}</div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto" }}>
                         <span style={{ fontSize: "var(--text-micro)", fontVariantNumeric: "tabular-nums", color: "var(--text-muted)" }}>{item.loggedMin}m logged</span>
-                        <button
-                          type="button"
-                          className="pill-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onUpdateItem(item.id, {
-                              vitality: item.vitality === "patina" ? "active" : "crystallized"
-                            });
-                          }}
-                        >
-                          {item.vitality === "patina" ? "Revive" : "Crystallize"}
-                        </button>
+                        {item.vitality !== "crystallized" && (
+                          <button
+                            type="button"
+                            className="pill-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onUpdateItem(item.id, {
+                                vitality: item.vitality === "patina" ? "active" : "crystallized"
+                              });
+                            }}
+                          >
+                            {item.vitality === "patina" ? "Revive" : "Crystallize"}
+                          </button>
+                        )}
                       </div>
                     </div>
                   );

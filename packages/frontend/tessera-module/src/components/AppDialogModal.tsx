@@ -140,6 +140,7 @@ export function AppDialogModal({
                 fontSize: 'var(--fs-secondary)',
                 color: 'var(--text-secondary)',
                 lineHeight: 1.45,
+                overflowWrap: 'anywhere',
               }}
             >
               {config.message}

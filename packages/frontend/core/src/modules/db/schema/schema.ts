@@ -58,6 +58,7 @@ export const AFFiNE_WORKSPACE_DB_SCHEMA = {
   // Atlas: one row per habit, read by modules/habits/habit.ts
   habits: t.document({
     // { [`plan:{date}`]: { days, times }, [`done:{date}:{time}`]: boolean, [`snooze:{time}`]: ms }
+    // and what an edit changed of a plan: { [`days:{date}`]: days, [`times:{date}`]: { times } }
     id: f.string().primaryKey().optional().default(nanoid),
     name: f.string(),
     notes: f.string().optional(),

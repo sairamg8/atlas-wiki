@@ -145,7 +145,7 @@ export function useTodosPlatform(
     // Not inside the state updater: React may run that later, after the check
     // below, and the queue is already emptied.
     const cur = activeFocusRef.current;
-    const { next, completeRequested } = replayPendingNativeFocusActions(
+    const { next, completedAt } = replayPendingNativeFocusActions(
       cur,
       pendingActions,
       h.deviceId
@@ -154,10 +154,10 @@ export function useTodosPlatform(
       activeFocusRef.current = next;
       setActiveFocus(next);
     }
-    if (completeRequested) {
+    if (completedAt !== null) {
       // Pressed while the app was closed, maybe hours ago: that starts no next task.
       window.setTimeout(
-        () => nativeFocusHandlersRef.current.handleCompleteFocus(),
+        () => nativeFocusHandlersRef.current.handleCompleteFocus(completedAt),
         0
       );
     } else if (

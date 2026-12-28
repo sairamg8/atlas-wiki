@@ -34,7 +34,7 @@ const HIDDEN_PANE_SELECTOR =
 const FOREIGN_TESSERA_BLOCKER_SELECTOR =
   '.atlas-scope-loreweft, .atlas-palette-backdrop';
 const FOREIGN_MODAL_SELECTOR =
-  '.atlas-palette-backdrop, .atlas-cli-backdrop, .atlas-modal-host .lw-modal-backdrop, .atlas-modal-host .cmd-backdrop, .atlas-shell-modal-host .lw-modal-backdrop, .atlas-shell-modal-host .cmd-backdrop';
+  '.atlas-palette-backdrop, .atlas-cli-backdrop, .atlas-modal-host .lw-modal-backdrop, .atlas-modal-host .cmd-backdrop, .atlas-shell-modal-host .lw-modal-backdrop, .atlas-shell-modal-host .cmd-backdrop, [role="menu"][data-state="open"], [role="dialog"][data-state="open"]';
 const OPEN_SELECT_MENU_SELECTOR = '.atlas-select-menu';
 
 export function hasOpenAtlasSelectMenu(): boolean {

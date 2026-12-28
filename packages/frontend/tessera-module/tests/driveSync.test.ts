@@ -163,6 +163,11 @@ test('malformed or unsupported cloud snapshots never get overwritten by a local 
 
 test('an older local snapshot cannot roll back an already acknowledged Drive edit', async () => {
   const { base, local: newer, syncState } = fixtures();
+  const [workspace, ...others] = newer.workspaces;
+  newer.workspaces = [
+    { ...workspace!, name: 'Renamed', updatedAt: workspace!.updatedAt + 1 },
+    ...others,
+  ];
   let uploads = 0;
   const restore = withFetch(url => {
     if (url.includes('parents'))
@@ -190,6 +195,7 @@ test('an older local snapshot cannot roll back an already acknowledged Drive edi
       result.merged.items.find(item => item.id === newer.items[0].id)?.title,
       newer.items[0].title
     );
+    assert.equal(result.merged.workspaces[0]?.name, 'Renamed');
     assert.equal(uploads, 0);
   } finally {
     restore();

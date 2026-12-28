@@ -6,7 +6,11 @@ import {
 } from '@tessera/core';
 import type { PersistedSyncState, TesseraSnapshot } from '@tessera/core';
 import { clockAheadMs } from './driveClock.ts';
-import { baseBeforeOverwrite, readUploads } from './driveSyncOverwritten.ts';
+import {
+  baseBeforeOverwrite,
+  loadLastUpload,
+  readUploads,
+} from './driveSyncOverwritten.ts';
 import type { DriveSyncProgressEvent } from './driveSyncTypes.ts';
 
 /** Reading and checking the Todos snapshot for syncWithGoogleDrive (driveSync.ts). */
@@ -98,11 +102,14 @@ export async function downloadRemoteSnapshot(
   let rawRemote: unknown;
   try {
     rawRemote = await dlRes.json();
-  } catch {
+  } catch (error) {
+    // Not the file: the line broke, or the answer stopped halfway.
+    if ((error as Error)?.name !== 'SyntaxError') throw error;
     throw new Error('Drive file contains invalid JSON');
   }
   const remoteSnapshot = readDriveSnapshot(rawRemote);
   readUploads(remoteSnapshot, rawRemote);
+  await loadLastUpload();
   onProgress?.({
     level: 'item',
     phase: 'Merging Action snapshot',
@@ -112,10 +119,28 @@ export async function downloadRemoteSnapshot(
   return { etag, remoteSnapshot, aheadMs };
 }
 
+/** The checkpoint without the entries that this device has in an older version. */
+function withoutNewer(base: TesseraSnapshot, local: TesseraSnapshot) {
+  type Entry = { id: string; updatedAt?: number };
+  const kept = collections.flatMap(key => {
+    if (!base[key]) return [];
+    const here = new Map(
+      ((local[key] ?? []) as Entry[]).map(entry => [entry.id, entry])
+    );
+    const entries = (base[key] as Entry[]).filter(entry => {
+      const saved = here.get(entry.id);
+      return !saved || (saved.updatedAt ?? 0) >= (entry.updatedAt ?? 0);
+    });
+    return [[key, entries] as const];
+  });
+  return { ...base, ...Object.fromEntries(kept) } as TesseraSnapshot;
+}
+
 /**
  * The sync state to merge against. A replacement file has a different
- * history. Likewise an older snapshot restored beside a newer, clean
- * checkpoint must not roll Drive back.
+ * history, also when the old one was seen to be gone before. Likewise an
+ * older snapshot restored beside a newer, clean checkpoint must not roll
+ * Drive back.
  */
 export function syncStateForMerge(
   syncState: PersistedSyncState,
@@ -126,17 +151,13 @@ export function syncStateForMerge(
 ): PersistedSyncState {
   let mergeState = syncState;
   if (syncState.baseSnapshot && remoteSnapshot) {
-    if (knownId && existingFileId !== knownId) {
+    if (existingFileId !== (knownId ?? null)) {
       mergeState = { ...syncState, baseSnapshot: null };
     } else if (syncState.localSeq === syncState.lastSyncedSeq) {
-      const base = syncState.baseSnapshot;
-      const localItems = new Map(local.items.map(item => [item.id, item]));
-      const items = base.items.filter(item => {
-        const saved = localItems.get(item.id);
-        return !saved || saved.updatedAt >= item.updatedAt;
-      });
-      if (items.length !== base.items.length)
-        mergeState = { ...syncState, baseSnapshot: { ...base, items } };
+      mergeState = {
+        ...syncState,
+        baseSnapshot: withoutNewer(syncState.baseSnapshot, local),
+      };
     }
     if (mergeState.baseSnapshot) {
       const base = baseBeforeOverwrite(

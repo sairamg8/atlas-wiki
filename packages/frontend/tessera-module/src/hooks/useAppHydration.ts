@@ -15,7 +15,7 @@ import {
   saveActiveFocus,
   saveActiveFocusUpdatedAt,
 } from '../services/storage';
-import { didIdbOpenFail } from '../services/idbStore';
+import { idbReadError } from '../services/idbStore';
 import {
   reconcileHydratedSnapshot,
   reconcilePersistedSnapshots,
@@ -40,6 +40,7 @@ export function useAppHydration(ctx: PersistenceCtx) {
     storedPrefsRef,
     storedFocusRef,
     lastSeenFocusSigRef,
+    showToast,
   } = ctx;
   // Hydrate larger/newer snapshot or syncState from IndexedDB & native Rust storage on initial mount
   useEffect(() => {
@@ -127,15 +128,20 @@ export function useAppHydration(ctx: PersistenceCtx) {
             saveActiveFocus(hydratedFocus);
           }
         }
+        const readError = idbReadError(SNAPSHOT_STORAGE_KEY);
         if (
-          !hadLocalSnapshotOnMount &&
+          (!hadLocalSnapshotOnMount || snapshotIsOld) &&
           !bestPersistedSnap &&
-          didIdbOpenFail() &&
+          readError &&
           syncStateRef.current.localSeq === mountSeq
         ) {
-          // Do not mark storage hydrated with an empty snapshot when IndexedDB failed
-          // to open and localStorage had no copy, so auto-persistence cannot overwrite data.
+          // Do not mark storage hydrated with an empty or old snapshot when IndexedDB could
+          // not be read, so auto-persistence cannot overwrite the newer data in there.
           blockHydrated = true;
+          showToast(
+            `Your saved todos could not be read: ${readError}. Restart Atlas; until then changes are not saved.`,
+            { durationMs: 60_000 }
+          );
           return;
         }
       } catch {

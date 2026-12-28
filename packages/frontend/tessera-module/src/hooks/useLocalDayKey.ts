@@ -26,7 +26,8 @@ export function useLocalDayKey(): string {
         0,
         150
       ).getTime();
-      const delayMs = Math.max(1000, Math.min(24 * 60 * 60 * 1000, nextMidnight - now.getTime()));
+      // Timers stand still while a laptop sleeps: look at the clock at least once a minute.
+      const delayMs = Math.max(1000, Math.min(60_000, nextMidnight - now.getTime()));
       if (timeoutId !== null) window.clearTimeout(timeoutId);
       timeoutId = window.setTimeout(refreshAndSchedule, delayMs);
     };

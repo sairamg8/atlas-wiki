@@ -162,6 +162,21 @@ describe('one device', () => {
       expect(timesOn(one(), TOMORROW)).toEqual(['13:00']);
     });
 
+    test('the days for tomorrow start today once a tick is taken back', () => {
+      const { service, one, id } = finished('09:00');
+      service.tick(id, TODAY, '09:00', false);
+      service.edit(id, { days: '1111100' }, TODAY);
+      service.tick(id, TODAY, '09:00', true);
+      service.edit(id, { days: '1111110' }, TODAY);
+      service.tick(id, TODAY, '09:00', false);
+      service.edit(id, { times: at('12:00') }, TODAY);
+      expect(one().plans.at(-1)).toMatchObject({
+        from: TODAY,
+        days: '1111110',
+        times: ['12:00'],
+      });
+    });
+
     test('the same edit twice writes nothing new', () => {
       const { one, edit } = finished('09:00');
       edit({ times: at('12:00') });

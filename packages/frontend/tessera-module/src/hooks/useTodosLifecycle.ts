@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { atlasBus } from '@atlas/shared';
 import { createBlankSnapshot, rollOverOverdueItems } from '@tessera/core';
 import { useAtlasBridge } from './useAtlasBridge';
-import { upNext, useAutoStartNext } from './useAutoStartNext';
+import { upNext } from './useAutoStartNext';
 import { useLocalDayKey } from './useLocalDayKey';
 import { useSnapshotRestore } from './useSnapshotRestore';
 import type { TodosActions } from './useTodosActions';
@@ -51,6 +51,7 @@ export function useTodosLifecycle(
     setLocalOAuthConfigured,
     setPreviewAttachment,
     runDriveSync,
+    nativeFocusFallback,
   } = b;
   const { workspaceItems, activeBreak } = f;
   const {
@@ -59,7 +60,6 @@ export function useTodosLifecycle(
     commitNewItem,
     openItemInZen,
     handleCompleteFocus,
-    handleStartFocus,
   } = a;
 
   const dayKey = useLocalDayKey();
@@ -122,19 +122,17 @@ export function useTodosLifecycle(
     }
   }, [pendingConflicts.length]);
 
-  const startNextTask = useAutoStartNext({
-    prefs,
-    snapshotRef,
-    busy: Boolean(activeFocus || activeBreak),
-    showToast,
-    start: item => void handleStartFocus(item.id),
-  });
+  const { startNext } = nativeFocusFallback;
+  const onBreak = Boolean(activeBreak);
+  useEffect(() => {
+    if (onBreak) startNext(undefined);
+  }, [onBreak, startNext]);
   /** "Complete" in the focus-complete dialog, the focus bar and the Android notification. */
   const completeFocusTask = () => {
     const nextTask = upNextTodayItems[0];
     const doneId = activeFocus?.itemId;
     handleCompleteFocus();
-    startNextTask(nextTask, doneId);
+    startNext(nextTask, doneId);
   };
 
   const resetTesseraBlank = useWorkspaceReset({

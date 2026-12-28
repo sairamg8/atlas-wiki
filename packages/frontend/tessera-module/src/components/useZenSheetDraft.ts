@@ -91,6 +91,25 @@ export function useZenSheetDraft({
     pendingTetherIds.length > 0;
   const dirtyRef = useLatest(effectiveDirty);
 
+  // Before the reset, which removes the journal of a draft that is left.
+  useZenDraftPersistence({
+    isOpen,
+    draft,
+    tagInput,
+    stepInput,
+    isNewDraft,
+    effectiveDirty,
+    refs: {
+      isOpenRef,
+      dirtyRef,
+      draftRef,
+      baseItemRef,
+      isNewDraftRef,
+      tagInputValueRef,
+      stepInputRef,
+    },
+  });
+
   useZenDraftReset({
     isOpen,
     item,
@@ -123,24 +142,6 @@ export function useZenSheetDraft({
   useEffect(() => {
     onDirtyChangeRef.current(effectiveDirty);
   }, [effectiveDirty]);
-
-  useZenDraftPersistence({
-    isOpen,
-    draft,
-    tagInput,
-    stepInput,
-    isNewDraft,
-    effectiveDirty,
-    refs: {
-      isOpenRef,
-      dirtyRef,
-      draftRef,
-      baseItemRef,
-      isNewDraftRef,
-      tagInputValueRef,
-      stepInputRef,
-    },
-  });
 
   const normalizeDraft = (src: TesseraItem) =>
     normalizeZenDraft(src, tagInputValueRef.current, stepInputRef.current);
