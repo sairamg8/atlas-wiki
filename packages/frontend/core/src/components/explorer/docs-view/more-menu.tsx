@@ -25,6 +25,7 @@ import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback, useContext } from 'react';
 
 import { CanvasMoveMenu } from '../../canvas/move-menu';
+import { CanvasRenameMenuItem } from '../../canvas/rename-menu';
 import { useBlockSuiteMetaHelper } from '../../hooks/affine/use-block-suite-meta-helper';
 import { IsFavoriteIcon } from '../../pure/icons';
 import { DocExplorerContext } from '../context';
@@ -195,6 +196,7 @@ export const MoreMenuContent = (props: DocOperationProps) => {
       <NewTab {...props} />
       {BUILD_CONFIG.isElectron ? <SplitView {...props} /> : null}
       <Duplicate {...props} />
+      <CanvasRenameMenuItem docId={props.docId} />
       <CanvasMoveMenu docId={props.docId} />
       <MoveToTrash {...props} />
     </>

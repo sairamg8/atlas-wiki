@@ -74,6 +74,7 @@ case "$1" in
     run_row HA9 sweep-screens
     run_row ED29 sweep-shortcuts
     run_row CA26 sweep-canvas
+    run_row CA8 sweep-canvas-menus
     run_row DO24 sweep-journals
     run_row HA5 sweep-year
     run_row DO8 alldata ROWS=./dorows.mjs IDS=DO8 COLS=Full

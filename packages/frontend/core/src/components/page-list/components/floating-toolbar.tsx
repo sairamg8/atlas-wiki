@@ -19,7 +19,7 @@ interface FloatingToolbarProps {
 
 interface FloatingToolbarButtonProps extends HTMLAttributes<HTMLButtonElement> {
   icon: ReactNode;
-  onClick: MouseEventHandler;
+  onClick?: MouseEventHandler;
   type?: 'danger' | 'default';
   label?: ReactNode;
 }

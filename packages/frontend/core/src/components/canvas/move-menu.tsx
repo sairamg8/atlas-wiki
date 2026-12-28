@@ -8,15 +8,40 @@ import {
 import { FolderIcon, MoveToIcon } from '@blocksuite/icons/rc';
 import { useLiveData, useService } from '@toeverything/infra';
 
-const listFolders = (
-  folder: CanvasFolder,
-  depth = 0
-): { folder: CanvasFolder; depth: number }[] => [
+interface Destination {
+  folder: CanvasFolder;
+  depth: number;
+}
+
+export const listFolders = (folder: CanvasFolder, depth = 0): Destination[] => [
   { folder, depth },
   ...folder.children.flatMap(entry =>
     entry.type === 'folder' ? listFolders(entry, depth + 1) : []
   ),
 ];
+
+/** The folders to move to, indented like the tree. */
+export const CanvasDestinations = ({
+  destinations,
+  current,
+  onMove,
+}: {
+  destinations: Destination[];
+  current: string;
+  onMove: (folderId: string) => void;
+}) =>
+  destinations.map(({ folder, depth }) => (
+    <MenuItem
+      key={folder.id}
+      prefixIcon={<FolderIcon />}
+      style={{ paddingLeft: 4 + Math.min(depth, 5) * 16 }}
+      selected={folder.id === current}
+      disabled={folder.id === current}
+      onSelect={() => onMove(folder.id)}
+    >
+      {depth === 0 ? 'Top level' : folder.name || 'Untitled folder'}
+    </MenuItem>
+  ));
 
 /**
  * Atlas: "Move to folder" for one canvas (`docId`) or one canvas folder
@@ -57,18 +82,13 @@ export const CanvasMoveMenu = ({
         'data-testid': 'canvas-move-menu',
       }}
       subContentOptions={{ style: { maxHeight: 320, overflowY: 'auto' } }}
-      items={destinations.map(({ folder, depth }) => (
-        <MenuItem
-          key={folder.id}
-          prefixIcon={<FolderIcon />}
-          style={{ paddingLeft: 4 + Math.min(depth, 5) * 16 }}
-          selected={folder.id === current}
-          disabled={folder.id === current}
-          onSelect={() => move(folder.id)}
-        >
-          {depth === 0 ? 'Top level' : folder.name || 'Untitled folder'}
-        </MenuItem>
-      ))}
+      items={
+        <CanvasDestinations
+          destinations={destinations}
+          current={current}
+          onMove={move}
+        />
+      }
     >
       Move to folder
     </MenuSub>

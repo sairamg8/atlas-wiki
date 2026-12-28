@@ -147,6 +147,14 @@ export class CanvasService extends Service {
       .forEach(row => this.folderStore.removeLink(row.id));
   }
 
+  /** Moves canvases to the start of a folder, in the order they have now. */
+  moveCanvases(docIds: string[], folderId: string | null) {
+    canvasIdsIn(this.tree$.value)
+      .filter(id => docIds.includes(id))
+      .reverse()
+      .forEach(id => this.moveCanvas(id, folderId));
+  }
+
   /** False when it would put a folder inside itself. */
   canMoveFolder(folderId: string, parentId: string | null): boolean {
     const parent = parentId ?? CANVAS_ROOT_ID;

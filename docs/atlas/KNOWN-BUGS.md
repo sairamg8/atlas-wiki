@@ -10,10 +10,7 @@ No confirmed open bugs from the completed checks. See the [sweep handoff](sweep/
 
 ## Suspicions of the sweep, not checked yet
 
-Seen in passing on 25 December and not confirmed. Check each one with its row in the [checklist](sweep/README.md).
-
-- **CA8 Mouse** Several selected canvases can only go to Trash, there is no "Move". The bar says "2 doc(s) selected". Needs a decision.
-- **CA4 Mouse** The menu of a row on the Canvas page has no "Rename", the menu in the header has it.
+None. The last two, CA4 and CA8, were real and are fixed: the menu of a canvas on the Canvas page has "Rename", and the bar for several selected canvases has "Move to folder". Their tests have not run yet: `canvas-menus.spec.tsx`, `canvas.spec.ts` and `tools/atlas/sweep-canvas-menus.mjs`.
 
 ## To check on a real phone, with a real Google account
 

@@ -9,7 +9,14 @@ import { WorkspacePropertyService } from '@affine/core/modules/workspace-propert
 import { Trans, useI18n } from '@affine/i18n';
 import { useLiveData, useService } from '@toeverything/infra';
 import { cssVarV2 } from '@toeverything/theme/v2';
-import { memo, useCallback, useContext, useEffect, useMemo } from 'react';
+import {
+  memo,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+} from 'react';
 
 import { EmptyDocs } from '../../affine/empty';
 import { ListFloatingToolbar } from '../../page-list/components/list-floating-toolbar';
@@ -100,6 +107,8 @@ export const DocsExplorer = ({
   disableMultiDelete,
   masonryItemWidthMin,
   leadingGroup,
+  selectionLabel,
+  selectionActions,
   onRestore,
   onDelete,
 }: {
@@ -109,6 +118,9 @@ export const DocsExplorer = ({
   masonryItemWidthMin?: number;
   /** Atlas: items above the docs in the same scroll area, such as folders */
   leadingGroup?: MasonryGroup;
+  /** Atlas: what the bar for selected docs says, and its extra buttons */
+  selectionLabel?: (count: number) => string;
+  selectionActions?: ReactNode;
   onRestore?: (ids: string[]) => void;
   /** Override the default delete action */
   onDelete?: (
@@ -280,16 +292,19 @@ export const DocsExplorer = ({
           onDelete={disableMultiDelete ? undefined : handleMultiDelete}
           onRestore={onRestore ? handleMultiRestore : undefined}
           onClose={handleCloseFloatingToolbar}
+          actions={selectionActions}
           content={
-            <Trans
-              i18nKey="com.affine.page.toolbar.selected"
-              count={selectedDocIds.length}
-            >
-              <div style={{ color: cssVarV2.text.secondary }}>
-                {{ count: selectedDocIds.length } as any}
-              </div>
-              selected
-            </Trans>
+            selectionLabel?.(selectedDocIds.length) ?? (
+              <Trans
+                i18nKey="com.affine.page.toolbar.selected"
+                count={selectedDocIds.length}
+              >
+                <div style={{ color: cssVarV2.text.secondary }}>
+                  {{ count: selectedDocIds.length } as any}
+                </div>
+                selected
+              </Trans>
+            )
           }
         />
       ) : null}

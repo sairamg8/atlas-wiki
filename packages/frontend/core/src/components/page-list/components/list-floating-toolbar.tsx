@@ -15,12 +15,15 @@ export const ListFloatingToolbar = ({
   open,
   onDelete,
   onRestore,
+  actions,
 }: {
   open: boolean;
   content: ReactNode;
   onClose: () => void;
   onDelete?: () => void;
   onRestore?: () => void;
+  /** Atlas: more buttons, before Delete */
+  actions?: ReactNode;
 }) => {
   return (
     <FloatingToolbar className={styles.floatingToolbar} open={open}>
@@ -34,6 +37,7 @@ export const ListFloatingToolbar = ({
           data-testid="list-toolbar-restore"
         />
       )}
+      {actions}
       {!!onDelete && (
         <FloatingToolbar.Button
           onClick={onDelete}

@@ -193,6 +193,20 @@ describe('CanvasService', () => {
     expect(show(canvases.tree$.value)).toBe('c, a, b');
   });
 
+  test('CA8 moves several canvases in the order they have, not as selected', () => {
+    const { canvases, patch } = setup();
+    const work = canvases.createFolder('Work');
+    canvases.createCanvas({ title: 'old', folderId: work });
+    for (const title of ['four', 'three', 'two', 'one']) {
+      canvases.createCanvas({ title });
+    }
+    // Another device deletes one while the menu is open.
+    patch('two', { trash: true });
+
+    canvases.moveCanvases(['three', 'two', 'one'], work);
+    expect(show(canvases.tree$.value)).toBe('four, Work[one, three, old]');
+  });
+
   test('never puts a folder inside itself', () => {
     const { canvases } = setup();
     const outer = canvases.createFolder('Outer');

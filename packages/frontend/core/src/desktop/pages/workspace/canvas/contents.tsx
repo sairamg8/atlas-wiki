@@ -3,6 +3,7 @@ import { ActionButton } from '@affine/core/components/affine/empty/action-button
 import docsIllustrationDark from '@affine/core/components/affine/empty/assets/docs.dark.png';
 import docsIllustrationLight from '@affine/core/components/affine/empty/assets/docs.light.png';
 import { EmptyLayout } from '@affine/core/components/affine/empty/layout';
+import { CanvasMoveSelected } from '@affine/core/components/canvas/move-selected';
 import {
   createDocExplorerContext,
   DocExplorerContext,
@@ -11,7 +12,10 @@ import { DocsExplorer } from '@affine/core/components/explorer/docs-view/docs-li
 import type { ExplorerDisplayPreference } from '@affine/core/components/explorer/types';
 import { updateExplorerGroups } from '@affine/core/components/explorer/update-groups';
 import { useSelectAllDocsShortcut } from '@affine/core/components/explorer/use-select-all-shortcut';
-import { useCanvasActions } from '@affine/core/components/hooks/affine/use-canvas-actions';
+import {
+  canvasCountLabel,
+  useCanvasActions,
+} from '@affine/core/components/hooks/affine/use-canvas-actions';
 import { type CanvasFolder, CanvasService } from '@affine/core/modules/canvas';
 import { CANVAS_ROOT_ID } from '@affine/core/modules/organize';
 import { inferOpenMode } from '@affine/core/utils';
@@ -47,6 +51,8 @@ const EmptyFolder = ({ folder }: { folder: CanvasFolder }) => {
     />
   );
 };
+
+const selectionLabel = (count: number) => `${canvasCountLabel(count)} selected`;
 
 /**
  * What the open folder holds: its folders, then its canvases, in their own
@@ -121,7 +127,11 @@ export const CanvasFolderContents = ({
   }
   return (
     <DocExplorerContext.Provider value={explorer}>
-      <DocsExplorer leadingGroup={folderGroup} />
+      <DocsExplorer
+        leadingGroup={folderGroup}
+        selectionLabel={selectionLabel}
+        selectionActions={<CanvasMoveSelected folderId={folder.id} />}
+      />
     </DocExplorerContext.Provider>
   );
 };

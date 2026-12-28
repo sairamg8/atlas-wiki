@@ -1,20 +1,22 @@
 import { PromptModal } from '@affine/component';
 
 /**
- * Asks for a folder name. Render it only while asking: `usePromptModal` keeps
- * one dialog for the whole app, so it ignores `defaultValue` and still shows
- * the text of a cancelled question.
+ * Asks for the name of a folder or canvas. Render it only while asking:
+ * `usePromptModal` keeps one dialog for the whole app, so it ignores
+ * `defaultValue` and still shows the text of a cancelled question.
  */
 export const FolderNameModal = ({
   title,
   confirmText,
   currentName = '',
+  inputLabel = 'Folder name',
   onSubmit,
   onClose,
 }: {
   title: string;
   confirmText: string;
   currentName?: string;
+  inputLabel?: string;
   /** Gets the trimmed name; not called when it is empty or unchanged. */
   onSubmit: (name: string) => void;
   onClose: () => void;
@@ -34,8 +36,8 @@ export const FolderNameModal = ({
       label="Name"
       defaultValue={currentName}
       inputOptions={{
-        'aria-label': 'Folder name',
-        placeholder: 'Folder name',
+        'aria-label': inputLabel,
+        placeholder: inputLabel,
         autoSelect: true,
         onEnter: submit,
         onKeyDown: e => {
