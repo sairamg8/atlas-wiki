@@ -50,6 +50,15 @@ it('a pinned editor saves the typed subtask once', async () => {
   expect(stored.items!.map(s => s.text)).toEqual(['Balcony']);
 });
 
+it('a subtask with its text deleted is gone after saving', async () => {
+  render(<App item={{ ...todo, items: [step('a'), step('b')] }} />);
+  fireEvent.change(screen.getByLabelText('Subtask 1'), {
+    target: { value: ' ' },
+  });
+  await ctrlS();
+  expect(stored.items!.map(s => s.text)).toEqual(['b']);
+});
+
 it.each(['Escape', 'Close editor'])(
   '%s asks before a typed subtask is discarded',
   async how => {

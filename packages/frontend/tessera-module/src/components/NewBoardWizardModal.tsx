@@ -78,6 +78,23 @@ export function NewBoardWizardModal({
 
   if (!open) return null;
 
+  const canCreate = Boolean(title.trim()) && (mode !== "existing" || wsTasks.length > 0);
+  const create = () => {
+    if (!canCreate) return;
+    const chosen = wsTasks.find((t) => t.id === selectedTaskId);
+    onCreate({
+      title: title.trim(),
+      workspaceId: wsId,
+      mode,
+      taskId: mode === "existing" ? chosen?.id ?? null : null,
+      taskKey: mode === "existing" ? chosen?.key ?? null : null,
+      newTaskPriority: priority,
+      newTaskMinutes: Math.min(480, Math.max(1, minutes || 25)),
+      keepOpen: pinned
+    });
+    if (pinned) setTitle("");
+  };
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
@@ -108,6 +125,12 @@ export function NewBoardWizardModal({
           placeholder="Board title (e.g. Sync Architecture, Sprint Flow…)"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              create();
+            }
+          }}
         />
 
         <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "var(--text-meta)" }}>
@@ -196,22 +219,8 @@ export function NewBoardWizardModal({
             <button
               type="button"
               className="primary-btn"
-              disabled={!title.trim() || (mode === "existing" && wsTasks.length === 0)}
-              onClick={() => {
-                if (!title.trim()) return;
-                const chosen = wsTasks.find((t) => t.id === selectedTaskId);
-                onCreate({
-                  title: title.trim(),
-                  workspaceId: wsId,
-                  mode,
-                  taskId: mode === "existing" ? chosen?.id ?? null : null,
-                  taskKey: mode === "existing" ? chosen?.key ?? null : null,
-                  newTaskPriority: priority,
-                  newTaskMinutes: Math.min(480, Math.max(1, minutes || 25)),
-                  keepOpen: pinned
-                });
-                if (pinned) setTitle("");
-              }}
+              disabled={!canCreate}
+              onClick={create}
             >
               Create Board
             </button>

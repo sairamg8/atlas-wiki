@@ -51,12 +51,15 @@ export function normalizeZenDraft(
   const pendingTags = parseTagTokens(tagInput).filter(
     t => !src.tags.includes(t)
   );
+  // A subtask with its text deleted is gone, like one that was never typed.
+  const items = addTypedStep(
+    (src.items ?? []).filter(s => s.text.trim()),
+    stepInput
+  );
   return {
     ...src,
     tags: pendingTags.length ? [...src.tags, ...pendingTags] : src.tags,
-    ...(stepInput.trim()
-      ? { items: addTypedStep(src.items ?? [], stepInput) }
-      : {}),
+    ...(src.items || items.length ? { items } : {}),
     title:
       src.title.replace(/[\r\n]+/g, ' ').trim() ||
       src.body.trim().slice(0, 48) ||

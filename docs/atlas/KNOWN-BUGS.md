@@ -139,17 +139,21 @@ They cost more to change than they hurt. Reopen one if it bothers you.
 
 Second pass over two devices, Todos and Habits, on `sweep/dec29`. Each line has a test that fails on the old code. High: data can be lost.
 
-| Row      | What went wrong                                                                                                                                                                                                  | How bad |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| HA19     | Days of a habit changed on one device and its times on another, for different days (one was finished for today, or was offline since yesterday): from the later day on, one of the two changes was gone for good | high    |
-| TO16 Two | One device ticks a subtask, the other one changes its text: one of the two was lost                                                                                                                              | high    |
-| HA19     | A snooze on one device was lost when the other one moved that time of the habit: it did not ring again                                                                                                           | medium  |
-| TO28 Two | One device deletes the todo of a whiteboard, the other one draws on it later: the board kept its link to the deleted todo                                                                                        | low     |
-| HA6 Keys | After "Cancel" or Escape in a question such as "Delete habit?" the keyboard focus was gone, in the whole app; after "Keep editing" typed text went nowhere                                                       | medium  |
-| SH5 Keys | Tab reached the workspace button of the sidebar without showing it                                                                                                                                               | low     |
-| TO9 Two  | Two devices change different things of one Todos workspace, such as its name and its colour: one was lost                                                                                                        | medium  |
-| TO27 Two | The same for an area and a tab of the Desk: the new name was lost when the other device moved it                                                                                                                 | medium  |
-| SY26     | The clock of a device was corrected for todos only: with a wrong clock an older change of a whiteboard or a link between todos won, so a deleted board could come back                                           | medium  |
+| Row                  | What went wrong                                                                                                                                                                                                  | How bad |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| HA19                 | Days of a habit changed on one device and its times on another, for different days (one was finished for today, or was offline since yesterday): from the later day on, one of the two changes was gone for good | high    |
+| TO16 Two             | One device ticks a subtask, the other one changes its text: one of the two was lost                                                                                                                              | high    |
+| HA19                 | A snooze on one device was lost when the other one moved that time of the habit: it did not ring again                                                                                                           | medium  |
+| TO28 Two             | One device deletes the todo of a whiteboard, the other one draws on it later: the board kept its link to the deleted todo                                                                                        | low     |
+| HA6 Keys             | After "Cancel" or Escape in a question such as "Delete habit?" the keyboard focus was gone, in the whole app; after "Keep editing" typed text went nowhere                                                       | medium  |
+| SH5 Keys             | Tab reached the workspace button of the sidebar without showing it                                                                                                                                               | low     |
+| TO10, SH20           | Ctrl+K in Todos opened two windows on top of each other: "Jump or Run" and the search of the app                                                                                                                 | medium  |
+| TO9, TO10, TO28 Keys | After "Jump or Run", "New board", "New todo group" and the other windows of Todos the keyboard focus was gone                                                                                                    | medium  |
+| TO28 Keys            | Enter in the title of "New board" did nothing                                                                                                                                                                    | low     |
+| TO16 Keys            | A subtask with its text deleted stayed as an empty line and counted                                                                                                                                              | low     |
+| TO9 Two              | Two devices change different things of one Todos workspace, such as its name and its colour: one was lost                                                                                                        | medium  |
+| TO27 Two             | The same for an area and a tab of the Desk: the new name was lost when the other device moved it                                                                                                                 | medium  |
+| SY26                 | The clock of a device was corrected for todos only: with a wrong clock an older change of a whiteboard or a link between todos won, so a deleted board could come back                                           | medium  |
 
 ## Fixed in the complete sweep
 
