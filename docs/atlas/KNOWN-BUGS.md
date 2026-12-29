@@ -78,8 +78,7 @@ They cost more to change than they hurt. Reopen one if it bothers you.
 - **Languages:** the focus is English. Faults of other languages and of right-to-left layout are not looked for and not fixed for now (decision of 25 December). What was fixed before stays.
 
 - **Old damage is not repaired:** pages that turned into canvases (C3), Trash rows that were doubled (W3), notes that an earlier account switch left different until their next edit (D1, D2). A workspace deleted with an older version comes back once (W2).
-- **D4** A half-finished upload starts again after a restart of the app.
-- **T2** Todo changes wait while an attachment transfers.
+- **D4** A half-finished upload of a todo's file starts again after a restart of the app. A file in a doc goes on.
 - **F1** If two tabs save within about 100 ms, the last one wins.
 - **W1** Files of a deleted table column stay "in use", because AFFiNE keeps the cells in the doc.
 - **#496** A device takes over Drive's time only when it syncs. Edits made with a wrong clock that was set right before the sync keep the wrong time.
@@ -92,6 +91,18 @@ They cost more to change than they hurt. Reopen one if it bothers you.
 - **L11** The ticks of habits that were deleted before this fix stay in the database. So does a single tick that another device makes offline after the deletion.
 - **L13** With a full localStorage, a press on a habit of a workspace that is not open is lost if the app is closed before that workspace is opened.
 - **Canvas snapshots** do not say that they are canvases. The import takes a doc without a note that a page shows as a canvas, so a canvas with a note copied from a page comes back as a page.
+
+## Drive sync, measured on 29 December
+
+The real desktop app on two devices, with a simulated Google Drive that takes 150 ms for each answer. Large files on a line of 8 Mbit/s.
+
+| What                                                                        | Before                             | Now                          |
+| --------------------------------------------------------------------------- | ---------------------------------- | ---------------------------- |
+| Text or a todo written less than a second before the app closes             | in Drive only after the next start | in Drive before the app ends |
+| A todo written while a 10 MB file of another todo travels                   | on the other device after 31.5 s   | after 1.5 s                  |
+| 20 MB file in a doc, app stopped hard after 12 MB: sent again after a start | 20 MB                              | 8 MB                         |
+| A todo with Todos open on both devices                                      | median 3.6 s, slowest 5.3 s        | median 2.6 s, slowest 3.3 s  |
+| Text in a doc that is open on both devices                                  | median 1.7 s, slowest 2.5 s        | the same                     |
 
 ## Verified on December 27
 
