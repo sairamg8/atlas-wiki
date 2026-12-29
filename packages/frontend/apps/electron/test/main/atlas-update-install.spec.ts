@@ -19,8 +19,8 @@ it('dry-runs the rpm unprivileged, then installs it through pkexec', async () =>
   const { calls, runner } = fake([0, 0]);
   await dryRunAndInstall('rpm', '/u/Atlas.rpm', runner);
   expect(calls).toEqual([
-    'rpm -U --test --replacepkgs --nosignature /u/Atlas.rpm',
-    'pkexec rpm -U --replacepkgs --nosignature /u/Atlas.rpm',
+    'rpm -U --test --replacepkgs --oldpackage --nosignature /u/Atlas.rpm',
+    'pkexec rpm -U --replacepkgs --oldpackage --nosignature /u/Atlas.rpm',
   ]);
 });
 
@@ -28,9 +28,11 @@ it('simulates the deb with apt-get before installing it', async () => {
   const { calls, runner } = fake([0, 0]);
   await dryRunAndInstall('deb', '/u/Atlas.deb', runner);
   expect(calls[0]).toBe(
-    'apt-get install --simulate --reinstall -y /u/Atlas.deb'
+    'apt-get install --simulate --reinstall --allow-downgrades -y /u/Atlas.deb'
   );
-  expect(calls[1]).toBe('pkexec apt-get install --reinstall -y /u/Atlas.deb');
+  expect(calls[1]).toBe(
+    'pkexec apt-get install --reinstall --allow-downgrades -y /u/Atlas.deb'
+  );
 });
 
 it('never installs when the dry run fails', async () => {

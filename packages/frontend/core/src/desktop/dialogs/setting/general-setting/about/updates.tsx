@@ -10,7 +10,7 @@ import { useUpdates } from '@affine/core/modules/atlas-update';
 export function UpdateSettings() {
   const controller = useUpdates();
   if (!controller?.available) return null;
-  const { update, message, checkedAt, install } = controller;
+  const { update, message, checkedAt, install, back } = controller;
   return (
     <SettingWrapper title="Application updates">
       <SettingRow
@@ -34,6 +34,21 @@ export function UpdateSettings() {
           </Button>
         ) : null}
       </SettingRow>
+      {back ? (
+        <SettingRow
+          name="Earlier version"
+          desc={
+            <span role="status">
+              {back.message ||
+                'If this version gives you trouble: go back to the one before it. Everything you wrote stays.'}
+            </span>
+          }
+        >
+          <Button disabled={back.busy} onClick={back.goBack}>
+            Go back…
+          </Button>
+        </SettingRow>
+      ) : null}
     </SettingWrapper>
   );
 }

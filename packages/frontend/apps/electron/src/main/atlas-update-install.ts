@@ -34,26 +34,48 @@ const run: Runner = (file, args) =>
 export function installCommands(format: PackageFormat, path: string) {
   // The RPM carries no GPG signature, which Fedora's rpm refuses by default
   // ("does not verify: no signature"). Its authenticity is already proven by
-  // the signed latest.json and the SHA-256 check in atlas-update.ts.
+  // the signed latest.json and the SHA-256 check in atlas-update.ts. That file
+  // also decides which version it is; both tools refuse an older one by default.
   return format === 'rpm'
     ? {
         dryRun: [
           'rpm',
-          ['-U', '--test', '--replacepkgs', '--nosignature', path],
+          [
+            '-U',
+            '--test',
+            '--replacepkgs',
+            '--oldpackage',
+            '--nosignature',
+            path,
+          ],
         ] as const,
         install: [
           'pkexec',
-          ['rpm', '-U', '--replacepkgs', '--nosignature', path],
+          ['rpm', '-U', '--replacepkgs', '--oldpackage', '--nosignature', path],
         ] as const,
       }
     : {
         dryRun: [
           'apt-get',
-          ['install', '--simulate', '--reinstall', '-y', path],
+          [
+            'install',
+            '--simulate',
+            '--reinstall',
+            '--allow-downgrades',
+            '-y',
+            path,
+          ],
         ] as const,
         install: [
           'pkexec',
-          ['apt-get', 'install', '--reinstall', '-y', path],
+          [
+            'apt-get',
+            'install',
+            '--reinstall',
+            '--allow-downgrades',
+            '-y',
+            path,
+          ],
         ] as const,
       };
 }

@@ -1,7 +1,7 @@
 import { createHash, createPublicKey, verify } from 'node:crypto';
 import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, open, readdir, rename, rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { app } from 'electron';
 
@@ -12,6 +12,7 @@ import type { NamespaceHandlers } from './type';
 declare const __ATLAS_UPDATE_KEY__: string;
 
 type Package = { name: string; sha256: string; bytes: number };
+type Release = { pkg: Package; version: string };
 type Ready = Package & { path: string; version: string };
 let ready: Ready | undefined;
 /** Every tab runs its own updater; these hold for the whole app run. */
@@ -24,12 +25,8 @@ function versionCode(version: string) {
   return version.split('.').reduce((total, n) => total * 1000 + Number(n), 0);
 }
 
-export function readRelease(
-  raw: string,
-  key: string,
-  installed: string,
-  format: 'rpm' | 'deb'
-) {
+/** The signed text of a release: its version, its packages, the version before. */
+function readSigned(raw: string, key: string) {
   const { payload, signature } = JSON.parse(raw);
   const pub = createPublicKey({
     format: 'der',
@@ -47,9 +44,23 @@ export function readRelease(
   ) {
     throw new Error('Release signature verification failed');
   }
-  const { product, version, artifacts } = JSON.parse(payload);
-  if (product !== 'com.tessera.atlas.app') throw new Error('Wrong application');
-  if (versionCode(version) <= versionCode(installed)) return;
+  const release = JSON.parse(payload);
+  if (release.product !== 'com.tessera.atlas.app')
+    throw new Error('Wrong application');
+  return release;
+}
+
+/** The Linux package of a release, if that is `newer` or `older` than the installed one. */
+export function readRelease(
+  raw: string,
+  key: string,
+  installed: string,
+  format: 'rpm' | 'deb',
+  wanted: 'newer' | 'older' = 'newer'
+): Release | undefined {
+  const { version, artifacts } = readSigned(raw, key);
+  const step = versionCode(version) - versionCode(installed);
+  if (wanted === 'newer' ? step <= 0 : step >= 0) return;
   const pkg: Package | undefined =
     artifacts && typeof artifacts === 'object' ? artifacts[format] : undefined;
   if (
@@ -62,7 +73,7 @@ export function readRelease(
     pkg.bytes > 1024 ** 3
   )
     throw new Error('Missing or invalid Linux package');
-  return { pkg, version: version as string };
+  return { pkg, version };
 }
 
 async function matches(file: string, pkg: Package) {
@@ -181,53 +192,71 @@ async function check(feed: string, download: boolean) {
   return activeCheck;
 }
 
-async function runCheck(feed: string, download: boolean) {
-  const url = new URL(feed);
+const packageFormat = () => (existsSync('/etc/debian_version') ? 'deb' : 'rpm');
+
+async function fetchFeed(url: URL) {
   const parts: Uint8Array[] = [];
   await fetchFile(url, 65536, async bytes => {
     parts.push(bytes);
   });
+  return Buffer.concat(parts).toString();
+}
+
+/** Nothing when the server has no such release. */
+const fetchFeedIfAny = (url: URL) =>
+  fetchFeed(url).catch(error => {
+    if (error.message !== NO_RELEASE) throw error;
+    return undefined;
+  });
+
+const fileOf = (pkg: Package) =>
+  join(app.getPath('userData'), 'updates', pkg.name);
+const isThere = async (pkg: Package) =>
+  existsSync(fileOf(pkg)) && (await matches(fileOf(pkg), pkg));
+
+/** Gets the package that lies next to its feed, unless it is there already. */
+async function download(feed: URL, pkg: Package) {
+  const path = fileOf(pkg);
+  if (await isThere(pkg)) return;
+  const dir = dirname(path);
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  await removeOthers(dir, pkg.name);
+  const part = path + '.' + crypto.randomUUID() + '.part';
+  try {
+    const file = await open(part, 'wx', 0o600);
+    try {
+      const bytes = await fetchFile(new URL(pkg.name, feed), pkg.bytes, chunk =>
+        file.writeFile(chunk)
+      ).catch(error => {
+        // The feed was there: a newer release took its place meanwhile.
+        throw error.message === NO_RELEASE
+          ? new Error('The release changed during the download')
+          : error;
+      });
+      if (bytes !== pkg.bytes) throw new Error('The download was cut off');
+    } finally {
+      await file.close();
+    }
+    if (!(await matches(part, pkg))) throw new Error('Update checksum failed');
+    await rename(part, path);
+  } finally {
+    await rm(part, { force: true });
+  }
+}
+
+async function runCheck(feed: string, wanted: boolean) {
+  const url = new URL(feed);
   const release = readRelease(
-    Buffer.concat(parts).toString(),
+    await fetchFeed(url),
     __ATLAS_UPDATE_KEY__,
     app.getVersion(),
-    existsSync('/etc/debian_version') ? 'deb' : 'rpm'
+    packageFormat()
   );
   if (!release) return {};
   const { pkg, version } = release;
-  const dir = join(app.getPath('userData'), 'updates');
-  const path = join(dir, pkg.name);
-  let cached = existsSync(path) && (await matches(path, pkg));
-  if (download && !cached) {
-    await mkdir(dir, { recursive: true, mode: 0o700 });
-    await removeOthers(dir, pkg.name);
-    const part = path + '.' + crypto.randomUUID() + '.part';
-    try {
-      const file = await open(part, 'wx', 0o600);
-      try {
-        const bytes = await fetchFile(
-          new URL(pkg.name, url),
-          pkg.bytes,
-          chunk => file.writeFile(chunk)
-        ).catch(error => {
-          // The feed was there: a newer release took its place meanwhile.
-          throw error.message === NO_RELEASE
-            ? new Error('The release changed during the download')
-            : error;
-        });
-        if (bytes !== pkg.bytes) throw new Error('The download was cut off');
-      } finally {
-        await file.close();
-      }
-      if (!(await matches(part, pkg)))
-        throw new Error('Update checksum failed');
-      await rename(part, path);
-      cached = true;
-    } finally {
-      await rm(part, { force: true });
-    }
-  }
-  if (cached) ready = { ...pkg, version, path };
+  if (wanted) await download(url, pkg);
+  const cached = wanted || (await isThere(pkg));
+  if (cached) ready = { ...pkg, version, path: fileOf(pkg) };
   return {
     update: {
       version,
@@ -238,10 +267,48 @@ async function runCheck(feed: string, download: boolean) {
   };
 }
 
+/** Each release keeps its own feed: `latest` is the newest one, `v1.2.0` that one. */
+const feedOf = (feed: string, version: string) =>
+  new URL(feed.replace('/latest/download/', `/download/v${version}/`));
+
+/**
+ * The complete version before the installed one. Its release was started with the
+ * data of the installed version and back again before that one was published.
+ */
+async function findEarlier(feed: string) {
+  const installed = app.getVersion();
+  const own = await fetchFeedIfAny(feedOf(feed, installed));
+  if (!own) return;
+  const { version, previous } = readSigned(own, __ATLAS_UPDATE_KEY__);
+  if (version !== installed) throw new Error('Wrong release version');
+  if (!previous) return;
+  versionCode(previous);
+  const url = feedOf(feed, previous);
+  const earlier = await fetchFeedIfAny(url);
+  if (!earlier) return;
+  const release = readRelease(
+    earlier,
+    __ATLAS_UPDATE_KEY__,
+    installed,
+    packageFormat(),
+    'older'
+  );
+  if (!release || release.version !== previous)
+    throw new Error('Wrong release version');
+  return { url, ...release };
+}
+
+async function goBack(feed: string, version: string) {
+  const release = await findEarlier(feed);
+  if (!release || release.version !== version)
+    throw new Error('Wrong release version');
+  await download(release.url, release.pkg);
+  await install({ ...release.pkg, version, path: fileOf(release.pkg) });
+}
+
 // No in-app button or dialog: verify again, dry-run the package, install it
 // behind the system password prompt, then restart into the new version.
-async function installReady() {
-  const file = ready;
+async function install(file = ready) {
   if (!file || !(await matches(file.path, file)))
     throw new Error('Download and verify the update again');
   if (!app.isPackaged)
@@ -258,14 +325,22 @@ async function installReady() {
   app.quit();
 }
 
+/** One password prompt at a time, also when several tabs ask. */
+function once(start: () => Promise<void>) {
+  installing ??= start().finally(() => {
+    installing = undefined;
+  });
+  return installing;
+}
+
 export const atlasUpdateHandlers = {
   check: async (_event, options: { feed: string; download: boolean }) =>
     check(options.feed, options.download),
-  /** One password prompt at a time, also when several tabs ask. */
-  install: () => {
-    installing ??= installReady().finally(() => {
-      installing = undefined;
-    });
-    return installing;
+  install: () => once(() => install()),
+  earlier: async (_event, feed: string) => {
+    const release = await findEarlier(feed);
+    return release && { version: release.version, bytes: release.pkg.bytes };
   },
+  goBack: (_event, options: { feed: string; version: string }) =>
+    once(() => goBack(options.feed, options.version)),
 } satisfies NamespaceHandlers;

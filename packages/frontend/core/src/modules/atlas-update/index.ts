@@ -12,6 +12,7 @@ import {
 
 import { useAskInstall } from './ask-install';
 import { ipcErrorText } from './error-text';
+import { type GoBackApi, useGoBack } from './go-back';
 
 export type UpdateInfo = {
   version: string;
@@ -70,6 +71,9 @@ export type UpdatePhase =
 export function useUpdateController() {
   const desktop = useServiceOptional(DesktopApiService);
   const api: UpdateApi | undefined = desktop?.handler.atlasUpdate ?? androidApi;
+  // Android never installs a lower version number.
+  const goBackApi: GoBackApi | undefined = desktop?.handler.atlasUpdate;
+  const back = useGoBack(goBackApi, DEFAULT_FEED);
   const [update, setUpdate] = useState<UpdateInfo>();
   const [message, setMessage] = useState('');
   const [phase, setPhase] = useState<UpdatePhase>('idle');
@@ -244,6 +248,8 @@ export function useUpdateController() {
     checkedAt,
     /** Only while an update waits for the user's yes. */
     install: asking ? install : undefined,
+    /** Only where the app can be replaced by an earlier version. */
+    back: goBackApi ? back : undefined,
   };
 }
 

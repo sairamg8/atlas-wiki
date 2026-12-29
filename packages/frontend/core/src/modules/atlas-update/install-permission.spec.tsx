@@ -6,7 +6,10 @@ const notify = vi.hoisted(() =>
   Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() })
 );
 const services = vi.hoisted(() => ({ desktop: undefined as unknown }));
-vi.mock('@affine/component', () => ({ notify }));
+vi.mock('@affine/component', () => ({
+  notify,
+  useConfirmModal: () => ({}),
+}));
 vi.mock('@affine/core/modules/desktop-api', () => ({
   DesktopApiService: class {},
 }));

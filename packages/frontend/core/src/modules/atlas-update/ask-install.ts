@@ -5,7 +5,7 @@ import { safeLocalStorage } from '../storage/impls/safe-storage';
 
 // "Not now" for one version of Atlas Wiki, in every tab, until a newer one.
 // Settings > About keeps its Update button.
-const NOT_NOW_KEY = 'atlas:app-update:not-now';
+export const NOT_NOW_KEY = 'atlas:app-update:not-now';
 const isSkipped = (version: string) =>
   safeLocalStorage.getItem(NOT_NOW_KEY) === version;
 
