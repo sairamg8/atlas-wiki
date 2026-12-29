@@ -96,6 +96,12 @@ function readPlan(
   return plan;
 }
 
+/** The new name of a time that this plan moved. */
+const movedTo = (plan: HabitPlan | undefined, time: string) =>
+  plan?.was && !plan.times.includes(time)
+    ? plan.times.find(t => plan.was?.[t]?.includes(time))
+    : undefined;
+
 /**
  * A row of the `habits` table. Each schedule and each tick is a field of its own, so changes from
  * two devices do not overwrite each other. Fields that make no sense are left out.
@@ -125,12 +131,17 @@ export function readHabit(row: { id: string; [field: string]: unknown }) {
   }
   for (const key of done) {
     const [date, time] = [key.slice(0, 10), key.slice(11)];
-    const plan = plans.findLast(p => p.from <= date);
-    if (!plan?.was || plan.times.includes(time)) continue;
-    const moved = plan.times.find(t => plan.was?.[t]?.includes(time));
+    const moved = movedTo(
+      plans.findLast(p => p.from <= date),
+      time
+    );
     // Its own tick, or its removal, says more.
     if (moved && row[`done:${tickKey(date, moved)}`] === undefined)
       done.add(tickKey(date, moved));
+  }
+  for (const [time, until] of snoozed) {
+    const moved = movedTo(plans.at(-1), time);
+    if (moved && !snoozed.has(moved)) snoozed.set(moved, until);
   }
   return {
     id: row.id,

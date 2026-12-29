@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { applyUpdate, type Doc as YDoc, encodeStateAsUpdate } from 'yjs';
 
+import { habitAlerts } from '../alerts';
 import { planOn } from '../habit';
 import { dayOf } from '../stats';
 import { device, draft } from './device';
@@ -198,5 +199,18 @@ test('HA19 a schedule from an offline device stays after a newer one', () => {
     expectBoth([a, b], TOMORROW);
     for (const { one } of [a, b])
       expect(dayOf(one(), TODAY, TODAY).done).toBe(1);
+  }
+});
+
+test('HA19 a snooze on one device stays when the other one moves that time', () => {
+  const { a, b, id } = pair();
+  const until = new Date(`${TODAY}T09:40`).getTime();
+  a.service.edit(id, { times: MOVED }, TODAY);
+  b.service.snooze(id, '09:00', until);
+  sync(a, b);
+  for (const { one } of [a, b]) {
+    expect(one().snoozed.get('09:30')).toBe(until);
+    const alerts = habitAlerts('ws', [{ ...one(), leadMin: 0 }], until - 1);
+    expect(alerts[0].atMs).toBe(until);
   }
 });
