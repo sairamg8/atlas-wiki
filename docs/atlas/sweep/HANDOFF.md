@@ -1,3 +1,32 @@
+# Upgrade and downgrade pipelines · December 29, 2026 · branch `sweep/updates`
+
+859/1,811 checks complete. 18 bugs fixed, all in [KNOWN-BUGS](../KNOWN-BUGS.md) under "Fixed in the sweep of the upgrade and downgrade pipelines".
+
+What ran, in a throwaway copy with the real AFFiNE history (nothing was published):
+
+| Real AFFiNE version            | Result of the dry run from v0.27.5                                                                                                                                                                                                                                                      |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v0.27.5-beta.6                 | passes everything: packages, types, linter, all tests (5 minutes)                                                                                                                                                                                                                       |
+| v0.27.5-beta.7 to beta.10      | merge without a conflict; beta.8 and beta.10 also there and back: only the version number differs                                                                                                                                                                                       |
+| v0.27.5-beta.5, beta.4, beta.3 | 3, 10 and 37 files need a person                                                                                                                                                                                                                                                        |
+| v0.27.6-beta.0                 | 2 files need a person: `nbstore/src/sync/blob/peer.ts` and `sync/doc/peer.ts`. `Cargo.lock` is listed too and needs no thought. Solved by hand in the copy, it passes everything. From there back to v0.27.5 and beta.8 and forward again: no conflict, only the version number differs |
+
+- The copy has the public snapshot, so it does not know how the last switch was solved. On the real `atlas` more is solved by itself (`reuse-merges.mjs`).
+- DE3 ran in a real Electron against a server that breaks in twelve ways, with stand-ins for `pkexec` and `apt-get`.
+- DE5 stays ◐: an installed app was not taken back. DE1 and DE2 need the real package.
+
+**The two files of v0.27.6**, both sides kept:
+
+- `blob/peer.ts`, upload loop: Atlas's side (it waits longer while Drive is full).
+- `blob/peer.ts`, `fullUpload`: Atlas's `marked` part, and AFFiNE's `uploadFailures` test around `needUpload.push` with `this.remote.hasIndexedBlob ||` in front. Without that a file reaches Drive up to five minutes after the network is back; `added-again.spec.ts` finds it.
+- `doc/peer.ts`, `eligible`: both conditions, joined with `||`.
+
+The steps are in [UPSTREAM-SYNC](../UPSTREAM-SYNC.md) under "When a version stops on conflicts".
+
+Next: the desktop rows of part 7.
+
+---
+
 # Sweep checkpoint · December 29, 2026 · branch `main`
 
 858/1,811 checks complete. The work goes on in `sairamg8/atlas-wiki`. `main` holds everything, the work of `sweep/dec29` included. Start a new sweep branch from `main`. [Atlas tests 52457460761](https://github.com/sairamg8/atlas-wiki/actions/runs/52457460761) passed at `7813938`.

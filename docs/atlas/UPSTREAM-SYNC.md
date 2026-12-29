@@ -68,6 +68,50 @@ Logs: `app-dry-run.log`, `app-update.log`,
 earlier version used a systemd timer. Remove it with
 `systemctl --user disable --now atlas-upstream.timer`.
 
+## When a version stops on conflicts
+
+**A newer version:** merge it by hand on a clean `atlas`. `git merge` alone reports about 40 files; the next two commands solve all but the ones that the panel listed.
+
+```bash
+git merge --no-commit --no-ff refs/upstream-tags/<tag>
+```
+
+```bash
+git rm -q -rf --ignore-unmatch -- $(grep -v '^#' tools/atlas/removed-dirs.txt)
+```
+
+```bash
+node tools/atlas/resolve-overlays.mjs
+```
+
+Solve the files that `git status` still lists. For `Cargo.lock`:
+
+```bash
+git checkout --theirs -- Cargo.lock && cargo fetch
+```
+
+Then the name, the version and the format:
+
+```bash
+node tools/atlas/brand.mjs && node tools/atlas/version.mjs patch && git add -u
+```
+
+```bash
+yarn install && git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 yarn oxfmt --no-error-on-unmatched-pattern && git add -u
+```
+
+The subject of the commit has to be exact. It tells the next switch which AFFiNE is in `atlas`, and going back and forward again then uses your solution.
+
+```bash
+git commit -m "chore(atlas): merge checked AFFiNE <tag>"
+```
+
+```bash
+tools/atlas/upstream-sync.sh check
+```
+
+**An older version**, or one that was in `atlas` before: git calls it merged already, so this does not work. Move the lines of Atlas in the listed files away from the lines that AFFiNE changed, best into a file of their own, commit that on `atlas` and start again. Or choose a nearer version.
+
 ## After an update: smoke test
 
 The Android app mounts the desktop UI (`apps/android/src/app.tsx`), so every

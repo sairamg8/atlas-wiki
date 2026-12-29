@@ -173,4 +173,6 @@ All on 25 December 2026, in empty test folders. The installed app, its data and 
 | Database of a newer version opened by this one (browser and native)                         | refused, message shown          |
 | Doc with an unknown block, opened, edited, restarted                                        | pass                            |
 
+On 29 December 2026 the switch itself ran with real AFFiNE versions: from v0.27.5 back to v0.27.5-beta.6 with every check, and back and forward again without a lost line. Which versions need a person is in the [sweep handoff](sweep/HANDOFF.md).
+
 The packages in these tests had the real build settings but only a small stand-in for the program. Not tested: an update from inside the app from 1.0.2 to 1.1.0, because nothing is published yet, and Android with the signed packages.
