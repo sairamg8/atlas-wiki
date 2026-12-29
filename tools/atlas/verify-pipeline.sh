@@ -35,6 +35,10 @@ cat > "$fixture/bin/yarn" <<'STUB'
 #!/bin/sh
 echo "stubbed $*"
 if [ "$*" = 'workspace @affine/templates build' ]; then touch .atlas-sync-templates; fi
+if [ "$*" = 'install --no-immutable --mode=skip-build' ]; then
+  grep -q '^<<<<<<<' yarn.lock || exit 1
+  echo 'both sides, by yarn' > yarn.lock
+fi
 if [ "$1" = typecheck ]; then test -f .atlas-sync-templates || exit 1; fi
 if [ "${FAIL_GATE:-}" = habits ]; then
   case "$*" in *modules/habits/__tests__*) exit 1 ;; esac
@@ -83,7 +87,7 @@ echo "const title = 'Welcome to AFFiNE';" > "$page"
 echo 'AFFiNE front page' > README.md
 echo 'AFFiNE license' > LICENSE
 echo base > preserve.txt
-echo base > Cargo.lock
+echo base | tee yarn.lock > Cargo.lock
 echo 'base'> shared.txt
 crates() {
   printf '[workspace]\nmembers = [\n'
@@ -102,7 +106,7 @@ echo 'Atlas front page' > README.md
 echo 'Atlas AGPL-3.0-only license' > LICENSE
 git rm -q preserve.txt
 echo 'local'> shared.txt
-echo 'without the server' > Cargo.lock
+echo 'without the server' | tee yarn.lock > Cargo.lock
 crates 0.5.0 ours > Cargo.toml
 git commit -qam local
 base=$(git rev-parse HEAD)
@@ -113,7 +117,7 @@ echo "const title = 'Welcome to the new AFFiNE';" > "$page"
 echo "const added = 'AFFiNE is new here';" > packages/frontend/core/src/added.tsx
 echo 'New AFFiNE front page' > README.md
 echo 'New AFFiNE license' > LICENSE
-echo 'new versions' > Cargo.lock
+echo 'new versions' | tee yarn.lock > Cargo.lock
 crates 0.5.2 all > Cargo.toml
 mkdir -p packages/common/native/src
 echo 'unwanted' > packages/common/native/src/lib.rs

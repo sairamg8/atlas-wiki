@@ -189,17 +189,22 @@ node "$tools/resolve-overlays.mjs" 2> "$report/overlays.log" ||
   fail "$(sed -n '/^Error: /{s///p;q}' "$report/overlays.log"). See $report/overlays.log"
 git diff --name-only --diff-filter=U > "$report/conflicts.txt"
 # Before the other checks: a file in conflict still holds AFFiNE's side.
-grep -Fxvq Cargo.lock "$report/conflicts.txt" &&
+grep -Fxvq -e Cargo.lock -e yarn.lock "$report/conflicts.txt" &&
   fail "Review conflicts in $report/conflicts.txt"
 guard_native
-# AFFiNE changes the lock file for its server too, which is removed here. Take
+# AFFiNE changes the lock files for its server too, which is removed here. Take
 # AFFiNE's versions and let cargo drop what no crate of ours needs.
-if [[ -s "$report/conflicts.txt" ]]; then
+if grep -Fxq Cargo.lock "$report/conflicts.txt"; then
   git checkout --theirs -- Cargo.lock
   check cargo-lock env PATH="$PATH:$HOME/.cargo/bin" cargo fetch
   git add -- Cargo.lock
-  : > "$report/conflicts.txt"
 fi
+# Yarn puts the two sides together itself and drops the packages of the server.
+if grep -Fxq yarn.lock "$report/conflicts.txt"; then
+  check yarn-lock yarn install --no-immutable --mode=skip-build
+  git add -- yarn.lock
+fi
+: > "$report/conflicts.txt"
 # An upstream change must not be able to remove its own checks or change identity.
 git diff --quiet "$base" -- tools/atlas .husky .yarnrc.yml .keys .env.local 'scripts/atlas-release*.mjs' \
   packages/frontend/apps/android/App/app/build.gradle packages/frontend/apps/android/capacitor.config.ts \

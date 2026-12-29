@@ -25,6 +25,7 @@ grep -Fxq 'Atlas front page' README.md
 grep -Fxq 'Atlas AGPL-3.0-only license' LICENSE
 grep -Fq '"license": "AGPL-3.0-only"' package.json
 test "$(cat Cargo.lock)" = $'new versions\nfetched'
+test "$(cat yarn.lock)" = 'both sides, by yarn'
 test "$(cat Cargo.toml)" = "$(crates 0.5.2 ours)"
 test ! -f packages/frontend/core/src/blocksuite/ai/test.ts
 test ! -f packages/frontend/core/public/fonts/Satoshi-Regular.woff2
