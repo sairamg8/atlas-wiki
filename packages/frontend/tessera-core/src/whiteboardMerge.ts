@@ -1,4 +1,5 @@
 import type { WhiteboardDoc } from './types.ts';
+import { mergeEntity } from './itemBase.ts';
 import { latestEntity } from './itemSync.ts';
 
 /** Merging Excalidraw whiteboards element by element (re-exported from snapshotMerge.ts). */
@@ -70,6 +71,8 @@ export function mergeWhiteboardsSafely(
     }
     const baseBoard = previous.get(rb.id);
     const winner = latestEntity(lb, rb, baseBoard);
+    // The name, the todo and so on. The scenes are merged below.
+    const board = mergeEntity(lb, rb, baseBoard);
     if (
       lb.deletedAt ||
       rb.deletedAt ||
@@ -77,7 +80,9 @@ export function mergeWhiteboardsSafely(
       !lb.sceneJson ||
       !rb.sceneJson
     ) {
-      map.set(rb.id, winner);
+      // No scene is one that could not be read, never what the user did.
+      const sceneJson = lb.sceneJson || rb.sceneJson;
+      map.set(rb.id, board.sceneJson ? board : { ...board, sceneJson });
       continue;
     }
 
@@ -85,7 +90,7 @@ export function mergeWhiteboardsSafely(
       const lScene = JSON.parse(lb.sceneJson) as ExcalidrawSceneLike;
       const rScene = JSON.parse(rb.sceneJson) as ExcalidrawSceneLike;
       if (!Array.isArray(lScene.elements) || !Array.isArray(rScene.elements)) {
-        map.set(rb.id, winner);
+        map.set(rb.id, board);
         continue;
       }
       // Preserve a 3-way z-order change even if the other device edited a shape later.
@@ -153,12 +158,16 @@ export function mergeWhiteboardsSafely(
         ),
       };
       map.set(rb.id, {
-        ...winner,
+        ...board,
         sceneJson: JSON.stringify(mergedScene),
-        updatedAt: Math.max(lb.updatedAt ?? 0, rb.updatedAt ?? 0),
+        updatedAt: Math.max(
+          lb.updatedAt ?? 0,
+          rb.updatedAt ?? 0,
+          board.updatedAt ?? 0
+        ),
       });
     } catch {
-      map.set(rb.id, winner);
+      map.set(rb.id, board);
     }
   }
   return Array.from(map.values());

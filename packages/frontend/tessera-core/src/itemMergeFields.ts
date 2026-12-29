@@ -7,6 +7,27 @@ import {
 
 /** Field-level steps of mergeItems3Way (itemMerge3Way.ts) for an item both sides changed. */
 
+/** Takes each field from the side that changed it, such as the text here and the tick there. */
+function mergeEntry3Way<T extends { id: string }>(
+  base: T | undefined,
+  winner: T,
+  loser: T
+): { entry: T; collided: boolean } {
+  if (!base) return { entry: winner, collided: true };
+  const entry = { ...winner };
+  let collided = false;
+  for (const field of Object.keys({ ...winner, ...loser }) as (keyof T)[]) {
+    if (
+      fieldEqual(loser[field], winner[field]) ||
+      fieldEqual(loser[field], base[field])
+    )
+      continue;
+    if (fieldEqual(winner[field], base[field])) entry[field] = loser[field];
+    else collided = true;
+  }
+  return { entry, collided };
+}
+
 /** 3-way merge of an id-keyed list (sub-items, attachments); reports a true collision. */
 export function mergeById3Way<T extends { id: string }>(
   baseList: T[] | undefined,
@@ -55,8 +76,11 @@ export function mergeById3Way<T extends { id: string }>(
     } else if (!lChanged && rChanged) {
       merged.push(r!);
     } else {
-      collided = true;
-      merged.push(remoteWins ? r! : l!);
+      const both = remoteWins
+        ? mergeEntry3Way(b, r!, l!)
+        : mergeEntry3Way(b, l!, r!);
+      if (both.collided) collided = true;
+      merged.push(both.entry);
     }
   }
   return { merged, collided };
