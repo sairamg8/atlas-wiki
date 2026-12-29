@@ -1,6 +1,6 @@
-# Sweep checkpoint · December 29, 2026 · branch `sweep/dec29`
+# Sweep checkpoint · December 29, 2026 · branch `main`
 
-858/1,811 checks complete. The work goes on in `sairamg8/atlas-wiki`. `main` holds everything up to `47d05e92f2`, `sweep/dec29` starts there and is not merged yet. [Atlas tests 52457460761](https://github.com/sairamg8/atlas-wiki/actions/runs/52457460761) passed at `7813938`.
+858/1,811 checks complete. The work goes on in `sairamg8/atlas-wiki`. `main` holds everything, the work of `sweep/dec29` included. Start a new sweep branch from `main`. [Atlas tests 52457460761](https://github.com/sairamg8/atlas-wiki/actions/runs/52457460761) passed at `7813938`.
 
 - **Todos (part 5)** is complete except TO29 Keys: the Constellation is a canvas that Tab does not reach. That needs a decision, see [KNOWN-BUGS](../KNOWN-BUGS.md).
 - **Habits (part 6)** is complete except HA21, which needs a real account.
@@ -10,7 +10,7 @@
 
 The fixes are in KNOWN-BUGS under "Fixed in the sweep of 29 December". Each has a line there.
 
-**Before the next export:** the local `atlas` branch does not have the commits after `47d05e92f2`. Take them over first (`git log --oneline 47d05e92f2..sweep/dec29`), else `tools/atlas/export-public.sh` overwrites them.
+**Before the next export:** the local `atlas` branch does not have the commits after `47d05e92f2`. Take them over first (`git log --oneline 47d05e92f2..origin/main`), else `tools/atlas/export-public.sh` overwrites them.
 
 Next: the desktop rows of part 7, then `cat docs/atlas/sweep/01-shell.md`.
 
