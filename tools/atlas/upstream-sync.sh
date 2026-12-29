@@ -206,14 +206,21 @@ if grep -Fxq yarn.lock "$report/conflicts.txt"; then
 fi
 : > "$report/conflicts.txt"
 # An upstream change must not be able to remove its own checks or change identity.
-git diff --quiet "$base" -- tools/atlas .husky .yarnrc.yml .keys .env.local 'scripts/atlas-release*.mjs' \
-  packages/frontend/apps/android/App/app/build.gradle packages/frontend/apps/android/capacitor.config.ts \
+android=packages/frontend/apps/android/App/app
+guarded=$(git diff --name-only "$base" -- tools/atlas .husky .yarnrc.yml .keys .env.local 'scripts/atlas-release*.mjs' \
+  "$android/build.gradle" packages/frontend/apps/android/capacitor.config.ts \
   packages/frontend/apps/electron/forge.config.mjs packages/frontend/track/src packages/frontend/core/src/modules/atlas-update \
-  packages/frontend/apps/electron/src/main/atlas-update.ts packages/frontend/apps/android/App/app/src/main/java/app/affine/pro/plugin/AtlasUpdatePlugin.kt \
-  packages/frontend/apps/android/App/app/src/main/java/app/affine/pro/plugin/UpdateRedirects.kt \
+  packages/frontend/apps/electron/src/main/atlas-update.ts "$android/src/main/java/app/affine/pro/plugin/AtlasUpdatePlugin.kt" \
+  "$android/src/main/java/app/affine/pro/plugin/UpdateRedirects.kt" \
   packages/frontend/core/src/utils/channel.ts packages/frontend/apps/electron/resources/icons \
-  packages/frontend/apps/android/App/app/src/main/res/values/strings.xml ||
-  fail "Review changes to release, guard or product identity files"
+  "$android/src/main/res/values/strings.xml")
+# A library of the Android build changes as often as one in package.json. Every
+# other line there decides the name, the version or the signature of the app.
+library='^[-+]\s*(i|[a-z][A-Za-z]*I)mplementation (platform\()?(libs(\.\w+)+|"[^"$]+")\)?$'
+if ! git diff -U0 "$base" -- "$android/build.gradle" | sed '1,/^+++ /d' | grep '^[-+]' | grep -qvE "$library"; then
+  guarded=$(grep -vxF "$android/build.gradle" <<< "$guarded" || true)
+fi
+[[ -z $guarded ]] || fail "Review changes to release, guard or product identity files: ${guarded//$'\n'/, }"
 # A file that AFFiNE does not have comes out as it was. Anything else would
 # replace a part of Atlas.
 git diff --name-only --no-renames --diff-filter=A "$from" "$base" | sort > "$report/ours.txt"

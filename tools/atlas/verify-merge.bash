@@ -85,6 +85,7 @@ git add . && git commit -qm identity
 git switch -q atlas
 if tools/atlas/upstream-sync.sh auto identity; then exit 1; fi
 test "$(git rev-parse HEAD)" = "$base"
+status s.message | grep -Fq 'identity files: packages/frontend/apps/android/App/app/build.gradle'
 # The files of the runs before are not shown as the reason.
 test "$(status '[...s.conflicts, ...s.forbidden].length')" = 0
 git switch -qc scripts atlas
@@ -101,6 +102,24 @@ git switch -q generated && printf '<<<<<<< ours\n' >> generated.kt && git commit
 git switch -q atlas
 if tools/atlas/upstream-sync.sh dry-run generated; then exit 1; fi
 status s.message | grep -Fq 'Conflict markers'
+
+# A library more in the Android build passes, with anything else it stops.
+gradle=packages/frontend/apps/android/App/app/build.gradle
+base=$(git rev-parse HEAD)
+git switch -q identity
+printf 'applicationId = "ours"\ndependencies {\n    implementation libs.one\n}\n' > $gradle
+git commit -qam 'gradle of both' && git switch -q atlas && git checkout -q identity -- $gradle && git commit -qm 'gradle of both'
+tools/atlas/upstream-sync.sh auto identity
+git switch -q identity
+sed -i 's/.*libs.one/&\n    androidTestImplementation libs.androidx.test.rules/' $gradle
+git commit -qam library && git switch -q atlas
+tools/atlas/upstream-sync.sh dry-run identity
+git switch -q identity
+sed -i 's/.*libs.one/&\n    apply from: "sign.gradle"/' $gradle
+git commit -qam 'library and more' && git switch -q atlas
+if tools/atlas/upstream-sync.sh dry-run identity; then exit 1; fi
+status s.message | grep -Fq "identity files: $gradle"
+git reset -q --hard "$base"
 
 # Git can move a file of Atlas along when AFFiNE renames the folder around it.
 git switch -qc moved delete-modify^
