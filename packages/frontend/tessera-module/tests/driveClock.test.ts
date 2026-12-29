@@ -87,3 +87,37 @@ test('an answer without a time, or a slow one, changes no time stamp', async () 
   const { merged } = await sync(local, base, base, 30_000);
   assert.equal(merged.items[0]!.updatedAt, local.items[0]!.updatedAt);
 });
+
+test('the newest edit of a workspace wins as well, whatever the clock says', async () => {
+  const { base } = fixtures();
+  const named = (name: string, updatedAt: number): TesseraSnapshot => ({
+    ...base,
+    updatedAt,
+    workspaces: base.workspaces.map((w, i) =>
+      i === 0 ? { ...w, name, updatedAt } : w
+    ),
+  });
+  const ahead = 60 * MIN;
+  const now = Date.now() - ahead;
+  const { merged } = await sync(
+    named('here', now - 20 * MIN + ahead),
+    base,
+    named('there', now - 10 * MIN),
+    ahead
+  );
+  assert.equal(merged.workspaces[0]!.name, 'there');
+
+  // The other way round, and the corrected time does not move again at the next sync.
+  const later = await sync(
+    named('here', now - 10 * MIN + ahead),
+    base,
+    named('there', now - 20 * MIN),
+    ahead
+  );
+  const { name, updatedAt } = later.merged.workspaces[0]!;
+  assert.equal(name, 'here');
+  assert.ok(Math.abs(updatedAt - (now - 10 * MIN)) < 5000);
+  const again = await sync(later.merged, later.merged, later.merged, ahead);
+  assert.deepEqual(again.merged.workspaces, later.merged.workspaces);
+  assert.equal(again.uploaded, undefined);
+});
