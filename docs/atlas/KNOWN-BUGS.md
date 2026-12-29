@@ -1,6 +1,6 @@
 # Known bugs and open checks
 
-State: 28 December 2026. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
+State: 29 December 2026. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
 
 How to use it: fix a bug with a test that fails on the old code, then delete its line here and name the ID in the commit. Numbers with `#` are records in the shared memory (`mem read 496`).
 
@@ -134,6 +134,19 @@ They cost more to change than they hurt. Reopen one if it bothers you.
 
 - **SH36 Full** The persistent save warning blocked dialog controls on a short screen.
 - **CA26 Mouse** Deleting a new mind map immediately also undid its creation in a single undo step.
+
+## Fixed in the sweep of 29 December
+
+Second pass over two devices, Todos and Habits, on `sweep/dec29`. Each line has a test that fails on the old code. High: data can be lost.
+
+| Row      | What went wrong                                                                                                                                                                                                  | How bad |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| HA19     | Days of a habit changed on one device and its times on another, for different days (one was finished for today, or was offline since yesterday): from the later day on, one of the two changes was gone for good | high    |
+| TO16 Two | One device ticks a subtask, the other one changes its text: one of the two was lost                                                                                                                              | high    |
+| TO28 Two | One device renames a whiteboard, the other one draws on it: the new name was lost                                                                                                                                | medium  |
+| TO9 Two  | Two devices change different things of one Todos workspace, such as its name and its colour: one was lost                                                                                                        | medium  |
+| TO27 Two | The same for an area and a tab of the Desk: the new name was lost when the other device moved it                                                                                                                 | medium  |
+| SY26     | The clock of a device was corrected for todos only: with a wrong clock an older change of a workspace, link, board or Desk area won                                                                              | medium  |
 
 ## Fixed in the complete sweep
 
