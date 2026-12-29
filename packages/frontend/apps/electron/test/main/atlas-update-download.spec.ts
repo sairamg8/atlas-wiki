@@ -127,6 +127,31 @@ it('stops a download that gets no data for a minute and says so', async () => {
   expect(readdirSync(join(h.userData, 'updates'))).toEqual([]);
 });
 
+it.each([
+  ['closes', 'The download was cut off'],
+  ['breaks', 'The download was cut off (net::ERR_FAILED)'],
+  ['has a newer release', 'The release changed during the download'],
+])('says so in words when the server %s halfway', async (how, message) => {
+  vi.stubGlobal('fetch', async (url: URL) => {
+    if (url.pathname.endsWith('.json')) return new Response(feed);
+    if (how === 'has a newer release')
+      return new Response(null, { status: 404 });
+    return new Response(
+      new ReadableStream({
+        pull(controller) {
+          if (how === 'breaks') controller.error(new Error('net::ERR_FAILED'));
+          else {
+            controller.enqueue(body.subarray(0, 300));
+            controller.close();
+          }
+        },
+      })
+    );
+  });
+  await expect(check()).rejects.toThrow(new Error(message));
+  expect(readdirSync(join(h.userData, 'updates'))).toEqual([]);
+});
+
 it('shows one password prompt for all tabs and remembers a refusal', async () => {
   serve(0);
   expect((await check()).update).toMatchObject({ declined: false });

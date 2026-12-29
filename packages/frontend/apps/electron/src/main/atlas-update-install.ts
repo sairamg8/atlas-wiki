@@ -23,7 +23,9 @@ const run: Runner = (file, args) =>
       (error, stdout, stderr) => {
         const code =
           error && typeof error.code === 'number' ? error.code : error ? 1 : 0;
-        resolve({ code, output: (stdout + stderr).trim() });
+        const output = (stdout + stderr).trim();
+        // Without output it did not start: say which program is missing.
+        resolve({ code, output: output || error?.message || '' });
       }
     );
   });

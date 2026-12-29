@@ -46,6 +46,10 @@ const FIRST_CHECK_MS = 15_000;
 const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 /** After a check that did not reach the release server. */
 const RETRY_MS = 10 * 60 * 1000;
+/** The server was reached. Each new try would download the whole package again. */
+const LASTS =
+  /No release is published|Release server returned|signature|checksum|expected size|invalid Linux package|Invalid release|Wrong application|Unexpected APK/;
+const NO_SPACE = /ENOSPC|No space left/i;
 
 export type UpdatePhase =
   | 'idle'
@@ -155,9 +159,10 @@ export function useUpdateController() {
         setPhase('waiting');
         setMessage('Finish the update in the system installer.');
       } catch (error) {
-        const text = ipcErrorText(error, 'Could not update.');
-        if (/No release is published|Release server returned/.test(text))
-          unreached.current = false;
+        let text = ipcErrorText(error, 'Could not update.');
+        if (LASTS.test(text) || NO_SPACE.test(text)) unreached.current = false;
+        if (NO_SPACE.test(text))
+          text = 'There is not enough free space for the update.';
         const version = offered.current;
         if (/not authorized|cancel/i.test(text) && version)
           declined.current = version;

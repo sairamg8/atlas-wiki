@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 import {
   dryRunAndInstall,
@@ -48,4 +48,12 @@ it('reports a dismissed password prompt as cancelled, other errors as failures',
   await expect(
     dryRunAndInstall('rpm', '/u/A.rpm', fake([0, 1]).runner)
   ).rejects.toThrow('Install failed');
+});
+
+it('says what is missing when a program cannot be started', async () => {
+  vi.stubEnv('PATH', '/nonexistent');
+  await expect(dryRunAndInstall('rpm', '/u/A.rpm')).rejects.toThrow(
+    'Package dry run failed: spawn rpm ENOENT'
+  );
+  vi.unstubAllEnvs();
 });

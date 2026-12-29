@@ -4,8 +4,9 @@ import throttle from 'lodash-es/throttle';
 import { SurfaceSelection, TextSelection } from '../../selection/index.js';
 import { EditorHost } from '../../view/index.js';
 import { isIMEKeyEvent } from '../utils/keyboard.js';
-import { isActiveInEditor, isFocusInOpenLayer } from './active.js';
+import { isActiveInEditor } from './active.js';
 import { RANGE_SYNC_EXCLUDE_ATTR } from './consts.js';
+import { isFocusInOpenLayer } from './open-layer.js';
 import type { RangeManager } from './range-manager.js';
 /**
  * Two-way binding between native range and text selection

@@ -172,7 +172,9 @@ it('opens the system installer once, and only while the app is on screen', async
 it('tries again soon when the release server was not reached', async () => {
   allowed = true;
   const noConnection = new Error('No connection (net::ERR_NAME_NOT_RESOLVED)');
-  check.mockRejectedValueOnce(noConnection).mockRejectedValueOnce(noConnection);
+  // Behind the login page of a Wi-Fi.
+  const portal = new Error('No connection (net::ERR_CERT_AUTHORITY_INVALID)');
+  check.mockRejectedValueOnce(noConnection).mockRejectedValueOnce(portal);
   const { result } = renderHook(() => useUpdateController());
   await wait(15_000);
   expect(result.current.message).toContain('ERR_NAME_NOT_RESOLVED');
@@ -194,6 +196,30 @@ it('keeps to the regular checks when the server has no release', async () => {
   renderHook(() => useUpdateController());
   await wait(60 * 60 * 1000);
   expect(check).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  'write failed: ENOSPC (No space left on device)',
+  'Update checksum failed',
+  'Release signature verification failed',
+])('does not download again every ten minutes after "%s"', async message => {
+  check.mockRejectedValue(new Error(message));
+  const { result } = renderHook(() => useUpdateController());
+  await wait(60 * 60 * 1000);
+  // The phone changes between Wi-Fi and mobile data.
+  await act(async () => window.dispatchEvent(new Event('online')));
+  await wait(60 * 60 * 1000);
+  expect(check).toHaveBeenCalledTimes(1);
+  expect(result.current.message).toBe(
+    message.includes('ENOSPC')
+      ? 'There is not enough free space for the update.'
+      : message
+  );
+  await wait(4 * 60 * 60 * 1000);
+  expect(check).toHaveBeenCalledTimes(2);
+  check.mockResolvedValue({
+    update: { version: '1.2.3', ready: true, bytes: 12 } as UpdateInfo,
+  });
 });
 
 it('desktop: a refused password counts for every tab', async () => {

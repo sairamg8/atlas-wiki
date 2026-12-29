@@ -109,6 +109,7 @@ export async function fetchFollowingAllowedRedirects(
   }
 }
 
+const NO_RELEASE = 'No release is published yet';
 /** Longest wait for the next piece of data; a slow download may take hours. */
 const STALL_LIMIT_MS = 60_000;
 
@@ -141,14 +142,17 @@ async function readFile(
   if (!response.ok || !response.body)
     throw new Error(
       response.status === 404
-        ? 'No release is published yet'
+        ? NO_RELEASE
         : 'Release server returned ' + response.status
     );
   let count = 0;
   const reader = response.body.getReader();
   try {
     while (true) {
-      const { done, value } = await reader.read();
+      const { done, value } = await reader.read().catch(error => {
+        if (signal.aborted) throw error;
+        throw new Error(`The download was cut off (${error.message})`);
+      });
       if (done) break;
       onData();
       count += value.byteLength;
@@ -205,8 +209,13 @@ async function runCheck(feed: string, download: boolean) {
           new URL(pkg.name, url),
           pkg.bytes,
           chunk => file.writeFile(chunk)
-        );
-        if (bytes !== pkg.bytes) throw new Error('Incomplete update download');
+        ).catch(error => {
+          // The feed was there: a newer release took its place meanwhile.
+          throw error.message === NO_RELEASE
+            ? new Error('The release changed during the download')
+            : error;
+        });
+        if (bytes !== pkg.bytes) throw new Error('The download was cut off');
       } finally {
         await file.close();
       }

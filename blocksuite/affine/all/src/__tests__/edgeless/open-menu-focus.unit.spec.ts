@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'vitest';
 
-import { isFocusInOpenLayer } from '../../../../../framework/std/src/inline/range/active.js';
+import { isFocusInOpenLayer } from '../../../../../framework/std/src/inline/range/open-layer.js';
 
 afterEach(() => document.body.replaceChildren());
 
