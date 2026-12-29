@@ -13,12 +13,6 @@ export const AboutGroup = () => {
           ? hiddenVersionVariant(BUILD_CONFIG.appVersion)
           : BUILD_CONFIG.appVersion}
       </RowLayout>
-
-      <RowLayout label={t['com.affine.mobile.setting.about.editorVersion']()}>
-        {BUILD_CONFIG.isIOS
-          ? hiddenVersionVariant(BUILD_CONFIG.editorVersion)
-          : BUILD_CONFIG.editorVersion}
-      </RowLayout>
     </SettingGroup>
   );
 };

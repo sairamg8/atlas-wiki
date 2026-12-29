@@ -12,7 +12,7 @@ const fetchImage = async (url: string, init?: RequestInit, proxy?: string) => {
     if (url.startsWith(window.location.origin)) {
       return await fetch(url, init);
     }
-    return await fetch(proxy + '?url=' + encodeURIComponent(url), init)
+    return await fetch(proxy + encodeURIComponent(url), init)
       .then(res => {
         if (!res.ok) {
           throw new Error('Network response was not ok');

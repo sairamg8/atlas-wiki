@@ -1,13 +1,13 @@
 import type { Server } from '@affine/core/modules/cloud';
 import type { WorkspaceMetadata } from '@affine/core/modules/workspace';
+import { fetchLinkPreview, WEB_READER } from '@affine/core/utils/web-reader';
 import { ServerDeploymentType } from '@affine/graphql';
-import { isImageProxyURL } from '@blocksuite/affine/shared/adapters';
+import { originalImageURL } from '@blocksuite/affine/shared/adapters';
 
 import { readShareLinkPreview } from './preview';
 import type { PendingShareItem, ShareLinkPreview } from './types';
 
 const LINK_PREVIEW_PATH = '/api/worker/link-preview';
-const OFFICIAL_ENDPOINT = `https://app.affine.pro${LINK_PREVIEW_PATH}`;
 export class SharePreviewRouteOwner {
   private endpoint: string | undefined;
   private server: Server | undefined;
@@ -39,7 +39,7 @@ export class SharePreviewRouteOwner {
 
   selectWorkspace(workspace: WorkspaceMetadata | undefined, servers: Server[]) {
     if (this.item.previewRoute === 'official') {
-      this.setRoute(undefined, OFFICIAL_ENDPOINT, 'official');
+      this.setRoute(undefined, WEB_READER, 'official');
       return;
     }
     if (!workspace || workspace.flavour === 'local') {
@@ -54,7 +54,7 @@ export class SharePreviewRouteOwner {
     const server = servers.find(server => server.id === workspace.flavour);
     const type = server?.config$.value?.type;
     if (type === ServerDeploymentType.Affine) {
-      this.setRoute(undefined, OFFICIAL_ENDPOINT, workspaceKey);
+      this.setRoute(undefined, WEB_READER, workspaceKey);
     } else if (server && type === ServerDeploymentType.Selfhosted) {
       this.setRoute(
         server,
@@ -88,7 +88,7 @@ export class SharePreviewRouteOwner {
     } else {
       signal?.addEventListener('abort', abort, { once: true });
     }
-    const fetcher = server ? server.fetch : globalThis.fetch;
+    const fetcher = server ? server.fetch : fetchLinkPreview;
     const request = fetcher(server ? LINK_PREVIEW_PATH : endpoint, {
       method: 'POST',
       headers: {
@@ -102,16 +102,10 @@ export class SharePreviewRouteOwner {
       if (!response.ok) throw new Error('Link preview unavailable');
       const preview = await readShareLinkPreview(response);
       const proxyMedia = (value: string) => {
-        const source = new URL(value);
+        const image = originalImageURL(value);
+        if (!server) return WEB_READER + encodeURIComponent(image);
         const proxy = new URL('/api/worker/image-proxy', endpoint);
-        if (isImageProxyURL(value) && source.origin === proxy.origin)
-          return value;
-        proxy.searchParams.set(
-          'url',
-          isImageProxyURL(value)
-            ? (source.searchParams.get('url') ?? value)
-            : value
-        );
+        proxy.searchParams.set('url', image);
         return proxy.toString();
       };
       preview.images = preview.images?.map(proxyMedia);

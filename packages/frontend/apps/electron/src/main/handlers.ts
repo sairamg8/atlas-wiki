@@ -3,7 +3,6 @@ import { ipcMain } from 'electron';
 
 import { AFFINE_API_CHANNEL_NAME } from '../shared/type';
 import { atlasUpdateHandlers } from './atlas-update';
-import { atlasUpstreamHandlers } from './atlas-upstream';
 import { authHandlers } from './auth/handlers';
 import { byokStorageHandlers } from './byok-storage/handlers';
 import { clipboardHandlers } from './clipboard';
@@ -52,7 +51,6 @@ export const allHandlers = {
   auth: authHandlers,
   gdrive: gdriveHandlers,
   atlasUpdate: atlasUpdateHandlers,
-  atlasUpstream: atlasUpstreamHandlers,
   tesseraFocus: tesseraFocusHandlers,
 };
 

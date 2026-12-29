@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  upstream:
-    name: AFFiNE update and release fixtures
+  release:
+    name: Release fixtures
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -26,9 +26,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
-      - run: tools/atlas/verify-pipeline.sh
       - run: tools/atlas/verify-release.sh
-        if: ${{ !cancelled() }}
 
   sweep:
     name: Browser sweep (${{ matrix.part }})
@@ -54,22 +52,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/atlas-setup
-      # Run the real candidate checks, including types and lint, on a disposable
-      # local branch in the runner. The check action does not merge or publish.
-      - name: AFFiNE candidate checks
-        if: startsWith(github.ref, 'refs/heads/sweep/')
-        run: |
-          git branch atlas HEAD
-          tools/atlas/upstream-sync.sh check
-        env:
-          NODE_OPTIONS: --max-old-space-size=6144
       - name: Types
-        if: "${{ !startsWith(github.ref, 'refs/heads/sweep/') }}"
         run: yarn tsc -b tsconfig.json
         env:
           NODE_OPTIONS: --max-old-space-size=6144
       - name: Lint
-        if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/sweep/') }}
+        if: ${{ !cancelled() }}
         run: yarn lint:ox
 
   unit:

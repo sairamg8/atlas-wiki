@@ -1,19 +1,6 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
-  beforeSendListener: null as
-    | ((
-        details: {
-          url: string;
-          initiatorOrigin?: string;
-          requestHeaders: Record<string, string>;
-        },
-        callback: (response: {
-          cancel?: boolean;
-          requestHeaders?: Record<string, string>;
-        }) => void
-      ) => void)
-    | null,
   headersReceivedListener: null as
     | ((
         details: { url: string; responseHeaders: Record<string, string[]> },
@@ -40,9 +27,7 @@ vi.mock('electron', () => ({
         onHeadersReceived: vi.fn(listener => {
           state.headersReceivedListener = listener;
         }),
-        onBeforeSendHeaders: vi.fn(listener => {
-          state.beforeSendListener = listener;
-        }),
+        onBeforeSendHeaders: vi.fn(),
       },
     },
   },
@@ -64,83 +49,9 @@ vi.mock('../../src/main/logger', () => ({
   logger: { error: vi.fn() },
 }));
 
+import { net, protocol } from 'electron';
+
 import { registerProtocol } from '../../src/main/protocol';
-
-async function runBeforeSendHeaders(details: {
-  url: string;
-  initiatorOrigin?: string;
-  requestHeaders: Record<string, string>;
-}) {
-  return await new Promise<{
-    cancel?: boolean;
-    requestHeaders?: Record<string, string>;
-  }>(resolve => {
-    state.beforeSendListener!(details, resolve);
-  });
-}
-
-describe('Electron protocol worker headers', () => {
-  beforeEach(async () => {
-    state.beforeSendListener = null;
-    await registerProtocol();
-  });
-
-  test.each([
-    [
-      'adds Referer for main window image-proxy request without Origin or Referer',
-      {
-        url: 'https://selfhosted.example/api/worker/image-proxy?url=https%3A%2F%2Fexample.com%2Fa.png',
-        initiatorOrigin: 'assets://.',
-        requestHeaders: {},
-      },
-      'assets://./',
-    ],
-    [
-      'adds Referer for popup window image-proxy request without Origin or Referer',
-      {
-        url: 'https://selfhosted.example/api/worker/image-proxy?url=https%3A%2F%2Fexample.com%2Fa.png',
-        initiatorOrigin: 'assets://another-host',
-        requestHeaders: {},
-      },
-      'assets://another-host/',
-    ],
-    [
-      'preserves existing Origin header without injecting Referer',
-      {
-        url: 'https://selfhosted.example/api/worker/image-proxy?url=https%3A%2F%2Fexample.com%2Fa.png',
-        initiatorOrigin: 'assets://.',
-        requestHeaders: { Origin: 'assets://.' },
-      },
-      undefined,
-    ],
-    [
-      'does not inject Referer for untrusted initiator',
-      {
-        url: 'https://selfhosted.example/api/worker/image-proxy?url=https%3A%2F%2Fexample.com%2Fa.png',
-        initiatorOrigin: 'https://untrusted.example',
-        requestHeaders: {},
-      },
-      undefined,
-    ],
-    [
-      'does not inject Referer for non-worker URLs',
-      {
-        url: 'https://external.example/image.png',
-        initiatorOrigin: 'assets://.',
-        requestHeaders: {},
-      },
-      undefined,
-    ],
-  ])('%s', async (_name, details, expectedReferer) => {
-    const result = await runBeforeSendHeaders({
-      ...details,
-      requestHeaders: { ...details.requestHeaders },
-    });
-
-    expect(result.cancel).toBe(false);
-    expect(result.requestHeaders?.Referer).toBe(expectedReferer);
-  });
-});
 
 describe('Electron protocol Google Drive headers', () => {
   test('allows PUT, which large uploads need', async () => {
@@ -161,4 +72,14 @@ describe('Electron protocol Google Drive headers', () => {
       .flatMap(([, values]) => values);
     expect(methods).toEqual(['GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS']);
   });
+});
+
+test('answers requests for a server itself: Atlas has none', async () => {
+  await registerProtocol();
+  const handler = vi.mocked(protocol.handle).mock.calls.at(-1)![1];
+  for (const path of ['/api/worker/link-preview', '/graphql']) {
+    const response = await handler(new Request(`assets://.${path}`));
+    expect(response.status).toBe(404);
+  }
+  expect(net.fetch).not.toHaveBeenCalled();
 });

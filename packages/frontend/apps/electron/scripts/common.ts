@@ -36,9 +36,6 @@ export const config = (): BuildOptions => {
       resolve(rootDir, 'tools/atlas/update-public.txt'),
       'utf8'
     ).trim(),
-    // Atlas: the repository this app was built from, for the "AFFiNE updates"
-    // Settings panel (src/main/atlas-upstream.ts). Absent on other computers.
-    __ATLAS_REPO_ROOT__: rootDir,
     __ATLAS_GOOGLE_CLIENT_ID__: readAtlasEnv('ATLAS_GOOGLE_CLIENT_ID'),
     __ATLAS_GOOGLE_CLIENT_SECRET__: readAtlasEnv('ATLAS_GOOGLE_CLIENT_SECRET'),
     'process.env.GITHUB_SHA': process.env.GITHUB_SHA,

@@ -13,14 +13,16 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import * as Infra from '@toeverything/infra';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import {
-  createAffineLinkPreviewFetch,
-  resolveLinkPreviewEndpoint,
-} from '../../../blocksuite/view-extensions/link-preview-service/link-preview-service';
 import { LinkPreview, resolveShareTitle } from './link-preview';
 import { parseShareLinkPreview, readShareLinkPreview } from './preview';
 import { SharePreviewRouteOwner } from './preview-route-owner';
 import type { PendingShareItem, ShareLinkPreview } from './types';
+
+vi.mock('@affine/core/utils/web-reader', () => ({
+  WEB_READER: 'https://reader.example/?u=',
+  fetchLinkPreview: (...args: Parameters<typeof globalThis.fetch>) =>
+    globalThis.fetch(...args),
+}));
 
 const cache: LinkPreviewCacheProvider = {
   get: () => undefined,
@@ -41,8 +43,7 @@ const item = () =>
     content: { kind: 'url', url: 'https://youtube.com/watch?v=123' },
   }) as unknown as PendingShareItem;
 
-const officialMedia = (name: string) =>
-  `https://app.affine.pro/api/worker/image-proxy?url=${name}`;
+const officialMedia = (name: string) => `https://reader.example/?u=${name}`;
 
 const workspace = (flavour: string) =>
   ({ id: 'workspace', flavour }) as WorkspaceMetadata;
@@ -241,51 +242,8 @@ describe('link preview transport and route ownership', () => {
     owner.selectWorkspace(workspace('self'), [
       server('self', 'https://self.example', ServerDeploymentType.Selfhosted),
     ]);
-    expect(owner.routeEndpoint).toBe(
-      'https://app.affine.pro/api/worker/link-preview'
-    );
+    expect(owner.routeEndpoint).toBe('https://reader.example/?u=');
     expect(owner.generation).toBe(generation);
-  });
-
-  test('adds the app version only in the AFFiNE transport', async () => {
-    const fetch = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          url: 'https://example.com/versioned',
-          title: 'Preview',
-        }),
-        { status: 200 }
-      )
-    );
-    const service = new LinkPreviewService(
-      cache,
-      createAffineLinkPreviewFetch('0.27.0', fetch)
-    );
-    service.setEndpoint('https://self.example/api/worker/link-preview');
-
-    await service.query('https://example.com/versioned');
-
-    const headers = new Headers(fetch.mock.calls[0]?.[1]?.headers);
-    expect(headers.get('Content-Type')).toBe('application/json');
-    expect(headers.get('x-affine-version')).toBe('0.27.0');
-  });
-
-  test.each([
-    ['', null],
-    ['   ', null],
-    ['/', null],
-    [
-      '/api/worker/link-preview',
-      'https://self.example/api/worker/link-preview',
-    ],
-    [
-      'https://preview.example/api/worker/link-preview',
-      'https://preview.example/api/worker/link-preview',
-    ],
-  ])('validates configured endpoint %j', (value, endpoint) => {
-    expect(resolveLinkPreviewEndpoint(value, 'https://self.example/')).toBe(
-      endpoint
-    );
   });
 
   test.each([
@@ -333,7 +291,7 @@ describe('link preview transport and route ownership', () => {
       'cloud route',
       workspace('cloud'),
       [server('cloud', 'https://cloud.example/', ServerDeploymentType.Affine)],
-      'https://app.affine.pro/api/worker/link-preview',
+      'https://reader.example/?u=',
     ],
     ['local deferred route', workspace('local'), [], undefined],
     ['missing server', workspace('missing'), [], undefined],
@@ -424,7 +382,7 @@ describe('link preview transport and route ownership', () => {
     expect(second).not.toBe(first);
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       '/api/worker/link-preview',
-      'https://app.affine.pro/api/worker/link-preview',
+      'https://reader.example/?u=',
     ]);
   });
 
@@ -573,7 +531,7 @@ describe('share preview presentation', () => {
     ],
   ])('renders the %s state', async (_name, load, expected, url) => {
     const owner = {
-      routeEndpoint: 'https://app.affine.pro/api/worker/link-preview',
+      routeEndpoint: 'https://reader.example/?u=',
       selectWorkspace: vi.fn(),
       load,
     } as unknown as SharePreviewRouteOwner;
@@ -656,7 +614,7 @@ describe('share preview presentation', () => {
       },
     } satisfies PendingShareItem;
     const owner = {
-      routeEndpoint: 'https://app.affine.pro/api/worker/link-preview',
+      routeEndpoint: 'https://reader.example/?u=',
       selectWorkspace: vi.fn(),
       load: () =>
         Promise.resolve({

@@ -24,15 +24,12 @@ const imageProxyMiddlewareBuilder = () => {
 
 const IMAGE_PROXY_PATH = '/api/worker/image-proxy';
 
-export const isImageProxyURL = (imageUrl: string) => {
-  try {
-    const origin = globalThis.location?.origin;
-    const base = origin && origin !== 'null' ? origin : 'http://localhost';
-    const url = new URL(imageUrl, base);
-    return url.pathname === IMAGE_PROXY_PATH && url.searchParams.has('url');
-  } catch {
-    return false;
-  }
+/** The picture itself, for an address that went through the proxy of AFFiNE. */
+export const originalImageURL = (imageUrl: string) => {
+  if (!URL.canParse(imageUrl)) return imageUrl;
+  const url = new URL(imageUrl);
+  const original = url.searchParams.get('url');
+  return url.pathname === IMAGE_PROXY_PATH && original ? original : imageUrl;
 };
 
 const defaultImageProxyMiddlewarBuilder = imageProxyMiddlewareBuilder();
@@ -55,11 +52,10 @@ export class ImageProxyService extends StoreExtension {
   }
 
   buildUrl(imageUrl: string) {
-    if (imageUrl.startsWith(this.imageProxyURL) || isImageProxyURL(imageUrl)) {
-      return imageUrl;
-    }
-
-    return `${this.imageProxyURL}?url=${encodeURIComponent(imageUrl)}`;
+    const url = originalImageURL(imageUrl);
+    const proxy = this.imageProxyURL;
+    if (!proxy || !/^https?:/.test(url) || url.startsWith(proxy)) return url;
+    return proxy + encodeURIComponent(url);
   }
 
   get imageProxyURL() {

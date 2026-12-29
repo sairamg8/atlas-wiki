@@ -174,7 +174,6 @@ const usePreviewExtensions = () => {
       .iconPicker(framework)
       .linkedDoc(framework)
       .paragraph()
-      .linkPreview(framework)
       .codeBlockPreview(framework).value;
     const specs = manager.get('preview-page');
     return [...specs, patchReferenceRenderer(reactToLit, referenceRenderer)];

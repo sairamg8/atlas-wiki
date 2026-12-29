@@ -1,4 +1,5 @@
 import { ServerService } from '@affine/core/modules/cloud';
+import { WEB_READER } from '@affine/core/utils/web-reader';
 import { AdapterPanel } from '@blocksuite/affine/fragments/adapter-panel';
 import {
   customImageProxyMiddleware,
@@ -13,26 +14,15 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import * as styles from './adapter.css';
 
-const createImageProxyUrl = (baseUrl: string) => {
-  try {
-    return new URL(BUILD_CONFIG.imageProxyUrl, baseUrl).toString();
-  } catch (error) {
-    console.error('Failed to create image proxy url', error);
-    return '';
-  }
-};
-
 const createMiddlewares = (
   host: EditorHost,
   baseUrl: string
 ): TransformerMiddleware[] => {
-  const imageProxyUrl = createImageProxyUrl(baseUrl);
-
   return [
     docLinkBaseURLMiddlewareBuilder(baseUrl, host.store.workspace.id).get(),
     titleMiddleware(host.store.workspace.meta.docMetas),
     embedSyncedDocMiddleware('content'),
-    customImageProxyMiddleware(imageProxyUrl),
+    customImageProxyMiddleware(WEB_READER),
   ];
 };
 

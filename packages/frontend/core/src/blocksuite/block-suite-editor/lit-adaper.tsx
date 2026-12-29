@@ -111,7 +111,6 @@ const usePatchSpecs = (mode: DocMode, shared?: boolean) => {
       .paragraph()
       .mobile(framework)
       .electron(framework)
-      .linkPreview(framework)
       .codeBlockPreview(framework)
       .iconPicker(framework)
       .comment(enableComment, framework, isInPeekView).value;

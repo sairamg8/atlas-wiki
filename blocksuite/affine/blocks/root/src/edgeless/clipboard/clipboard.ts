@@ -462,7 +462,6 @@ export class EdgelessClipboardController extends PageClipboard {
 
     const replaceImgSrcWithSvg = this._exportManager?.replaceImgSrcWithSvg;
 
-    const imageProxy = host.std.clipboard.configs.get('imageProxy');
     const html2canvasOption = {
       ignoreElements: function (element: Element) {
         if (
@@ -494,8 +493,7 @@ export class EdgelessClipboardController extends PageClipboard {
         await replaceImgSrcWithSvg?.(element);
       },
       backgroundColor: 'transparent',
-      useCORS: imageProxy ? false : true,
-      proxy: imageProxy,
+      useCORS: true,
     };
 
     const _drawTopLevelBlock = async (

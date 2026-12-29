@@ -2,6 +2,9 @@ import { Readable } from 'node:stream';
 
 import { net } from 'electron';
 
+const contentType = (value?: string | string[]) =>
+  value ? { 'content-type': [value].flat()[0] } : undefined;
+
 /**
  * `fetch` through Chromium, which uses the system's proxy and falls back from
  * IPv6 to IPv4. Redirects are returned, not followed. `net.fetch` cannot do
@@ -31,6 +34,7 @@ export const netFetch = (url: URL, { signal }: RequestInit = {}) =>
         resolve(
           new Response(Readable.toWeb(body) as ReadableStream, {
             status: message.statusCode,
+            headers: contentType(message.headers['content-type']),
           })
         );
       } catch (error) {

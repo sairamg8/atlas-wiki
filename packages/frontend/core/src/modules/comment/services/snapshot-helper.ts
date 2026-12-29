@@ -16,7 +16,7 @@ import {
 import { Service } from '@toeverything/infra';
 import { Doc as YDoc } from 'yjs';
 
-import type { DefaultServerService, WorkspaceServerService } from '../../cloud';
+import { WEB_READER } from '../../../utils/web-reader';
 import {
   getAFFiNEWorkspaceSchema,
   type WorkspaceService,
@@ -24,18 +24,8 @@ import {
 import { WorkspaceImpl } from '../../workspace/impls/workspace';
 
 export class SnapshotHelper extends Service {
-  constructor(
-    private readonly workspaceService: WorkspaceService,
-    private readonly workspaceServerService: WorkspaceServerService,
-    private readonly defaultServerService: DefaultServerService
-  ) {
+  constructor(private readonly workspaceService: WorkspaceService) {
     super();
-  }
-
-  private get serverService() {
-    return (
-      this.workspaceServerService.server || this.defaultServerService.server
-    );
   }
 
   getTempWorkspace() {
@@ -70,12 +60,7 @@ export class SnapshotHelper extends Service {
   getTransformer() {
     const collection = this.getTempWorkspace();
     const schema = getAFFiNEWorkspaceSchema();
-    const imageProxyUrl = new URL(
-      BUILD_CONFIG.imageProxyUrl,
-      this.serverService.baseUrl
-    ).toString();
-
-    const middlewares = [customImageProxyMiddleware(imageProxyUrl)];
+    const middlewares = [customImageProxyMiddleware(WEB_READER)];
     const transformer = new Transformer({
       schema,
       blobCRUD: collection.blobSync,

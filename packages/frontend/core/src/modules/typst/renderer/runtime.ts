@@ -2,28 +2,18 @@ import { $typst, type BeforeBuildFn, loadFonts } from '@myriaddreamin/typst.ts';
 
 import type { TypstRenderOptions } from './types';
 
-export const DEFAULT_TYPST_FONT_URLS = [
-  'https://cdn.affine.pro/fonts/Inter-Regular.woff',
-  'https://cdn.affine.pro/fonts/Inter-SemiBold.woff',
-  'https://cdn.affine.pro/fonts/Inter-Italic.woff',
-  'https://cdn.affine.pro/fonts/Inter-SemiBoldItalic.woff',
-  'https://cdn.affine.pro/fonts/SarasaGothicCL-Regular.ttf',
-] as const;
+/** The Inter files of the app itself, also from inside a worker in /js/. */
+function appFontUrls() {
+  if (typeof location === 'undefined') return [];
+  const { origin, pathname } = new URL(location.href);
+  const base = pathname.slice(0, pathname.lastIndexOf('/js/') + 1) || '/';
+  return ['Regular', 'SemiBold', 'Italic', 'SemiBoldItalic'].map(
+    face => `${origin}${base}fonts/Inter-${face}.woff2`
+  );
+}
 
 export const DEFAULT_TYPST_RENDER_OPTIONS: TypstRenderOptions = {
-  fontUrls: [...DEFAULT_TYPST_FONT_URLS],
-};
-
-const DEFAULT_FONT_FALLBACKS: Record<string, string> = {
-  'Inter-Regular.woff': 'Inter-Regular.woff2',
-  'Inter-SemiBold.woff': 'Inter-SemiBold.woff2',
-  'Inter-Italic.woff': 'Inter-Italic.woff2',
-  'Inter-SemiBoldItalic.woff': 'Inter-SemiBoldItalic.woff2',
-  'SarasaGothicCL-Regular.ttf': 'Inter-Regular.woff2',
-  'Inter-Regular.woff2': 'Inter-Regular.woff2',
-  'Inter-SemiBold.woff2': 'Inter-SemiBold.woff2',
-  'Inter-Italic.woff2': 'Inter-Italic.woff2',
-  'Inter-SemiBoldItalic.woff2': 'Inter-SemiBoldItalic.woff2',
+  fontUrls: appFontUrls(),
 };
 
 const compilerWasmUrl = new URL(
@@ -49,72 +39,6 @@ type TypstInitState = {
 let typstInitState: TypstInitState | null = null;
 let typstRenderQueue: Promise<void> = Promise.resolve();
 
-function extractInputUrl(input: RequestInfo | URL): string | null {
-  if (input instanceof URL) {
-    return input.toString();
-  }
-  if (typeof input === 'string') {
-    return input;
-  }
-  if (typeof Request !== 'undefined' && input instanceof Request) {
-    return input.url;
-  }
-  return null;
-}
-
-function resolveLocalFallbackFontUrl(sourceUrl: string): string | null {
-  if (typeof location === 'undefined') {
-    return null;
-  }
-
-  const source = new URL(sourceUrl, location.href);
-  const fileName = source.pathname.split('/').at(-1);
-  if (!fileName) {
-    return null;
-  }
-
-  const fallbackFileName = DEFAULT_FONT_FALLBACKS[fileName];
-  if (!fallbackFileName) {
-    return null;
-  }
-
-  const workerUrl = new URL(location.href);
-  const jsPathMarker = '/js/';
-  const markerIndex = workerUrl.pathname.lastIndexOf(jsPathMarker);
-  const basePath =
-    markerIndex >= 0 ? workerUrl.pathname.slice(0, markerIndex + 1) : '/';
-
-  return new URL(
-    `${basePath}fonts/${fallbackFileName}`,
-    workerUrl.origin
-  ).toString();
-}
-
-export function createTypstFontFetcher(baseFetcher: typeof fetch = fetch) {
-  return async (input: RequestInfo | URL, init?: RequestInit) => {
-    const sourceUrl = extractInputUrl(input);
-    const fallbackUrl = sourceUrl
-      ? resolveLocalFallbackFontUrl(sourceUrl)
-      : null;
-
-    try {
-      const response = await baseFetcher(input, init);
-      if (!fallbackUrl || response.ok || fallbackUrl === sourceUrl) {
-        return response;
-      }
-
-      const fallbackResponse = await baseFetcher(fallbackUrl, init);
-      return fallbackResponse.ok ? fallbackResponse : response;
-    } catch (error) {
-      if (!fallbackUrl || fallbackUrl === sourceUrl) {
-        throw error;
-      }
-
-      return baseFetcher(fallbackUrl, init);
-    }
-  };
-}
-
 export function mergeTypstRenderOptions(
   base: TypstRenderOptions,
   override: TypstRenderOptions | undefined
@@ -127,12 +51,7 @@ export function mergeTypstRenderOptions(
 }
 
 function getBeforeBuildHooks(fontUrls: string[]): BeforeBuildFn[] {
-  return [
-    loadFonts([...fontUrls], {
-      assets: ['text'],
-      fetcher: createTypstFontFetcher(),
-    }),
-  ];
+  return [loadFonts([...fontUrls], { assets: ['text'] })];
 }
 
 function createTypstInitKey(
@@ -197,10 +116,7 @@ export async function renderTypstSvgWithOptions(
     options
   );
   return enqueueTypstRender(async () => {
-    await ensureTypstReady(
-      resolvedOptions.fontUrls ?? [...DEFAULT_TYPST_FONT_URLS],
-      wasmModuleUrls
-    );
+    await ensureTypstReady(resolvedOptions.fontUrls ?? [], wasmModuleUrls);
     const svg = await $typst.svg({
       mainContent: code,
     });

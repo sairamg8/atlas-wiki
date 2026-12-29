@@ -231,8 +231,7 @@ export class ExportManager {
       x: pageLeft - viewport.left,
       width: pageWidth,
       height: viewportHeight,
-      useCORS: this._imageProxyEndpoint ? false : true,
-      proxy: this._imageProxyEndpoint,
+      useCORS: true,
     };
 
     let data: HTMLCanvasElement;
@@ -328,8 +327,7 @@ export class ExportManager {
 
         await this.replaceImgSrcWithSvg(element);
       },
-      useCORS: this._imageProxyEndpoint ? false : true,
-      proxy: this._imageProxyEndpoint,
+      useCORS: true,
     };
 
     let data: HTMLCanvasElement;

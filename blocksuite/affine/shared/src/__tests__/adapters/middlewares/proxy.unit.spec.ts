@@ -1,10 +1,10 @@
 import { effect } from '@preact/signals-core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import {
-  ImageProxyService,
-  isImageProxyURL,
-} from '../../../adapters/middlewares/proxy';
+import { ImageProxyService } from '../../../adapters/middlewares/proxy';
+
+const picture = 'https://example.com/icon.png';
+const reader = 'assets://./web-reader?u=';
 
 describe('ImageProxyService', () => {
   it('notifies signal observers when setImageProxyURL updates the endpoint', () => {
@@ -12,31 +12,28 @@ describe('ImageProxyService', () => {
     const urls: string[] = [];
 
     const dispose = effect(() => {
-      urls.push(service.buildUrl('https://example.com/icon.png'));
+      urls.push(service.buildUrl(picture));
     });
 
-    service.setImageProxyURL(
-      'https://selfhosted.example/api/worker/image-proxy'
-    );
+    service.setImageProxyURL(reader);
     dispose();
 
-    expect(urls).toHaveLength(2);
-    expect(urls[1]).toBe(
-      'https://selfhosted.example/api/worker/image-proxy?url=https%3A%2F%2Fexample.com%2Ficon.png'
-    );
+    // Nothing in between before the app has set it: no server of anyone.
+    expect(urls).toEqual([picture, reader + encodeURIComponent(picture)]);
   });
 
-  it('recognizes relative image proxy URLs even when location.origin is opaque null', () => {
-    const originalLocation = globalThis.location;
-    vi.stubGlobal('location', { origin: 'null' });
-    try {
-      expect(
-        isImageProxyURL(
-          '/api/worker/image-proxy?url=https%3A%2F%2Fexample.com%2Fa.png'
-        )
-      ).toBe(true);
-    } finally {
-      vi.stubGlobal('location', originalLocation);
-    }
+  it('takes the picture itself, also from a doc that names the proxy of AFFiNE', () => {
+    const service = new ImageProxyService({} as never);
+    service.setImageProxyURL(reader);
+    const once = service.buildUrl(picture);
+    expect(service.buildUrl(once)).toBe(once);
+    expect(
+      service.buildUrl(
+        `https://app.affine.pro/api/worker/image-proxy?url=${encodeURIComponent(picture)}`
+      )
+    ).toBe(once);
+    expect(service.buildUrl('data:image/png;base64,AA==')).toBe(
+      'data:image/png;base64,AA=='
+    );
   });
 });

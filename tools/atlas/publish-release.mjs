@@ -17,7 +17,6 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
@@ -211,14 +210,6 @@ if (!dry) {
     );
 }
 gh('release', 'edit', tag, '--repo', RELEASE_REPO, '--draft=false', '--latest');
-// Also after a release by hand: the AFFiNE that waited for it is out now, so the
-// app must not ask to build it again (update-and-publish.sh).
-const waiting = join(root, '.atlas-sync/unpublished.json');
-if (!dry && existsSync(waiting)) {
-  const { tip } = JSON.parse(readFileSync(waiting, 'utf8'));
-  const contains = ['merge-base', '--is-ancestor', tip, 'HEAD'];
-  if (spawnSync('git', contains, { cwd: root }).status === 0) rmSync(waiting);
-}
 console.log(
   dry
     ? 'Dry run: nothing published.'

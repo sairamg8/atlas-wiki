@@ -67,7 +67,6 @@ type Configure = {
   pdf: (enablePDFEmbedPreview?: boolean, reactToLit?: ReactToLit) => Configure;
   mobile: (framework?: FrameworkProvider) => Configure;
   electron: (framework?: FrameworkProvider) => Configure;
-  linkPreview: (framework?: FrameworkProvider) => Configure;
   codeBlockPreview: (framework?: FrameworkProvider) => Configure;
   iconPicker: (framework?: FrameworkProvider) => Configure;
   comment: (
@@ -133,7 +132,6 @@ class ViewProvider {
       pdf: this._configurePdf,
       mobile: this._configureMobile,
       electron: this._configureElectron,
-      linkPreview: this._configureLinkPreview,
       codeBlockPreview: this._configureCodeBlockHtmlPreview,
       iconPicker: this._configureIconPicker,
       comment: this._configureComment,
@@ -156,7 +154,6 @@ class ViewProvider {
       .pdf()
       .mobile()
       .electron()
-      .linkPreview()
       .codeBlockPreview()
       .iconPicker()
       .comment();
@@ -316,11 +313,6 @@ class ViewProvider {
 
   private readonly _configureElectron = (framework?: FrameworkProvider) => {
     this._manager.configure(ElectronViewExtension, { framework });
-    return this.config;
-  };
-
-  private readonly _configureLinkPreview = (framework?: FrameworkProvider) => {
-    this._manager.configure(AffineLinkPreviewExtension, { framework });
     return this.config;
   };
 

@@ -9,7 +9,6 @@ import { OpenInNewIcon } from '@blocksuite/icons/rc';
 
 import * as styles from './style.css';
 import { UpdateSettings } from './updates';
-import { UpstreamSettings } from './upstream';
 
 export const AboutAffine = () => {
   const t = useI18n();
@@ -32,13 +31,8 @@ export const AboutAffine = () => {
         >
           <img src={appIcon} alt={appName} width={56} height={56} />
         </SettingRow>
-        <SettingRow
-          name={t['com.affine.aboutAFFiNE.version.editor.title']()}
-          desc={BUILD_CONFIG.editorVersion}
-        />
       </SettingWrapper>
       <UpdateSettings />
-      <UpstreamSettings />
       {/* Atlas fork: AFFiNE contact, community and legal links removed. The
           attribution below is kept as the MIT license asks. */}
       <SettingWrapper title="Open source">

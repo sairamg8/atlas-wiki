@@ -22,7 +22,6 @@ declare interface BUILD_CONFIG_TYPE {
   isAdmin: boolean;
 
   appVersion: string;
-  editorVersion: string;
   appBuildType: 'stable' | 'beta' | 'internal' | 'canary';
 
   githubUrl: string;
@@ -32,8 +31,6 @@ declare interface BUILD_CONFIG_TYPE {
   discordUrl: string;
   requestLicenseUrl: string;
   // see: tools/workers
-  imageProxyUrl: string;
-  linkPreviewUrl: string;
 
   SENTRY_DSN: string;
 }

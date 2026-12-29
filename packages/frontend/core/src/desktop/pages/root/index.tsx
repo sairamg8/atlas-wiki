@@ -13,7 +13,6 @@ import { Outlet, useNavigate } from 'react-router-dom';
 import { GDriveAutoSync } from '../../../components/gdrive-auto-sync';
 import { GlobalDialogs } from '../../dialogs';
 import { useTesseraAccount } from '../workspace/todos/use-tessera-account';
-import { AffineUpdatePrompt } from './affine-update-prompt';
 import { CustomThemeModifier } from './custom-theme';
 import { FindInPagePopup } from './find-in-page/find-in-page-popup';
 
@@ -56,7 +55,6 @@ export const RootWrapper = () => {
             <GlobalDialogs />
             <NotificationCenter />
             <HabitAlarms />
-            {BUILD_CONFIG.isElectron && <AffineUpdatePrompt />}
             <Outlet />
           </GDriveAutoSync>
         </TodosProvider>

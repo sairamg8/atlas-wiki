@@ -3,12 +3,7 @@ import { pathToFileURL } from 'node:url';
 
 import { app, net, protocol, session } from 'electron';
 
-import {
-  anotherHost,
-  anotherOrigin,
-  mainHost,
-  mainWindowOrigin,
-} from '../shared/internal-origin';
+import { anotherHost, mainHost } from '../shared/internal-origin';
 import {
   isPathInsideBase,
   isWindows,
@@ -22,8 +17,9 @@ import {
   initializeAuthSessions,
   isManagedAuthEndpoint,
 } from './auth/auth-session';
-import { buildType, isDev } from './config';
+import { isDev } from './config';
 import { logger } from './logger';
+import { readWeb } from './web-reader';
 
 const webStaticDir = join(resourcesPath, 'web-static');
 const devServerBase = process.env.DEV_SERVER_URL;
@@ -55,21 +51,6 @@ async function resolveWhitelistedLocalPath(filepath: string) {
   throw new Error('Invalid filepath');
 }
 
-const apiBaseByBuildType: Record<typeof buildType, string> = {
-  stable: 'https://app.affine.pro',
-  beta: 'https://insider.affine.pro',
-  internal: 'https://insider.affine.pro',
-  canary: 'https://affine.fail',
-};
-
-function resolveApiBaseUrl() {
-  if (isDev && devServerBase) {
-    return devServerBase;
-  }
-
-  return apiBaseByBuildType[buildType] ?? apiBaseByBuildType.stable;
-}
-
 function buildTargetUrl(base: string, urlObject: URL) {
   return new URL(`${urlObject.pathname}${urlObject.search}`, base).toString();
 }
@@ -99,14 +80,15 @@ async function handleFileRequest(request: Request) {
   }
 
   const isAbsolutePath = urlObject.host !== '.';
+  // Atlas has no server of its own.
   const isApiRequest =
     !isAbsolutePath &&
     (urlObject.pathname.startsWith('/api/') ||
       urlObject.pathname === '/graphql');
 
-  if (isApiRequest) {
-    return proxyRequest(request, urlObject, resolveApiBaseUrl());
-  }
+  if (isApiRequest) return new Response(null, { status: 404 });
+  if (!isAbsolutePath && urlObject.pathname === '/web-reader')
+    return readWeb(urlObject.searchParams.get('u') ?? '');
 
   const isFontRequest =
     urlObject.pathname &&
@@ -159,23 +141,11 @@ const needRefererDomains = [
   /^(?:[a-zA-Z0-9-]+\.)*googlevideo\.com$/,
 ];
 const defaultReferer = 'https://client.affine.local/';
-const workerEndpointPaths = new Set([
-  '/api/worker/image-proxy',
-  '/api/worker/link-preview',
-]);
-const internalOrigins = new Set([mainWindowOrigin, anotherOrigin]);
 
 function hasHeader(headers: Record<string, string>, name: string) {
   const lower = name.toLowerCase();
   return Object.keys(headers).some(key => key.toLowerCase() === lower);
 }
-const affineDomains = [
-  /^(?:[a-z0-9-]+\.)*usercontent\.affine\.pro$/i,
-  /^(?:[a-z0-9-]+\.)*affine\.pro$/i,
-  /^(?:[a-z0-9-]+\.)*affine\.fail$/i,
-  /^(?:[a-z0-9-]+\.)*affine\.run$/i,
-];
-
 function setHeader(
   headers: Record<string, string[]>,
   name: string,
@@ -217,15 +187,14 @@ function ensureFrameAncestors(
 // Atlas: Google Drive sync runs fetch() from the nbstore worker window.
 const googleApiDomains = [/^www\.googleapis\.com$/i];
 
-function allowCors(
-  headers: Record<string, string[]>,
-  origin: string = 'assets://.',
-  methods = 'GET, HEAD, PUT, OPTIONS'
-) {
-  // Object-storage upload and Copilot URLs do not include application CORS headers.
-  setHeader(headers, 'Access-Control-Allow-Origin', origin);
+function allowCors(headers: Record<string, string[]>) {
+  setHeader(headers, 'Access-Control-Allow-Origin', 'assets://.');
   setHeader(headers, 'Access-Control-Allow-Credentials', 'true');
-  setHeader(headers, 'Access-Control-Allow-Methods', methods);
+  setHeader(
+    headers,
+    'Access-Control-Allow-Methods',
+    'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS'
+  );
   setHeader(
     headers,
     'Access-Control-Allow-Headers',
@@ -247,7 +216,7 @@ export async function registerProtocol() {
         if (responseHeaders) {
           const { protocol, hostname } = new URL(url);
 
-          // Adjust CORS for local assets and application-owned object storage.
+          // Adjust CORS for local assets and Google Drive.
           if (protocol === 'assets:') {
             delete responseHeaders['access-control-allow-origin'];
             delete responseHeaders['access-control-allow-headers'];
@@ -256,19 +225,10 @@ export async function registerProtocol() {
             setHeader(responseHeaders, 'X-Frame-Options', 'SAMEORIGIN');
             ensureFrameAncestors(responseHeaders, "'self'");
           } else if (
-            (protocol === 'http:' || protocol === 'https:') &&
-            affineDomains.some(regex => regex.test(hostname))
-          ) {
-            allowCors(responseHeaders);
-          } else if (
             protocol === 'https:' &&
             googleApiDomains.some(regex => regex.test(hostname))
           ) {
-            allowCors(
-              responseHeaders,
-              'assets://.',
-              'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS'
-            );
+            allowCors(responseHeaders);
           }
         }
       })()
@@ -307,18 +267,6 @@ export async function registerProtocol() {
       );
       if (needReferer && !hasHeader(details.requestHeaders, 'Referer')) {
         details.requestHeaders['Referer'] = defaultReferer;
-      }
-
-      const isHttp = url.protocol === 'http:' || url.protocol === 'https:';
-      if (
-        isHttp &&
-        workerEndpointPaths.has(url.pathname) &&
-        details.initiatorOrigin &&
-        internalOrigins.has(details.initiatorOrigin) &&
-        !hasHeader(details.requestHeaders, 'Origin') &&
-        !hasHeader(details.requestHeaders, 'Referer')
-      ) {
-        details.requestHeaders['Referer'] = `${details.initiatorOrigin}/`;
       }
     })()
       .catch(err => {

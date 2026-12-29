@@ -970,7 +970,7 @@ export class PdfAdapter extends BaseAdapter<PdfAdapterFile> {
         },
       },
       defaultStyle: {
-        font: 'SarasaGothicCL',
+        font: 'Inter',
         fontSize: 12,
         lineHeight: 1.5,
       },

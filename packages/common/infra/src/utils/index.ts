@@ -8,3 +8,4 @@ export * from './redirect-allowlist';
 export * from './stable-hash';
 export * from './throw-if-aborted';
 export * from './yjs-observable';
+export * from './local-network';
