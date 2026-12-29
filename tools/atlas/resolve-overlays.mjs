@@ -1,6 +1,6 @@
-// Only reconcile the fork's version, translations and product name, and keep its
-// own front pages. Let Git reject any remaining conflict, including deletes, adds
-// and mode changes.
+// Only reconcile the fork's version, translations, product name and the crates it
+// removed, and keep its own front pages. Let Git reject any remaining conflict,
+// including deletes, adds and mode changes.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -35,7 +35,13 @@ function blob(text) {
 const isLocale = path =>
   path.startsWith(localeDir + '/') && path.endsWith('.json');
 
+// AFFiNE's own crates stand next to the removed one and get a new version almost
+// every month. A line that still needs the removed crate stops at guard_native.
+const cargo = 'Cargo.toml';
+const removedCrate = /^.*"\.\/packages\/(common|backend)\/native".*\n/gm;
+
 function normalize(text, { manifest, version, license, path }) {
+  if (path === cargo) return text.replace(removedCrate, '');
   if (!manifest)
     return isLocale(path) ? normalizeLocale(text) : renameCode(text);
   let result = text.replace(
@@ -67,7 +73,8 @@ for (const [path, stages] of conflicts) {
     continue;
   }
   const manifest = manifests.includes(path);
-  if (!manifest && !isLocale(path) && !showsName(path)) continue;
+  if (!manifest && path !== cargo && !isLocale(path) && !showsName(path))
+    continue;
   const [ancestor, local, incoming] = [1, 2, 3].map(n =>
     git('cat-file', 'blob', stages[n])
   );

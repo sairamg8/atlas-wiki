@@ -172,3 +172,48 @@ it('shows why it could not look for new versions', async () => {
   await flush();
   expect(screen.getByText('Fetch failed or timed out')).toBeTruthy();
 });
+
+it('DE5 can leave a merged version that does not build', async () => {
+  const versions = {
+    current: 'v0.30.0',
+    versions: [{ tag: 'v0.29.0', older: true }],
+  };
+  api.status.mockResolvedValue({
+    ...state,
+    offer: null,
+    unpublished: true,
+    versions,
+  });
+  render(<UpstreamSettings />);
+  await flush();
+  fireEvent.click(screen.getByRole('button', { name: 'v0.29.0' }));
+  fireEvent.click(screen.getByText('Downgrade'));
+  await flush();
+  expect(api.dryRun).toHaveBeenCalledWith('v0.29.0');
+});
+
+it('lists every earlier check, also while a new one runs', async () => {
+  const run = (startedAt: string, state: string) => ({
+    startedAt,
+    state,
+    tag: 'v0.30.0',
+    channel: 'stable',
+    message: '',
+    finishedAt: null,
+    conflicts: [],
+    forbidden: [],
+  });
+  const ended = run('2026-12-28T10:00:00Z', 'stopped');
+  api.status.mockResolvedValue({
+    ...state,
+    status: run('2026-12-29T10:00:00Z', 'running'),
+    history: [ended],
+  });
+  render(<UpstreamSettings />);
+  await flush();
+  expect(screen.getByText('Earlier checks (1)')).toBeTruthy();
+  // It is the check shown above the list now.
+  api.status.mockResolvedValue({ ...state, status: ended, history: [ended] });
+  await flush(POLL_PROMPT_MS);
+  expect(screen.queryByText(/Earlier checks/)).toBeNull();
+});

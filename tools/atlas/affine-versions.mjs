@@ -25,9 +25,9 @@ export function compareVersions(a, b) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [dir, commit, current] = process.argv.slice(2);
+  const [dir, commit, label] = process.argv.slice(2);
   if (dir === 'compare') {
-    console.log(compareVersions(commit, current));
+    console.log(compareVersions(commit, label));
     process.exit(0);
   }
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
@@ -48,19 +48,26 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     .filter(parts)
     .sort((a, b) => compareVersions(b, a));
 
+  const withCommit = option => {
+    const names = git(
+      'for-each-ref',
+      `--${option}=${commit}`,
+      '--format=%(refname:lstrip=2)',
+      'refs/upstream-tags/'
+    ).split('\n');
+    return tags.filter(tag => names.includes(tag));
+  };
+  // One commit can have two names: v0.27.5 was v0.27.5-beta.11 before.
+  const same = withCommit('points-at');
+  const current = same[0] ?? label;
   // A canary commit has no version: compare with the newest one it contains.
-  const merged = git(
-    'for-each-ref',
-    '--merged=' + commit,
-    '--format=%(refname:lstrip=2)',
-    'refs/upstream-tags/'
-  ).split('\n');
-  const at = parts(current) ? current : tags.find(tag => merged.includes(tag));
+  const canary = !parts(current);
+  const at = canary ? withCommit('merged')[0] : current;
 
   const versions = [];
   for (const tag of tags) {
-    if (tag === current) continue;
-    const older = compareVersions(tag, at) < 0;
+    if (tag === current || same.includes(tag)) continue;
+    const older = compareVersions(tag, at) < 0 || (canary && tag === at);
     // The database only moves forward: from here on none fits.
     if (older && database('refs/upstream-tags/' + tag) !== database(commit))
       break;

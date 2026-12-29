@@ -10,7 +10,7 @@
 //   sync-status.mjs <report-dir> finish <state> <message>
 //       state: passed | promoted | up-to-date | stopped
 //   sync-status.mjs <report-dir> finish-if-running <message>
-//   sync-status.mjs <report-dir> offer <tag> <ref> <tip> <base> <tag in atlas> [one-way]
+//   sync-status.mjs <report-dir> offer <tag> <ref> <tip> <base> <tag in atlas> <newer|older> [one-way]
 //       (an AFFiNE passed: offer it. one-way: it changes the database, so there
 //       is no way back)
 //   sync-status.mjs <report-dir> offer-clear                (merged or up to date)
@@ -23,8 +23,6 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-
-import { compareVersions } from './affine-versions.mjs';
 
 const [dir, event, ...args] = process.argv.slice(2);
 const file = join(dir, 'status.json');
@@ -56,7 +54,7 @@ const lines = name => {
 
 const offerFile = join(dir, 'offer.json');
 if (event === 'offer') {
-  const [tag, ref, tip, base, from, oneWay] = args;
+  const [tag, ref, tip, base, from, way, oneWay] = args;
   const channel = read()?.channel ?? 'stable';
   const offer = {
     tag,
@@ -66,7 +64,7 @@ if (event === 'offer') {
     channel,
     checkedAt: now,
     from,
-    older: compareVersions(tag, from) < 0,
+    older: way === 'older',
     oneWay: oneWay === 'one-way',
   };
   const temp = offerFile + '.' + process.pid;
@@ -85,6 +83,9 @@ if (event !== 'start' && !status) process.exit(0);
 switch (event) {
   case 'start': {
     const [action, channel, base] = args;
+    // They are about the run before this one.
+    for (const name of ['conflicts.txt', 'forbidden.txt'])
+      rmSync(join(dir, name), { force: true });
     status = {
       action,
       channel,

@@ -51,7 +51,18 @@ chmod +x "$fixture/bin/notify-send"
 if ATLAS_NO_NOTIFY=0 tools/atlas/update-and-publish.sh v0.28.1 "$approved"; then exit 1; fi
 grep -Fq 'AFFiNE v0.28.1 was not merged' .atlas-sync/notified
 rm "$fixture/bin/notify-send"
+# The panel says so too, and does not offer again what can no longer be merged.
+test "$(status 's.state + " " + s.tag')" = 'stopped v0.28.1'
+status s.message | grep -Fq 'atlas changed after AFFiNE v0.28.1 was checked'
+test ! -f .atlas-sync/offer.json
 git reset -q --hard "$base"
+ATLAS_SYNC_CHANNEL=stable tools/atlas/upstream-sync.sh dry-run
+# On another branch the offer stays good.
+git switch -qc elsewhere && git commit -q --allow-empty -m elsewhere
+if tools/atlas/update-and-publish.sh v0.28.1 "$approved"; then exit 1; fi
+status s.message | grep -Fq 'Switch to atlas'
+test -f .atlas-sync/offer.json
+git switch -q atlas
 git update-ref refs/upstream-tags/v0.28.1 release
 if tools/atlas/update-and-publish.sh v0.28.1 "$approved"; then exit 1; fi
 test "$(git rev-parse HEAD)" = "$base"

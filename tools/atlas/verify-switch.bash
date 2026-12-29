@@ -40,10 +40,45 @@ test "$(versions 'v.versions.map(x => x.tag + (x.older ? "-" : "+")).join()')" =
   'v0.30.0+,v0.29.0+,v0.29.0-beta.2+,v0.28.1-,v0.28.0-'
 test "$(cat .atlas-sync/status.json)" = "$seen"
 test "$(git rev-parse HEAD)" = "$before"
+# One commit with two names: the release is not a newer version than its last beta.
+git update-ref refs/upstream-tags/v0.29.0 refs/upstream-tags/v0.29.0-beta.1
+git update-ref -d refs/upstream-tags/v0.29.0-beta.2
+tools/atlas/upstream-sync.sh versions
+test "$(versions '[v.current, ...v.versions.map(x => x.tag)].join()')" = \
+  v0.29.0,v0.30.0,v0.28.1,v0.28.0
+git update-ref refs/upstream-tags/v0.29.0-beta.2 release~2
+git update-ref refs/upstream-tags/v0.29.0 release^
+# The look fetches. What git cleans up after that must not keep the lock.
+git init -q --bare "$fixture/.atlas-sync/bare.git"
+git push -q "$fixture/.atlas-sync/bare.git" release^{commit}:refs/tags/v0.31.0
+git remote add upstream https://github.com/toeverything/AFFiNE.git
+git config url."$fixture/.atlas-sync/bare.git".insteadOf https://github.com/toeverything/AFFiNE.git
+real=$(command -v git)
+cat > "$fixture/bin/git" <<STUB
+#!/bin/sh
+case "\$*" in
+  'remote get-url upstream') echo https://github.com/toeverything/AFFiNE.git ;;
+  *' fetch '*) sleep 20 >/dev/null 2>&1 & exec $real "\$@" ;;
+  *) exec $real "\$@" ;;
+esac
+STUB
+chmod +x "$fixture/bin/git"
+ATLAS_SYNC_NO_FETCH=0 tools/atlas/upstream-sync.sh versions
+rm "$fixture/bin/git" && hash -r
+test "$(versions 'v.versions[0].tag')" = v0.31.0
+flock -n .atlas-sync/sync.lock true
+git update-ref -d refs/upstream-tags/v0.31.0
 
 # Downgrade: v0.28.1 passes, is offered, and is merged only after the approval.
 pick v0.28.1
 test "$(offer '[o.tag, o.from, o.older, o.oneWay].join()')" = v0.28.1,v0.29.0-beta.1,true,false
+# A power cut left two scratch copies. The next run removes them.
+git worktree add -q --detach .atlas-sync/check.powercut/tree
+git worktree lock .atlas-sync/check.powercut/tree
+mkdir -p .atlas-sync/check.halfmade/tree
+pick v0.28.1
+test -z "$(ls -d .atlas-sync/check.* 2>/dev/null)"
+test "$(git worktree list --porcelain | grep -c '^worktree ')" = 1
 test "$(git rev-parse HEAD)" = "$before" && test -f release-two.txt
 number=$(node -p 'require("./package.json").version')
 rm -f releases/.published
@@ -99,3 +134,11 @@ for step in 'v0.29.0 2' 'v0.30.0 3'; do
 done
 test -f release-three.txt
 test -z "$(git status --porcelain)"
+
+# Atlas has a canary commit after v0.30.0: that version is a step back.
+git switch -q release && echo canary > canary.txt
+git add . && git commit -qm canary && git switch -q atlas
+tools/atlas/upstream-sync.sh auto release
+test "$(versions 'v.versions[0].tag + v.versions[0].older')" = v0.30.0true
+pick v0.30.0
+test "$(offer '[o.tag, o.older].join()')" = v0.30.0,true

@@ -137,6 +137,26 @@ They cost more to change than they hurt. Reopen one if it bothers you.
 - **SH36 Full** The persistent save warning blocked dialog controls on a short screen.
 - **CA26 Mouse** Deleting a new mind map immediately also undid its creation in a single undo step.
 
+## Fixed in the sweep of the upgrade and downgrade pipelines
+
+On `sweep/updates`, with the real AFFiNE versions v0.27.5-beta.3 to v0.27.6-beta.0 in a throwaway copy. Each line has a test that fails on the old code. High: an upgrade or downgrade is impossible.
+
+| Row | What went wrong                                                                                                                                                          | How bad |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| DE5 | A merged version that does not build could not be left: "Downgrade" was grey, the script refused each other version, and a commit that repairs the build was refused too | high    |
+| DE4 | AFFiNE's generated Android files have spaces at line ends. Each version that changes them stopped with "Stopped unexpectedly (exit 2)"                                   | high    |
+| DE4 | AFFiNE changes the version of its own crates almost every month, on the line next to a crate that Atlas removed: each time a conflict in `Cargo.toml` for a person       | medium  |
+| DE4 | The panel named "shared native references" as the reason and listed no file, when the reason was a conflict                                                              | medium  |
+| DE4 | A run that stopped early listed the conflicts of the run before it                                                                                                       | medium  |
+| DE4 | "Upgrade" or "Downgrade" while Atlas looked for versions did nothing and said nothing. Git's own cleanup after the look kept the lock for minutes more                   | medium  |
+| DE4 | After a commit on `atlas` the offer stayed, and "Upgrade now" did nothing in the app                                                                                     | medium  |
+| DE4 | A release with the same commit as its last beta (v0.27.5 and v0.27.5-beta.11) was announced as new, and "Upgrade" only said "Already up to date", at each start          | medium  |
+| DE4 | A changed script or licence in AFFiNE's `package.json` stopped with "Stopped unexpectedly" and no reason                                                                 | low     |
+| DE4 | After a power cut the scratch copy stayed for ever, with gigabytes of packages                                                                                           | medium  |
+| DE4 | The connection broke after GitHub had published the release: each retry failed, and the app said for ever "Merged but not published". The same after a release by hand   | medium  |
+| DE4 | "Earlier checks" left one out while a check ran and after a power cut                                                                                                    | low     |
+| DE5 | From a canary commit back to the release before it: called "Upgrade" (only by hand, the app never takes canary)                                                          | low     |
+
 ## Fixed in the sweep of 29 December
 
 Second pass over two devices, Todos and Habits, on `sweep/dec29`. Each line has a test that fails on the old code. High: data can be lost.

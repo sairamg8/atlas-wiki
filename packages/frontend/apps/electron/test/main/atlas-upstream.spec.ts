@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 
 import {
+  atlasUpstreamHandlers,
   lookForVersions,
   readUpstreamStatus,
   repoRoot,
@@ -26,7 +27,9 @@ import {
 function repo() {
   const root = mkdtempSync(join(tmpdir(), 'atlas-upstream-'));
   mkdirSync(join(root, 'tools/atlas'), { recursive: true });
-  writeFileSync(join(root, 'tools/atlas/upstream-sync.sh'), '', { mode: 0o755 });
+  writeFileSync(join(root, 'tools/atlas/upstream-sync.sh'), '', {
+    mode: 0o755,
+  });
   return root;
 }
 
@@ -270,4 +273,39 @@ it('saves the followed AFFiNE line and drops an offer from the other line', asyn
   await expect(setFollowedChannel('canary' as never, root)).rejects.toThrow(
     'Unknown channel'
   );
+});
+
+it('starts a dry run and an update after a look that still runs', async () => {
+  const root = repo();
+  mkdirSync(join(root, '.atlas-sync'));
+  const ran = join(root, '.atlas-sync/ran');
+  const locked = (name: string) => `#!/bin/bash
+exec 9>.atlas-sync/sync.lock
+flock -n 9 || { echo 'Another upstream check is active' >&2; exit 1; }
+[ "$1" != versions ] || sleep 0.5
+echo "${name} $1" >> .atlas-sync/ran
+`;
+  for (const name of ['upstream-sync', 'update-and-publish'])
+    writeFileSync(join(root, `tools/atlas/${name}.sh`), locked(name), {
+      mode: 0o755,
+    });
+  vi.stubGlobal('__ATLAS_REPO_ROOT__', root);
+  const { look, dryRun, update } = atlasUpstreamHandlers;
+  // Two tabs may look at the same time.
+  const looks = Promise.all([look(null as never), look(null as never)]);
+  await dryRun(null as never, 'v1.0.0');
+  await looks;
+  const lines = () => readFileSync(ran, 'utf8').trim().split('\n');
+  await vi.waitFor(() =>
+    expect(lines()).toEqual(['upstream-sync versions', 'upstream-sync dry-run'])
+  );
+  const offer = { tag: 'v1.0.0', tip: 'aaa', channel: 'stable' };
+  writeFileSync(join(root, '.atlas-sync/offer.json'), JSON.stringify(offer));
+  const again = look(null as never);
+  await update(null as never, offer);
+  await again;
+  await vi.waitFor(() =>
+    expect(lines().at(-1)).toBe('update-and-publish v1.0.0')
+  );
+  vi.unstubAllGlobals();
 });

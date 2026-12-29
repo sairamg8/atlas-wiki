@@ -26,8 +26,10 @@ guards() {
       "$tools/forbidden-allow.txt" "$report/matches" >> "$report/forbidden.txt"
   done < "$tools/forbidden.txt"
   [[ ! -s "$report/forbidden.txt" ]] || fail "See $report/forbidden.txt"
-  node "$tools/brand.mjs" --check
-  git diff --check "$base"
+  node "$tools/brand.mjs" --check || fail 'Another product name is left. Run node tools/atlas/brand.mjs'
+  # Only conflict markers. AFFiNE's generated files have spaces at line ends.
+  git -c core.whitespace=-trailing-space,-space-before-tab diff --check "$base" ||
+    fail 'Conflict markers are left in a file'
 }
 check() {
   local name=$1

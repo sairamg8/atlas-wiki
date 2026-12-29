@@ -190,7 +190,7 @@ export function UpstreamSettings() {
         <AffineVersion
           list={versions}
           followed={followed}
-          disabled={running || unpublished}
+          disabled={running}
           onStart={tag => {
             start(tag).catch(console.error);
           }}
@@ -246,7 +246,11 @@ export function UpstreamSettings() {
             {error ? (
               <div className={styles.textColor.failed}>{error}</div>
             ) : null}
-            <History runs={history.slice(1, 6)} />
+            <History
+              runs={history
+                .filter(item => item.startedAt !== run?.startedAt)
+                .slice(0, 5)}
+            />
           </>
         }
       >

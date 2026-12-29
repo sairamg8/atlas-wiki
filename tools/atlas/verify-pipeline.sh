@@ -85,6 +85,14 @@ echo 'AFFiNE license' > LICENSE
 echo base > preserve.txt
 echo base > Cargo.lock
 echo 'base'> shared.txt
+crates() {
+  printf '[workspace]\nmembers = [\n'
+  [[ $2 != all ]] || printf '  "./packages/common/native",\n'
+  printf '  "./packages/frontend/native",\n]\n\n[workspace.dependencies]\n'
+  [[ $2 != all ]] || printf 'affine_common = { path = "./packages/common/native" }\n'
+  printf 'affine_doc_loader = "%s"\n' "$1"
+}
+crates 0.5.0 all > Cargo.toml
 git add . && git commit -qm base
 git branch upstream-fixture
 set_version 1.0.0 AGPL-3.0-only
@@ -95,6 +103,7 @@ echo 'Atlas AGPL-3.0-only license' > LICENSE
 git rm -q preserve.txt
 echo 'local'> shared.txt
 echo 'without the server' > Cargo.lock
+crates 0.5.0 ours > Cargo.toml
 git commit -qam local
 base=$(git rev-parse HEAD)
 git switch -q upstream-fixture
@@ -105,6 +114,7 @@ echo "const added = 'AFFiNE is new here';" > packages/frontend/core/src/added.ts
 echo 'New AFFiNE front page' > README.md
 echo 'New AFFiNE license' > LICENSE
 echo 'new versions' > Cargo.lock
+crates 0.5.2 all > Cargo.toml
 mkdir -p packages/common/native/src
 echo 'unwanted' > packages/common/native/src/lib.rs
 mkdir -p packages/frontend/core/src/blocksuite/ai

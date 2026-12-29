@@ -39,6 +39,7 @@ database could not open the notes, so the script refuses it.
 
 When the dry run passes, it writes `.atlas-sync/offer.json` and the app asks one
 last time. When it does not, the app shows the reason and nothing has changed.
+A commit on `atlas` after the dry run ends the offer: choose the version again.
 
 A switch merges against the AFFiNE version that is in `atlas` now, so it works in
 both directions, and the result always gets a higher Atlas version. Conflicts that
@@ -54,7 +55,9 @@ to another commit, nothing is merged and the app says so. It runs `tools/atlas/u
 packages and builds the native module of the merged commit. Installed apps then update
 themselves. Each phase shows live in Settings → About; a failure sends a
 notification and leaves `atlas` merged but unpublished (see
-`.atlas-sync/release.log`). Update refuses to start while the checkout has
+`.atlas-sync/release.log`). Then there are three ways on: **Build and publish
+again**, the same after a commit on `atlas` that repairs the build, or another
+version from the list. Update refuses to start while the checkout has
 uncommitted edits.
 
 The panel and the prompt exist only in the desktop app on the computer that
@@ -121,6 +124,7 @@ each merge, so a text that AFFiNE adds or changes gets the Atlas name by itself:
   complete rename of the code gave 360 conflicts in a simulated four-month update,
   the rename of visible text none (`bug-hunt-2026-12-23/PIPELINE.md`).
 - `README.md`, `SECURITY.md` and `CHANGELOG.md` always stay ours.
+- The lines of the removed native crates stay out of `Cargo.toml` in the same way.
 
 For another new name change `displayName`, add the old one to `previousNames` and
 run `brand.mjs`. The package name, the data folder, the Drive folder, the URL scheme

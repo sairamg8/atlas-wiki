@@ -275,19 +275,27 @@ export function startPublish(
 
 const LOOK_EVERY_MS = 6 * 60 * 60 * 1000;
 let lookedAt = -Infinity;
+let looking: Promise<void> | undefined;
+/** A look holds the lock of the scripts for seconds: they would stop at once. */
+const lookEnds = () => looking?.catch(() => undefined);
 
 export const atlasUpstreamHandlers = {
   status: async () => readUpstreamStatus(),
   /** `regular`: every tab asks after its start; one look in six hours is enough. */
   look: async (_event, regular?: boolean) => {
     if (regular && Date.now() - lookedAt < LOOK_EVERY_MS) return;
-    await lookForVersions();
+    looking ??= lookForVersions().finally(() => {
+      looking = undefined;
+    });
+    await looking;
     lookedAt = Date.now();
   },
   dryRun: async (_event, tag: string) => {
+    await lookEnds();
     startDryRun(tag);
   },
   update: async (_event, approved: ApprovedRelease) => {
+    await lookEnds();
     startUpdate(approved);
   },
   publish: async () => startPublish(),

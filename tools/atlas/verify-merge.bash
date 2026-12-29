@@ -25,6 +25,7 @@ grep -Fxq 'Atlas front page' README.md
 grep -Fxq 'Atlas AGPL-3.0-only license' LICENSE
 grep -Fq '"license": "AGPL-3.0-only"' package.json
 test "$(cat Cargo.lock)" = $'new versions\nfetched'
+test "$(cat Cargo.toml)" = "$(crates 0.5.2 ours)"
 test ! -f packages/frontend/core/src/blocksuite/ai/test.ts
 test ! -f packages/frontend/core/public/fonts/Satoshi-Regular.woff2
 test ! -e blocksuite/docs-site
@@ -56,7 +57,12 @@ base=$(git rev-parse HEAD)
 git switch -q upstream-fixture
 echo upstream > shared.txt
 git commit -qam conflict
+# A conflict in Cargo.toml still shows the removed crate on AFFiNE's side.
+git switch -q native-upstream && git merge -q --no-edit upstream-fixture > /dev/null
 git switch -q atlas
+if tools/atlas/upstream-sync.sh auto native-upstream; then exit 1; fi
+test "$(status 's.conflicts.join()')" = shared.txt
+status s.message | grep -Fq 'Review conflicts'
 if tools/atlas/upstream-sync.sh auto upstream-fixture; then exit 1; fi
 test "$(git rev-parse HEAD)" = "$base"
 test "$(cat shared.txt)" = local
@@ -77,6 +83,22 @@ git add . && git commit -qm identity
 git switch -q atlas
 if tools/atlas/upstream-sync.sh auto identity; then exit 1; fi
 test "$(git rev-parse HEAD)" = "$base"
+# The files of the runs before are not shown as the reason.
+test "$(status '[...s.conflicts, ...s.forbidden].length')" = 0
+git switch -qc scripts atlas
+printf '{\n  "version": "1.0.1",\n  "license": "AGPL-3.0-only",\n  "scripts": { "typecheck": "true" }\n}\n' > package.json
+git commit -qam scripts && git switch -q atlas
+if tools/atlas/upstream-sync.sh auto scripts; then exit 1; fi
+status s.message | grep -Fq 'Review script typecheck in package.json'
+# AFFiNE's generated files have spaces at line ends. Conflict markers do stop.
+git switch -qc generated atlas
+printf 'generated  \n\n' > generated.kt
+git add generated.kt && git commit -qm generated && git switch -q atlas
+tools/atlas/upstream-sync.sh dry-run generated
+git switch -q generated && printf '<<<<<<< ours\n' >> generated.kt && git commit -qam marker
+git switch -q atlas
+if tools/atlas/upstream-sync.sh dry-run generated; then exit 1; fi
+status s.message | grep -Fq 'Conflict markers'
 
 # Exercise a future rename without changing the actual product.
 echo '{"displayName":"Next Name","previousNames":["AFFiNE","Tessera Atlas","Atlas Wiki"]}' > tools/atlas/brand.json

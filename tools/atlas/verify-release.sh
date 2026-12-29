@@ -173,8 +173,20 @@ chmod +x "$fixture/bin/gh"
 test "$(command -v gh)" = "$fixture/bin/gh"
 reject env INTERRUPT=1 node tools/atlas/publish-release.mjs
 test ! -e "$CALLS.draft.ready"
+# Two updates wait: one for the AFFiNE in this commit, one for another AFFiNE.
+other=$(git commit-tree HEAD^{tree} -m other)
+echo "{\"tip\":\"$other\"}" > .atlas-sync/unpublished.json
 node tools/atlas/publish-release.mjs
 test -e "$CALLS.draft.ready"
+test -f .atlas-sync/unpublished.json
+# The answer of GitHub to the last step was lost, so the same release runs again.
+echo "{\"tip\":\"$(git rev-parse HEAD)\"}" > .atlas-sync/unpublished.json
+node -e 'const fs=require("fs"), f=process.env.CALLS+".draft", d=JSON.parse(fs.readFileSync(f)); d.isDraft=false; fs.writeFileSync(f, JSON.stringify(d))'
+node tools/atlas/publish-release.mjs
+test ! -f .atlas-sync/unpublished.json
+# A published release that lacks a file is never touched.
+node -e 'const fs=require("fs"), f=process.env.CALLS+".draft", d=JSON.parse(fs.readFileSync(f)); d.assets.pop(); fs.writeFileSync(f, JSON.stringify(d))'
+reject node tools/atlas/publish-release.mjs
 node -e 'const fs=require("fs"), f="releases/latest.json", data=JSON.parse(fs.readFileSync(f)); data.signature="AAAA"; fs.writeFileSync(f, JSON.stringify(data))'
 (cd releases && sha256sum Atlas* latest.json > SHA256SUMS.txt)
 reject "${publish[@]}"

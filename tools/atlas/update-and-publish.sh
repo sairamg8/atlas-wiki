@@ -35,8 +35,8 @@ notify() {
   fi
 }
 
-# A merged release that still has to be published. It stays after a failed build,
-# and the daily check does not touch it.
+# A merged release that still has to be published. It stays after a failed build
+# until that one, or another version merged after it, is published.
 unpublished=$report/unpublished.json
 offer=$report/offer.json
 [[ ${1:-} != --publish ]] || offer=$unpublished
@@ -47,10 +47,6 @@ ref=$(field ref)
 channel=$(field channel)
 tip=$(field tip)
 base=$(field base)
-if [[ ${1:-} != --publish && -f $unpublished ]]; then
-  echo 'A merged release is still waiting for publication' >&2
-  exit 1
-fi
 if [[ ${1:-} != --publish ]]; then
   if [[ $# -gt 0 && ( ${1:-} != "$tag" || ${2:-} != "$tip" ) ]]; then
     echo "Approved AFFiNE ${1:-} (${2:-}), but $tag ($tip) is on offer" >&2
@@ -61,9 +57,19 @@ if [[ ${1:-} != --publish ]]; then
   # 1. Merge, with all checks. Tags are already fetched by the dry run. The
   # merge removes the offer.
   [[ $(git rev-parse HEAD) == "$base" ]] || {
-    echo 'Checkout changed since approval' >&2
-    notify "AFFiNE $tag was not merged" \
-      'The checkout is not at the atlas commit that was checked. Switch to atlas and press Check now in Settings > About > AFFiNE updates'
+    why='The checkout is not on atlas. Switch to atlas and try again'
+    if [[ $(git rev-parse refs/heads/atlas) != "$base" ]]; then
+      why="atlas changed after AFFiNE $tag was checked. Choose the version again"
+      sstat offer-clear
+    fi
+    echo "$why" >&2
+    notify "AFFiNE $tag was not merged" "$why"
+    exec 9>"$report/sync.lock"
+    if flock -n 9; then
+      sstat start auto "$channel" "$base"
+      sstat target "$tag" "$tip"
+      sstat finish stopped "$why"
+    fi
     exit 1
   }
   approved=$(cat "$offer")
@@ -79,10 +85,11 @@ fi
 # 2. Build and publish. Hold the sync lock so no dry run replaces this status.
 version=$(node -p 'require("./package.json").version')
 started=0
+failure="Atlas Wiki $version was merged but not published. See .atlas-sync/release.log"
 # On EXIT, so that a shutdown or a kill is reported too.
 report_failure() {
   [[ -f $unpublished ]] || return 0
-  [[ $started == 0 ]] || sstat finish stopped "Atlas Wiki $version was merged but not published. See .atlas-sync/release.log"
+  [[ $started == 0 ]] || sstat finish stopped "$failure"
   notify "Atlas Wiki $version was not published" "Settings > About > AFFiNE updates can build it again"
 }
 trap report_failure EXIT
@@ -90,17 +97,21 @@ trap report_failure EXIT
 exec 9>"$report/sync.lock"
 flock -w 7200 9 || { echo 'Another upstream check is active' >&2; exit 1; }
 merged=$(git rev-parse HEAD)
+# The approved merge, and maybe commits after it that make it build.
 check_merge() {
+  local since
+  since=$(git log --first-parent --format=%P "$base..HEAD")
   if [[ $(git branch --show-current) != atlas || $(git rev-parse HEAD) != "$merged" ||
-        $(git show -s --format=%P HEAD) != "$base $tip" ]]; then
-    echo "Refusing to publish a checkout other than the approved AFFiNE merge" >&2
+        $'\n'$since$'\n' != *$'\n'"$base $tip"$'\n'* ]]; then
+    failure="Not published: the checkout is not atlas with the merged AFFiNE $tag"
+    echo "$failure" >&2
     exit 1
   fi
 }
-check_merge
 sstat start release "$channel" "$merged"
 sstat target "$tag" "$tip"
 started=1
+check_merge
 sstat step build
 if [[ -f "$report/draft-v$version.json" ]]; then
   # A rebuild changes signed bytes. Resume only the original checked files.
@@ -113,6 +124,6 @@ sstat step verify
 check_merge
 sstat step publish
 npm run release:publish >> "$report/release.log" 2>&1
-rm "$unpublished"
+rm -f "$unpublished"
 sstat finish promoted "Atlas Wiki $version with AFFiNE $tag is published. Your devices update within six hours."
 notify "Atlas Wiki $version is published" "Built from AFFiNE $tag. Your devices update by themselves."

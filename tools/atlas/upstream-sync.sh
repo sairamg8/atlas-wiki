@@ -77,7 +77,8 @@ if [[ ${ATLAS_SYNC_NO_FETCH:-0} != 1 ]]; then
     spec='+refs/tags/v*:refs/upstream-tags/v*'
   fi
   sstat step fetch
-  timeout 180 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=45 fetch -q --no-tags upstream "$spec" ||
+  # Git may clean up in the background after this. It must not keep the lock.
+  timeout 180 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=45 fetch -q --no-tags upstream "$spec" 9>&- ||
     fail "Fetch failed or timed out. No local revision will be promoted"
   # Daily canary build tags (v2026.12.16-canary.905) are never a target here.
   git for-each-ref --format='delete %(refname)' 'refs/upstream-tags/*-canary.*' |
@@ -154,7 +155,11 @@ if ! git diff --quiet "$from" "$tip" -- "${database[@]}"; then
   one_way=one-way
 fi
 [[ $action == dry-run ]] || clean_atlas
-: > "$report/conflicts.txt"
+# A power cut leaves its scratch copy behind, with gigabytes of packages.
+for left in "$report"/check.*/; do
+  [[ ! -f "$left/tree/.git" ]] || git worktree remove -f -f "$left/tree" || true
+  rm -rf -- "$left"
+done
 temp=$(mktemp -d "$report/check.XXXXXXXX")
 candidate="$temp/tree"
 cleanup() {
@@ -180,18 +185,21 @@ if [[ $switches == *$'\n'* ]]; then
   before=${switches#*$'\n'}
   node "$tools/reuse-merges.mjs" "$last" "${before%%$'\n'*}^2" "$tip"
 fi
-node "$tools/resolve-overlays.mjs"
-guard_native
+node "$tools/resolve-overlays.mjs" 2> "$report/overlays.log" ||
+  fail "$(sed -n '/^Error: /{s///p;q}' "$report/overlays.log"). See $report/overlays.log"
 git diff --name-only --diff-filter=U > "$report/conflicts.txt"
+# Before the other checks: a file in conflict still holds AFFiNE's side.
+grep -Fxvq Cargo.lock "$report/conflicts.txt" &&
+  fail "Review conflicts in $report/conflicts.txt"
+guard_native
 # AFFiNE changes the lock file for its server too, which is removed here. Take
 # AFFiNE's versions and let cargo drop what no crate of ours needs.
-if [[ $(< "$report/conflicts.txt") == Cargo.lock ]]; then
+if [[ -s "$report/conflicts.txt" ]]; then
   git checkout --theirs -- Cargo.lock
   check cargo-lock env PATH="$PATH:$HOME/.cargo/bin" cargo fetch
   git add -- Cargo.lock
   : > "$report/conflicts.txt"
 fi
-[[ ! -s "$report/conflicts.txt" ]] || fail "Review conflicts in $report/conflicts.txt"
 # An upstream change must not be able to remove its own checks or change identity.
 git diff --quiet "$base" -- tools/atlas .husky .yarnrc.yml .keys .env.local 'scripts/atlas-release*.mjs' \
   packages/frontend/apps/android/App/app/build.gradle packages/frontend/apps/android/capacitor.config.ts \
@@ -226,7 +234,9 @@ git diff --quiet && [[ $(git write-tree) == "$verified" ]] || fail "Candidate ch
 git diff --stat "$base" > "$report/changes.txt"
 if [[ $action == dry-run ]]; then
   # An AFFiNE that passed every check: the app offers it.
-  [[ $offers == 0 ]] || sstat offer "$label" "$ref" "$tip" "$base" "$from_label" $one_way
+  way=newer
+  ! is_older || way=older
+  [[ $offers == 0 ]] || sstat offer "$label" "$ref" "$tip" "$base" "$from_label" $way $one_way
   sstat finish passed "Dry run passed with AFFiNE $label; atlas unchanged"
   echo 'Dry run passed; atlas unchanged'
   exit 0
@@ -240,7 +250,7 @@ if [[ $action == merge ]]; then
   sstat finish passed "Review branch upstream-sync/${tip:0:12}"
   echo "Review upstream-sync/${tip:0:12}"
 else
-  git merge --ff-only "$result"
+  git merge --ff-only "$result" 9>&-
   sstat offer-clear
   node "$tools/affine-versions.mjs" "$report" "$tip" "$label"
   sstat finish promoted "Updated atlas to AFFiNE $label (${result:0:12}). Nothing pushed."
