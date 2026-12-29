@@ -222,13 +222,12 @@ export class DocSyncPeer {
   private readonly remoteDeletedDocs = new Set<string>();
 
   private eligible(docId: string) {
-    if (
-      this.options.isDeleted?.(docId) ||
-      (docId !== this.local.spaceId && this.remoteDeletedDocs.has(docId))
-    ) {
+    if (this.options.isDeleted?.(docId)) return false;
+    const state = this.workspaceState$.value;
+    // Atlas: apart from the line above, which AFFiNE changes in 0.27.6.
+    if (docId !== this.local.spaceId && this.remoteDeletedDocs.has(docId)) {
       return false;
     }
-    const state = this.workspaceState$.value;
     return (
       !this.remote.workspaceStateScope ||
       docId === this.local.spaceId ||

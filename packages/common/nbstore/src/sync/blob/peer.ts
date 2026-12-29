@@ -1,16 +1,12 @@
 import { filter, Observable, ReplaySubject, share, Subject } from 'rxjs';
 
-import type {
-  BlobRecord,
-  BlobSource,
-  BlobStorage,
-  ListedBlobRecord,
-} from '../../storage';
+import type { BlobRecord, BlobSource, BlobStorage } from '../../storage';
 import {
   isSourceScopedBlobStorage,
   OverCapacityError,
   OverSizeError,
 } from '../../storage';
+import type { ListedBlobRecord } from '../../storage/blob';
 import type { BlobSyncStorage } from '../../storage/blob-sync';
 import { MANUALLY_STOP, throwIfAborted } from '../../utils/throw-if-aborted';
 import { isDiskFull, whyNotSaved } from '../../utils/why-not-saved';
@@ -41,10 +37,14 @@ export const ADDED_HERE = 'added';
 /** Under this peer: when the user deleted a file for good while signed out. */
 export const DELETED_HERE = 'deleted';
 
+/** The browser, the desktop app and Android say it in their own words. */
+const NO_NETWORK =
+  /has not been established|failed to fetch|^no connection|^could not (reach|look up)/i;
+
 /** What people read on a file that did not arrive. */
 function inWords(error: unknown) {
   const message = whyNotSaved(error);
-  return /has not been established|failed to fetch/i.test(message)
+  return NO_NETWORK.test(message)
     ? 'No connection to Google Drive. The file comes once there is one.'
     : message;
 }
@@ -127,6 +127,22 @@ export class BlobSyncPeer {
     const marked = !!uploadedAt && !(addedAt && addedAt > uploadedAt);
     if (marked && this.knownFor === peer) this.knownUploaded.add(blobId);
     return marked;
+  }
+
+  /** Null for a file that still has to go up. */
+  private async uploadMark(blobId: string) {
+    if (await this.isMarkedUploaded(blobId)) return true;
+    // Without a mark this device would upload the file again after another
+    // device deleted it for good. A file added here goes to the remote first:
+    // the index may be older than such a delete.
+    if (
+      !this.remote.hasIndexedBlob?.(blobId) ||
+      (await this.addedHereAt(blobId))
+    ) {
+      return null;
+    }
+    await this.markUploaded(blobId);
+    return true;
   }
 
   private addedHereAt(blobId: string) {
@@ -315,7 +331,7 @@ export class BlobSyncPeer {
           throw err;
         }
         if (err instanceof OverCapacityError) {
-          // mark the remote storage as over capacity, this slows the upload loop down
+          // mark the remote storage as over capacity, this will stop the upload loop
           this.status.remoteOverCapacity();
           this.status.blobError(blob.key, 'Remote storage over capacity');
         } else if (err instanceof OverSizeError) {
@@ -325,6 +341,7 @@ export class BlobSyncPeer {
             blob.key,
             err instanceof Error ? err.message : String(err)
           );
+          if (NO_NETWORK.test(whyNotSaved(err))) this.forgetFailure(blob.key);
         }
         throw err;
       } finally {
@@ -336,6 +353,18 @@ export class BlobSyncPeer {
 
     this.uploadingPromise.set(blob.key, promise);
     return promise;
+  }
+
+  /**
+   * From 0.27.6 on AFFiNE waits up to five minutes before it tries a failed
+   * upload again. Without a network that is not the fault of the file: it has
+   * to go up as soon as there is one. Does nothing with an older AFFiNE.
+   */
+  private forgetFailure(blobId: string) {
+    const { uploadFailures } = this as unknown as {
+      uploadFailures?: Map<string, unknown>;
+    };
+    uploadFailures?.delete(blobId);
   }
 
   /**
@@ -369,11 +398,15 @@ export class BlobSyncPeer {
         // should never reach here
         console.warn('Blob full upload error, retry in 15s', err);
       }
-      // wait for 15s before next loop, and longer while the remote is full
+      // Atlas: longer while the remote is full.
       delay = this.status.overCapacity
         ? Math.min(delay * 2, FULL_REMOTE_MAX_DELAY)
         : UPLOAD_LOOP_DELAY;
-      await waitForRetry(delay, signal);
+      if (delay > UPLOAD_LOOP_DELAY) {
+        await waitForRetry(delay - UPLOAD_LOOP_DELAY, signal);
+      }
+      // wait for 15s before next loop
+      await waitForRetry(15000, signal);
       if (signal?.aborted) {
         await this.fetching;
         return;
@@ -420,19 +453,8 @@ export class BlobSyncPeer {
     const needUpload: string[] = [];
     for (const blob of localList) {
       throwIfAborted(signal);
-      let marked = await this.isMarkedUploaded(blob.key);
-      // Without a mark this device would upload the file again after another
-      // device deleted it for good. A file added here goes to the remote first:
-      // the index may be older than such a delete.
-      if (
-        !marked &&
-        this.remote.hasIndexedBlob?.(blob.key) &&
-        !(await this.addedHereAt(blob.key))
-      ) {
-        await this.markUploaded(blob.key);
-        marked = true;
-      }
-      if (!marked) {
+      const uploadedAt = await this.uploadMark(blob.key);
+      if (uploadedAt === null) {
         needUpload.push(blob.key);
       } else {
         // if the blob has uploaded, we clear its states flags here.
