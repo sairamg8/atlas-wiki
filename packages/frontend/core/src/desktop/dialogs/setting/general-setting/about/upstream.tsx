@@ -163,8 +163,14 @@ export function UpstreamSettings() {
     skip,
   } = useUpstreamRuns();
   const [looking, setLooking] = useState(false);
+  const [starting, setStarting] = useState(false);
   if (!available) return null;
-  const running = run?.state === 'running';
+  const running = run?.state === 'running' || starting;
+  // A look that still runs comes first, on a bad line for minutes.
+  const begin = (job: Promise<unknown>) => {
+    setStarting(true);
+    job.catch(console.error).finally(() => setStarting(false));
+  };
   const skipped = !!offer && notNow.includes(offer.tag);
   return (
     <SettingWrapper title="AFFiNE updates">
@@ -191,9 +197,7 @@ export function UpstreamSettings() {
           list={versions}
           followed={followed}
           disabled={running}
-          onStart={tag => {
-            start(tag).catch(console.error);
-          }}
+          onStart={tag => begin(start(tag))}
         />
       ) : null}
       {offer ? (
@@ -210,9 +214,7 @@ export function UpstreamSettings() {
             <Button
               variant="primary"
               disabled={running}
-              onClick={() => {
-                update(offer).catch(console.error);
-              }}
+              onClick={() => begin(update(offer))}
             >
               {offerText(offer).action}
             </Button>

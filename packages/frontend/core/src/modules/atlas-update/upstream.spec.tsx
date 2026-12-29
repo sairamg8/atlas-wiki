@@ -164,6 +164,30 @@ it('upgrades or downgrades to a chosen version, with the dry run first', async (
   expect(api.update).not.toHaveBeenCalled();
 });
 
+it.each([
+  ['Upgrade', api.dryRun],
+  ['Upgrade now', api.update],
+])('shows that "%s" waits for a running look', async (name, handler) => {
+  api.status.mockResolvedValue({
+    ...state,
+    versions: {
+      current: 'v0.29.0',
+      versions: [{ tag: 'v0.30.0', older: false }],
+    },
+  });
+  let started = () => {};
+  handler.mockReturnValueOnce(new Promise<void>(done => (started = done)));
+  render(<UpstreamSettings />);
+  await flush();
+  const button = screen.getByRole<HTMLButtonElement>('button', { name });
+  fireEvent.click(button);
+  await flush();
+  expect(button.disabled).toBe(true);
+  screen.getByText('Checking…');
+  await act(async () => started());
+  expect(button.disabled).toBe(false);
+});
+
 it('shows why it could not look for new versions', async () => {
   render(<UpstreamSettings />);
   await flush();

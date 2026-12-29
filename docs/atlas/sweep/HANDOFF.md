@@ -1,6 +1,6 @@
 # Upgrade and downgrade pipelines · December 29, 2026 · branch `sweep/updates`
 
-859/1,811 checks complete. 18 bugs fixed, all in [KNOWN-BUGS](../KNOWN-BUGS.md) under "Fixed in the sweep of the upgrade and downgrade pipelines".
+859/1,811 checks complete. 19 bugs fixed, all in [KNOWN-BUGS](../KNOWN-BUGS.md) under "Fixed in the sweep of the upgrade and downgrade pipelines".
 
 What ran, in a throwaway copy with the real AFFiNE history (nothing was published):
 
