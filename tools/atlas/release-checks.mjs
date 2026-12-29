@@ -38,6 +38,9 @@ export function releaseVersion(root) {
   return version;
 }
 
+export const versionCode = version =>
+  version.split('.').reduce((n, part) => n * 1000 + Number(part), 0);
+
 export function sha256(file) {
   const hash = createHash('sha256');
   const buffer = Buffer.allocUnsafe(1024 * 1024);
@@ -63,7 +66,8 @@ export const publicKey = createPublicKey({
   format: 'der',
 });
 
-export function readFeed(file, version) {
+/** Without `expected`: a feed of any version. */
+export function readFeed(file, expected) {
   const { payload, signature } = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (
     typeof payload !== 'string' ||
@@ -77,16 +81,20 @@ export function readFeed(file, version) {
   )
     throw new Error('Release signature verification failed');
   const feed = JSON.parse(payload);
-  if (feed.product !== 'com.tessera.atlas.app' || feed.version !== version)
+  const { version } = feed;
+  if (
+    feed.product !== 'com.tessera.atlas.app' ||
+    version !== (expected ?? version)
+  )
     throw new Error('Wrong product or release version');
-  const expected = {
+  const names = {
     apk: `Atlas-Wiki-${version}-android-arm64.apk`,
     rpm: `Atlas-Wiki-${version}-1.x86_64.rpm`,
     deb: `Atlas-Wiki_${version}_amd64.deb`,
   };
   if (
     Object.keys(feed.artifacts).length !== 3 ||
-    Object.entries(expected).some(
+    Object.entries(names).some(
       ([type, name]) => feed.artifacts[type]?.name !== name
     )
   )

@@ -44,7 +44,12 @@ export function UpdateSettings() {
             </span>
           }
         >
-          <Button disabled={back.busy} onClick={back.goBack}>
+          <Button
+            disabled={back.busy}
+            onClick={() => {
+              back.goBack().catch(console.error);
+            }}
+          >
             Go back…
           </Button>
         </SettingRow>

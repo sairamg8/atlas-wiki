@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Atlas Wiki (AFFiNE fork + Todos) release: one command, every artifact in <repo>/releases/.
+// Atlas Wiki release: one command, every artifact in <repo>/releases/.
 //
 //   npm run release                    desktop (deb + rpm) + Android APK + source tarball
 //   npm run release -- --parallel      overlap Linux packaging with Android on larger hosts
@@ -17,10 +17,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { writeReleaseFeed } from '../tools/atlas/feed.mjs';
+import { downloadRpm, newestRelease } from '../tools/atlas/public-release.mjs';
 import {
   lockRelease,
   releaseVersion,
   sha256,
+  versionCode,
 } from '../tools/atlas/release-checks.mjs';
 import {
   checkSigning,
@@ -130,11 +132,19 @@ console.log(
   `${NAME} ${version} -> ${OUT}${IN_BOX ? '  (running in box)' : ''}`
 );
 
+/** What people have now. Only a full release can be published. */
+const full = doDesktop && doAndroid;
+const before = full ? newestRelease(LOGS) : undefined;
+if (before && versionCode(before.version) >= versionCode(version))
+  throw new Error(
+    `Atlas ${before.version} is public already. Raise the version first: node tools/atlas/version.mjs patch`
+  );
+
 const made = [];
 if (doAndroid) await run('host', 'check-signing', signingCommand);
 
 if (!skipWeb || doAndroid) {
-  // An AFFiNE update can bring other packages, templates and Rust code. Only
+  // The packages, templates and Rust code may have changed. Only
   // the box has the tools for the native module (cmake, clang).
   await prepareDependencies(ROOT, () =>
     run(
@@ -157,6 +167,20 @@ if (!skipWeb || doAndroid) {
       `${NODE} && cd packages/frontend/native && CARGO_TARGET_DIR=../../../target cargo build --locked --release --target x86_64-unknown-linux-gnu -p affine_native --lib && cp ../../../target/x86_64-unknown-linux-gnu/release/libaffine_native.so affine.linux-x64-gnu.node`
     );
   }
+}
+
+const tested = path.join(ROOT, 'node_modules/.cache/atlas-release-tests');
+if (
+  full &&
+  !(fs.existsSync(tested) && fs.readFileSync(tested, 'utf8') === revision)
+) {
+  await run(
+    'box',
+    'tests',
+    `${NODE} && VITEST_MAX_WORKERS=2 tools/atlas/all-tests.sh`
+  );
+  fs.mkdirSync(path.dirname(tested), { recursive: true });
+  fs.writeFileSync(tested, revision);
 }
 
 if (doDesktop) {
@@ -222,6 +246,15 @@ async function makeLinux(make) {
     'verify-deb',
     `test "$(dpkg-deb --show --showformat='\${Package} \${Version} \${Architecture}' ${q(deb)})" = 'atlas-wiki ${version} amd64'`
   );
+  // The real app, with the data of the version that people have now, and back again.
+  const earlier = before ? [downloadRpm(before, LOGS)] : [];
+  await run(
+    'host',
+    'app-check',
+    `${NODE}
+    screen() { if command -v xvfb-run > /dev/null; then xvfb-run -a -s '-screen 0 1400x900x24' "$@"; else "$@"; fi; }
+    screen node tools/atlas/app-check/run.mjs ${[...earlier, rpm, ...earlier].map(q).join(' ')}`
+  );
   made.push(
     collect(OUT, rpm, `${NAME}-${version}-1.x86_64.rpm`),
     collect(OUT, deb, `${NAME}_${version}_amd64.deb`)
@@ -282,7 +315,7 @@ if (
 )
   throw new Error('Source changed during build');
 made.sort();
-writeReleaseFeed(OUT, version, made, updateKey);
+writeReleaseFeed(OUT, version, made, updateKey, before?.version);
 made.push('latest.json');
 const sums =
   made.map(f => `${sha256(path.join(OUT, f))}  ${f}`).join('\n') + '\n';

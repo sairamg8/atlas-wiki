@@ -127,13 +127,14 @@ export async function startApp({ build, home, google, fresh = false }) {
       `--inspect=${mainPort}`,
       `--remote-debugging-port=${pagePort}`,
       `--log-net-log=${netLog}`,
-      '--no-sandbox',
+      // Chromium has no sandbox for root.
+      ...(process.getuid() ? [] : ['--no-sandbox']),
       '--no-proxy-server',
       '--password-store=basic',
       ...google.args,
       build,
     ],
-    { env, cwd: build, detached: true, stdio: 'ignore' }
+    { env, cwd: home, detached: true, stdio: 'ignore' }
   );
   let ended = false;
   const exit = new Promise(done => {
@@ -177,6 +178,7 @@ export async function startApp({ build, home, google, fresh = false }) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     return {
+      version: await main('return electron.app.getVersion();'),
       page,
       errors,
       home,

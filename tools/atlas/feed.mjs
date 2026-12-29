@@ -4,7 +4,8 @@ import { join } from 'node:path';
 
 import { publicKey, sha256 } from './release-checks.mjs';
 
-export function writeReleaseFeed(out, version, files, updateKey) {
+/** `previous`: the public version that this one was checked with, there and back. */
+export function writeReleaseFeed(out, version, files, updateKey, previous) {
   const artifacts = {};
   for (const name of files) {
     const platform = name.split('.').at(-1);
@@ -19,6 +20,7 @@ export function writeReleaseFeed(out, version, files, updateKey) {
   const payload = JSON.stringify({
     product: 'com.tessera.atlas.app',
     version,
+    previous,
     artifacts,
     sourceSha256: sha256(join(out, `Atlas-Wiki-${version}-source.tar.gz`)),
   });

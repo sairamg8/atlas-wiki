@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// Starts real builds of the desktop app, one after the other, with the same data:
+// Starts real versions of the desktop app, one after the other, with the same data:
 //
-//   yarn release:check <build> [<build> ...]
+//   node tools/atlas/app-check/run.mjs <version> [<version> ...]
 //
-// A build is a folder with dist/ and resources/ of the desktop app. With an older
-// build before and after the new one, this goes forward and back again. Each one
-// has to show every screen and everything written before, and a second device with
-// the first build has to get what was added. The first problem ends it.
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+// A version is an .rpm or .deb package, or a folder with dist/ and resources/ of the
+// desktop app. `old new old` goes forward and back again. Each one has to show every
+// screen and everything written before, and a second device with the first version
+// has to get what was added. The first problem ends it.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -22,21 +23,43 @@ import * as person from './person.mjs';
 const HOSTS =
   /^(.+\.googleapis\.com|github\.com|redirector\.gvt1\.com|127\.0\.0\.1)$/;
 
-const builds = process.argv.slice(2).map(path => resolve(path));
-if (!builds.length) throw new Error('Name at least one build');
-const versionOf = build =>
-  JSON.parse(readFileSync(join(build, 'package.json'), 'utf8')).version;
+const versions = process.argv.slice(2).map(path => resolve(path));
+if (!versions.length) throw new Error('Name at least one version of the app');
 
-const homes = mkdtempSync(join(tmpdir(), 'atlas-check-'));
+const work = mkdtempSync(join(tmpdir(), 'atlas-check-'));
 const google = await startGoogle();
 let running;
 let last;
 
+/** The app out of its package. */
+function unpack(path) {
+  if (!/\.(rpm|deb)$/.test(path)) return path;
+  const dir = join(work, 'unpacked', String(versions.indexOf(path)));
+  const app = () =>
+    readdirSync(dir, { recursive: true }).find(name =>
+      name.endsWith('resources/app.asar')
+    );
+  try {
+    return join(dir, app());
+  } catch {
+    // Not unpacked yet.
+  }
+  mkdirSync(dir, { recursive: true });
+  const command = path.endsWith('.deb')
+    ? 'dpkg-deb -x "$1" .'
+    : 'rpm2cpio "$1" | cpio -idm --quiet';
+  execFileSync('bash', ['-ec', `set -o pipefail; ${command}`, 'unpack', path], {
+    cwd: dir,
+  });
+  return join(dir, app());
+}
+
 /** Starts a device, does something and closes the app like a person. */
-async function use(name, build, fresh, work) {
-  const home = join(homes, name);
-  running = await startApp({ build, home, google, fresh });
-  await work(running.page);
+async function use(device, build, fresh, doSomething) {
+  const home = join(work, device);
+  running = await startApp({ build: unpack(build), home, google, fresh });
+  const { version } = running;
+  await doSomething(running.page, version);
   if (running.errors.length)
     throw new Error('Errors in the app: ' + running.errors.join(' | '));
   if (!(await running.quit())) throw new Error('The app did not close');
@@ -45,6 +68,7 @@ async function use(name, build, fresh, work) {
   );
   if (strangers.length) throw new Error('The app asked ' + strangers);
   running = undefined;
+  return version;
 }
 
 /** Waits until the device has exactly what the other one had. */
@@ -67,18 +91,18 @@ async function sameAsBefore(page) {
   });
 }
 
-async function step(name, work) {
+async function step(name, doIt) {
   const start = Date.now();
-  await work();
-  console.log(`ok ${name} (${Math.round((Date.now() - start) / 1000)} s)`);
+  const version = await doIt();
+  const seconds = Math.round((Date.now() - start) / 1000);
+  console.log(`ok ${name} (Atlas ${version}, ${seconds} s)`);
 }
 
 try {
-  for (const [index, build] of builds.entries()) {
-    const version = versionOf(build);
-    const mark = `${index + 1} in ${version}`;
-    await step(`${mark}: data and screens`, () =>
-      use('first', build, index === 0, async page => {
+  for (const [index, build] of versions.entries()) {
+    const n = index + 1;
+    await step(`${n}: data and screens`, () =>
+      use('first', build, index === 0, async (page, version) => {
         if (index === 0) {
           await person.signIn(page);
           await person.createWorkspace(page, 'Work');
@@ -88,14 +112,14 @@ try {
           await person.ready(page);
           await sameAsBefore(page);
         }
-        await person.writeDoc(page, 'Doc ' + mark, 'Written ' + mark);
-        await person.addTodo(page, 'Todo ' + mark);
-        await person.addHabit(page, 'Habit ' + mark);
+        await person.writeDoc(page, 'Doc ' + n, 'Written in step ' + n);
+        await person.addTodo(page, 'Todo ' + n);
+        await person.addHabit(page, 'Habit ' + n);
         await person.lookAtScreens(page, {
           email: google.email,
           version,
-          todo: 'Todo 1 in ' + versionOf(builds[0]),
-          habit: 'Habit ' + mark,
+          todo: 'Todo 1',
+          habit: 'Habit ' + n,
         });
         last = await person.readAll(page);
         // The todos have a sync of their own, so ask the docs and watch Drive.
@@ -108,8 +132,8 @@ try {
         );
       })
     );
-    await step(`${mark}: the other device has it too`, () =>
-      use('second', builds[0], index === 0, async page => {
+    await step(`${n}: the other device has it too`, () =>
+      use('second', versions[0], index === 0, async page => {
         if (index === 0) await person.signIn(page);
         await person.ready(page);
         await sameAsBefore(page);
@@ -126,5 +150,5 @@ try {
   process.exitCode = 1;
 } finally {
   google.close();
-  rmSync(homes, { recursive: true, force: true });
+  rmSync(work, { recursive: true, force: true });
 }

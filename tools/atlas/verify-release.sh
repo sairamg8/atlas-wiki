@@ -36,11 +36,19 @@ mkdir -p "$dir"
 echo native > "$dir/libaffine_native.so"
 STUB
 printf '#!/bin/sh\nexit 0\n' > "$fixture/bin/npx"
-printf '#!/bin/sh\necho atlas-wiki 1.0.0 x86_64\n' > "$fixture/bin/rpm"
-printf '#!/bin/sh\necho atlas-wiki 1.0.0 amd64\n' > "$fixture/bin/dpkg-deb"
+version='$(node -p "require(\"./package.json\").version")'
+printf '#!/bin/sh\necho atlas-wiki %s x86_64\n' "$version" > "$fixture/bin/rpm"
+printf '#!/bin/sh\necho atlas-wiki %s amd64\n' "$version" > "$fixture/bin/dpkg-deb"
 # Host and box steps both run right here.
 printf '#!/bin/sh\nexec "$@"\n' > "$fixture/bin/distrobox-host-exec"
 printf '#!/bin/sh\nshift 3\nexec "$@"\n' > "$fixture/bin/distrobox"
+# The public releases, in a folder. Nobody else is asked.
+cat > "$fixture/bin/curl" <<'STUB'
+#!/bin/sh
+while [ $# -gt 1 ]; do [ "$1" != -o ] || out=$2; shift; done
+file="$CALLS.public/${1#https://github.com/sairamg8/tessera-atlas-releases/releases/}"
+if [ -e "$file" ]; then cp "$file" "$out"; printf 200; else printf 404; fi
+STUB
 chmod +x "$fixture"/bin/*
 export PATH="$fixture/bin:$PATH"
 
@@ -56,6 +64,19 @@ sdk="$HOME/Android/Sdk/build-tools/36"
 mkdir -p scripts tools "$electron" "$android/App" packages/frontend/native "$keys" "$jdk" "$sdk"
 cp "$repo"/scripts/atlas-release*.mjs scripts/
 cp -R "$repo/tools/atlas" tools/
+# The tests and the start of the real app only say that they ran.
+cat > tools/atlas/all-tests.sh <<'STUB'
+#!/bin/sh
+echo tests >> "$CALLS"
+[ "$FAIL" != tests ]
+STUB
+cat > tools/atlas/app-check/run.mjs <<'STUB'
+import fs from 'node:fs';
+import path from 'node:path';
+const packages = process.argv.slice(2).map(file => path.basename(file));
+fs.appendFileSync(process.env.CALLS, `app ${packages.join(' ')}\n`);
+if (process.env.FAIL === 'app') process.exit(1);
+STUB
 for file in package.json "$electron/package.json" "$android/package.json"; do
   echo '{"version":"1.0.0"}' > "$file"
 done
@@ -76,7 +97,9 @@ echo '#!/bin/sh' > "$sdk/apksigner"
 echo "echo 'V2 Signer: certificate SHA-256 digest: $cert'" >> "$sdk/apksigner"
 cat > "$sdk/aapt" <<'STUB'
 #!/bin/sh
-echo "package: name='com.tessera.atlas.app' versionCode='1000000' versionName='1.0.0'"
+node -p '
+  const { version } = require("./package.json"), [a, b, c] = version.split(".");
+  `package: name=\u0027com.tessera.atlas.app\u0027 versionCode=\u0027${a * 1e6 + b * 1000 + +c}\u0027 versionName=\u0027${version}\u0027`'
 STUB
 cat > "$android/App/gradlew" <<'STUB'
 #!/bin/sh
@@ -175,6 +198,48 @@ reject env INTERRUPT=1 node tools/atlas/publish-release.mjs
 test ! -e "$CALLS.draft.ready"
 node tools/atlas/publish-release.mjs
 test -e "$CALLS.draft.ready"
+test "$(git rev-parse atlas-v1.0.0)" = "$(git rev-parse HEAD)"
+
+# The next version: checked with the public one, there and back, or not made at all.
+public="$CALLS.public"
+mkdir -p "$public/latest/download" "$public/download/v1.0.0"
+cp releases/* "$public/download/v1.0.0"
+cp releases/latest.json "$public/latest/download"
+cp -R releases "$fixture/first"
+reject "${build[@]}" > "$fixture/public" 2>&1
+grep -Fq 'Atlas 1.0.0 is public already' "$fixture/public"
+echo new > feature.txt
+git add feature.txt
+node tools/atlas/version.mjs 1.1.0
+git commit -qam next
+earlier=Atlas-Wiki-1.0.0-1.x86_64.rpm
+for step in tests app; do
+  : > "$CALLS"
+  reject env FAIL=$step "${build[@]}"
+  test "$(tail -1 "$CALLS" | cut -d' ' -f1)" = $step
+  diff -r "$fixture/first" releases
+done
+"${build[@]}"
+grep -Fxq "app $earlier atlas.rpm $earlier" "$CALLS"
+grep -Fq '\"previous\":\"1.0.0\"' releases/latest.json
+"${publish[@]}"
+echo changed >> "$public/download/v1.0.0/$earlier"
+reject "${build[@]}"
+rm "$public/latest/download/latest.json"
+reject "${publish[@]}"
+rm -r "$public"
+
+# An earlier version for every device: its complete code under a new number.
+later=$(git rev-parse HEAD)
+reject node tools/atlas/release-earlier.mjs 1.0.9
+node tools/atlas/release-earlier.mjs 1.0.0
+test "$(node -p 'require("./package.json").version')" = 1.1.1
+test "$(git diff --name-only atlas-v1.0.0 HEAD | grep -vc 'package.json$')" = 0
+git reset -q --hard "$later"
+git checkout -q atlas-v1.0.0
+rm -r releases
+cp -R "$fixture/first" releases
+
 # The answer of GitHub to the last step was lost, so the same release runs again.
 node -e 'const fs=require("fs"), f=process.env.CALLS+".draft", d=JSON.parse(fs.readFileSync(f)); d.isDraft=false; fs.writeFileSync(f, JSON.stringify(d))'
 node tools/atlas/publish-release.mjs

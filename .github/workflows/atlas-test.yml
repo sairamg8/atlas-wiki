@@ -73,11 +73,7 @@ jobs:
       - uses: ./.github/actions/atlas-setup
       # The previews of Typst and Mermaid are tested in a real browser, in the job "desktop".
       - name: Tests
-        run: >-
-          yarn vitest --run packages/
-          --project '!@affine/electron'
-          --exclude '**/*-preview.integration.spec.ts'
-          --shard=${{ matrix.part }}/${{ strategy.job-total }}
+        run: tools/atlas/all-tests.sh unit ${{ matrix.part }}/${{ strategy.job-total }}
 
   mobile-native:
     name: Mobile Rust library
@@ -136,29 +132,17 @@ jobs:
           });
           JS
       - name: Desktop app
-        run: yarn vitest --run --root packages/frontend/apps/electron
+        run: tools/atlas/all-tests.sh desktop
       - name: Todos and reminders
         if: ${{ !cancelled() }}
-        run: yarn workspace @tessera/module test
+        run: tools/atlas/all-tests.sh todos
       - name: Editor
         if: ${{ !cancelled() }}
-        working-directory: blocksuite/affine/all
-        run: >-
-          yarn vitest --run
-          src/__tests__/section-keymap.unit.spec.ts
-          src/__tests__/update-block-align.unit.spec.ts
-          src/__tests__/adapters/markdown-copy.unit.spec.ts
-          src/__tests__/adapters/markdown-paste.unit.spec.ts
-          src/__tests__/database
-          src/__tests__/edgeless
-          src/__tests__/utils/resource-arrives.unit.spec.ts
-          src/__tests__/utils/typed-link.unit.spec.ts
-          src/__tests__/utils/linked-query.unit.spec.ts
+        run: tools/atlas/all-tests.sh editor
       - name: Previews in a browser
         if: ${{ !cancelled() }}
         run: |
           yarn playwright install --with-deps --only-shell chromium
-          # Typst loads its fonts from cdn.jsdelivr.net, where a single download can fail.
           yarn vitest --run --retry=2 preview.integration
 
   android:

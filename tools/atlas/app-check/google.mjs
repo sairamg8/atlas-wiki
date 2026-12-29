@@ -139,7 +139,7 @@ class Drive {
     if (request.method === 'DELETE') {
       const remove = target => {
         this.files.delete(target.id);
-        for (const child of [...this.files.values()])
+        for (const child of this.files.values())
           if (child.parents.includes(target.id)) remove(child);
       };
       remove(file);
@@ -222,13 +222,12 @@ function answer(drive, request, url, body) {
 export async function startGoogle() {
   const dir = mkdtempSync(join(tmpdir(), 'atlas-google-'));
   execFileSync(
-    'openssl',
+    'bash',
     [
-      ...'req -x509 -newkey rsa:2048 -nodes -days 1'.split(' '),
-      ...['-subj', '/CN=*.googleapis.com'],
-      ...['-keyout', join(dir, 'key'), '-out', join(dir, 'cert')],
+      '-ec',
+      'openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=*.googleapis.com" -keyout key -out cert',
     ],
-    { stdio: 'ignore' }
+    { cwd: dir, stdio: 'ignore' }
   );
   const [key, cert] = ['key', 'cert'].map(name =>
     readFileSync(join(dir, name))

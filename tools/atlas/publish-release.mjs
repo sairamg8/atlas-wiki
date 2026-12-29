@@ -23,6 +23,7 @@ import {
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { newestRelease, RELEASE_REPO } from './public-release.mjs';
 import {
   checkSource,
   lockRelease,
@@ -31,7 +32,6 @@ import {
   sha256,
 } from './release-checks.mjs';
 
-export const RELEASE_REPO = 'sairamg8/tessera-atlas-releases';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const out = join(root, 'releases');
 const dry = process.argv.includes('--dry');
@@ -48,7 +48,7 @@ const feedPath = join(out, 'latest.json');
 if (!existsSync(feedPath))
   fail('releases/latest.json missing: run npm run release first');
 const version = releaseVersion(root);
-const { artifacts, sourceSha256 } = readFeed(feedPath, version);
+const { artifacts, sourceSha256, previous } = readFeed(feedPath, version);
 const files = [];
 for (const [platform, pkg] of Object.entries(artifacts)) {
   const path = join(out, pkg.name);
@@ -104,6 +104,13 @@ checkSource(
 const allFiles = [...files, sourcePath, sumsPath, feedPath];
 let uploadFiles = allFiles;
 let draftId;
+
+// The version that people have now is the one this release was checked with.
+const newest = newestRelease(join(root, '.release-logs'))?.version;
+if (newest !== previous && newest !== version)
+  fail(
+    `Atlas ${newest} is public, but this release was checked with ${previous ?? 'none'}. Run npm run release again`
+  );
 
 const tag = 'v' + version;
 const hasGh =
@@ -210,6 +217,9 @@ if (!dry) {
     );
 }
 gh('release', 'edit', tag, '--repo', RELEASE_REPO, '--draft=false', '--latest');
+if (!dry)
+  // For tools/atlas/release-earlier.mjs.
+  execFileSync('git', ['tag', '-f', 'atlas-' + tag], { cwd: root });
 console.log(
   dry
     ? 'Dry run: nothing published.'
