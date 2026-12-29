@@ -66,17 +66,25 @@ const minutes = (value: unknown, least: number) =>
 
 /**
  * "plan:date" is a whole schedule. What was changed is in "days:date" or "times:date" as well, so
- * that the days from one device and the times from another both stay.
+ * that the days from one device and the times from another both stay. What was not changed goes on
+ * from the plan `before`: another device can have changed it there in the meantime.
  */
-function readPlan(row: Record<string, unknown>, from: string) {
+function readPlan(
+  row: Record<string, unknown>,
+  from: string,
+  before?: HabitPlan
+) {
   const whole = row[`plan:${from}`] as Partial<HabitPlan> | null;
   const own = row[`times:${from}`] as Partial<HabitPlan> | null | undefined;
   const ownDays = row[`days:${from}`];
   if (!isValidIsoDate(from) || !isDays(whole?.days)) return null;
-  const { times, was } = Array.isArray(own?.times) ? own : whole;
+  const newTimes = Array.isArray(own?.times) ? own : null;
+  const newDays = isDays(ownDays) ? ownDays : null;
+  const same = newTimes || newDays ? (before ?? whole) : whole;
+  const { times, was } = newTimes ?? same;
   const plan: HabitPlan = {
     from,
-    days: isDays(ownDays) ? ownDays : whole.days,
+    days: newDays ?? same.days ?? whole.days,
     times: sortedTimes(Array.isArray(times) ? times.filter(isTime) : []),
   };
   const over = [whole.over, own?.over].filter(Array.isArray);
@@ -93,7 +101,7 @@ function readPlan(row: Record<string, unknown>, from: string) {
  * two devices do not overwrite each other. Fields that make no sense are left out.
  */
 export function readHabit(row: { id: string; [field: string]: unknown }) {
-  const plans: HabitPlan[] = [];
+  const starts: string[] = [];
   const done = new Set<string>();
   const snoozed = new Map<string, number>();
   for (const [field, value] of Object.entries(row)) {
@@ -106,13 +114,15 @@ export function readHabit(row: { id: string; [field: string]: unknown }) {
       case 'snooze':
         if (typeof value === 'number') snoozed.set(rest, value);
         break;
-      case 'plan': {
-        const plan = readPlan(row, rest);
-        if (plan) plans.push(plan);
-      }
+      case 'plan':
+        starts.push(rest);
     }
   }
-  plans.sort((a, b) => (a.from < b.from ? -1 : 1));
+  const plans: HabitPlan[] = [];
+  for (const from of starts.sort()) {
+    const plan = readPlan(row, from, plans.at(-1));
+    if (plan) plans.push(plan);
+  }
   for (const key of done) {
     const [date, time] = [key.slice(0, 10), key.slice(11)];
     const plan = plans.findLast(p => p.from <= date);

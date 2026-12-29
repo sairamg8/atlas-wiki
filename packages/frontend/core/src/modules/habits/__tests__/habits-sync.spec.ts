@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { applyUpdate, type Doc as YDoc, encodeStateAsUpdate } from 'yjs';
 
+import { planOn } from '../habit';
 import { dayOf } from '../stats';
 import { device, draft } from './device';
 
 const TODAY = '2026-12-24';
 const YESTERDAY = '2026-12-23';
+const TOMORROW = '2026-12-25';
 
 /** Both devices get each other's changes. */
 function sync(a: { doc: YDoc }, b: { doc: YDoc }) {
@@ -158,4 +160,43 @@ test('Y8 days and times that were changed at the same time both stay', () => {
       days: '1111110',
       times: ['12:00'],
     });
+});
+
+/** Both devices have the new days and the new times, on this date and from then on. */
+function expectBoth(devices: ReturnType<typeof device>[], date: string) {
+  for (const { one } of devices)
+    expect(planOn(one(), date)).toMatchObject({
+      days: '1111100',
+      times: ['09:30', '21:00'],
+    });
+}
+
+test('HA19 days for tomorrow and times for today both stay', () => {
+  const { a, b, id } = pair();
+  // Finished here, so the new days start tomorrow. The other device does not know that.
+  for (const time of ['09:00', '21:00']) a.service.tick(id, TODAY, time, true);
+  a.service.edit(id, { days: '1111100' }, TODAY);
+  b.service.edit(id, { times: MOVED }, TODAY);
+  sync(a, b);
+  expectBoth([a, b], TOMORROW);
+  for (const { one } of [a, b])
+    expect(dayOf(one(), TODAY, TODAY).state).toBe('done');
+});
+
+test('HA19 a schedule from an offline device stays after a newer one', () => {
+  for (const [first, second] of [
+    [{ days: '1111100' }, { times: MOVED }],
+    [{ times: MOVED }, { days: '1111100' }],
+  ]) {
+    const { a, b, id } = pair();
+    a.service.edit(id, first, YESTERDAY);
+    b.service.edit(id, second, TODAY);
+    // Under its old name: the time may have moved on the other device.
+    b.service.tick(id, TODAY, b.one().plans.at(-1)!.times[0], true);
+    sync(a, b);
+    expectBoth([a, b], TODAY);
+    expectBoth([a, b], TOMORROW);
+    for (const { one } of [a, b])
+      expect(dayOf(one(), TODAY, TODAY).done).toBe(1);
+  }
 });
