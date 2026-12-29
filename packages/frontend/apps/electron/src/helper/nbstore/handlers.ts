@@ -13,13 +13,28 @@ export function getDocStoragePool() {
   return POOL;
 }
 
+const connecting = new Map<string, Promise<void>>();
+
+async function connect(universalId: string) {
+  const { peer, type, id } = parseUniversalId(universalId);
+  const dbPath = await getSpaceDBPath(peer, type, id);
+  await fs.ensureDir(path.dirname(dbPath));
+  await POOL.connect(universalId, dbPath);
+  await POOL.setSpaceId(universalId, id);
+}
+
 export const nbstoreHandlers: NativeDBApis = {
-  connect: async (universalId: string) => {
-    const { peer, type, id } = parseUniversalId(universalId);
-    const dbPath = await getSpaceDBPath(peer, type, id);
-    await fs.ensureDir(path.dirname(dbPath));
-    await POOL.connect(universalId, dbPath);
-    await POOL.setSpaceId(universalId, id);
+  // The pool refuses a second connect while the first one runs, and the page
+  // would try again only seconds later: both wait for the same one.
+  connect: (universalId: string) => {
+    let running = connecting.get(universalId);
+    if (!running) {
+      running = connect(universalId).finally(() =>
+        connecting.delete(universalId)
+      );
+      connecting.set(universalId, running);
+    }
+    return running;
   },
   disconnect: POOL.disconnect.bind(POOL),
   pushUpdate: POOL.pushUpdate.bind(POOL),

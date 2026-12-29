@@ -17,7 +17,8 @@ vi.doMock('@affine/electron/helper/main-rpc', () => ({
 
 const { getDeletedWorkspaces, recoverBackupWorkspace, trashWorkspace } =
   await import('@affine/electron/helper/workspace/handlers');
-const { getDocStoragePool } = await import('@affine/electron/helper/nbstore');
+const { getDocStoragePool, nbstoreHandlers } =
+  await import('@affine/electron/helper/nbstore');
 
 beforeEach(() => fs.remove(appData));
 afterEach(() => fs.remove(appData));
@@ -85,4 +86,13 @@ test('an old workspace deleted today is archived with the date of today', async 
   const [item] = (await getDeletedWorkspaces()).items;
   expect(item.name).toBe('Old');
   expect(Date.now() - item.updatedAt.getTime()).toBeLessThan(60_000);
+});
+
+test('two tabs can open the same workspace at the same moment', async () => {
+  const id = space(v4());
+  await Promise.all([nbstoreHandlers.connect(id), nbstoreHandlers.connect(id)]);
+  expect(await nbstoreHandlers.getDocClocks(id)).toEqual([]);
+  await nbstoreHandlers.disconnect(id);
+  await nbstoreHandlers.connect(id);
+  await nbstoreHandlers.disconnect(id);
 });
