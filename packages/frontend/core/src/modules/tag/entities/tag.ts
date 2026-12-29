@@ -29,7 +29,9 @@ export class Tag extends Entity<{ id: string }> {
   updateDate$ = this.tagOption$.map(tag => tag?.updateDate || Date.now());
 
   rename(value: string) {
-    this.store.updateTagInfo(this.id, { value });
+    // A name of nothing or only spaces could not be seen in any list.
+    if (value.trim())
+      this.store.updateTagInfo(this.id, { value: value.trim() });
   }
 
   changeColor(color: string) {

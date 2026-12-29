@@ -62,3 +62,14 @@ test('a doc that left a trashed folder is no longer listed under it', () => {
   expect(tree.trashedFolders$.value[0].docIds).toEqual(['moved', 'kept']);
   subscription.unsubscribe();
 });
+
+test('a folder keeps its name when the new one is empty or only spaces', () => {
+  const { db, store, tree } = setup();
+  const id = store.createFolder(null, 'Plans', 'a0');
+  const [folder] = tree.rootFolder.children$.value;
+  folder.rename('');
+  folder.rename('   ');
+  expect(db.folders.get(id)?.data).toBe('Plans');
+  folder.rename('  Ideas ');
+  expect(db.folders.get(id)?.data).toBe('Ideas');
+});

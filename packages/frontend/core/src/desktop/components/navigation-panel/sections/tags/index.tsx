@@ -27,7 +27,9 @@ export const NavigationPanelTags = () => {
   const t = useI18n();
 
   const handleCreateNewTag = useCallback(
-    (name: string) => {
+    (value: string) => {
+      const name = value.trim();
+      if (!name) return;
       tagService.tagList.createTag(name, tagService.randomTagColor());
       track.$.navigationPanel.organize.createOrganizeItem({ type: 'tag' });
       navigationPanelService.setCollapsed(path, false);

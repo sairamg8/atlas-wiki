@@ -80,7 +80,7 @@ export const PromptModal = ({
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
         e.preventDefault();
-        if (!required || value) onConfirmClick();
+        if (!required || value.trim()) onConfirmClick();
       } else if (e.key === 'Escape') {
         if (value) {
           e.preventDefault();
@@ -156,7 +156,7 @@ export const PromptModal = ({
         <Button
           className={styles.action}
           onClick={onConfirmClick}
-          disabled={required && !value}
+          disabled={required && !value.trim()}
           data-testid="prompt-modal-confirm"
           autoFocus={autoFocusConfirm}
           {...confirmButtonOptions}

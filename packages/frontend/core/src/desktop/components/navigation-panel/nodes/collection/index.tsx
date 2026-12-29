@@ -93,8 +93,9 @@ export const NavigationPanelCollectionNode = ({
   }, [collectionId, location]);
 
   const handleRename = useCallback(
-    (name: string) => {
-      if (collection && collection.name$.value !== name) {
+    (value: string) => {
+      const name = value.trim();
+      if (name && collection && collection.name$.value !== name) {
         collectionService.updateCollection(collectionId, {
           name,
         });

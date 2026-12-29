@@ -149,7 +149,8 @@ export class FolderNode extends Entity<{
     if (this.id === null) {
       throw new Error('Cannot rename root node');
     }
-    this.store.renameNode(this.id, name);
+    // A name of nothing or only spaces could not be seen in the sidebar.
+    if (name.trim()) this.store.renameNode(this.id, name.trim());
   }
 
   indexAt(at: 'before' | 'after', targetId?: string) {
