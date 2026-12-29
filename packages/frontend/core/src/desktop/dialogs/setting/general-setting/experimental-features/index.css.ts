@@ -26,7 +26,7 @@ export const promptWarning = style({
   borderRadius: 8,
 });
 export const promptWarningTitle = style({
-  color: cssVarV2('status/error'),
+  color: cssVarV2('text/highlight/fg/red'),
   fontWeight: 600,
 });
 export const spacer = style({
