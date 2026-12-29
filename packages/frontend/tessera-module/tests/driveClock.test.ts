@@ -88,36 +88,50 @@ test('an answer without a time, or a slow one, changes no time stamp', async () 
   assert.equal(merged.items[0]!.updatedAt, local.items[0]!.updatedAt);
 });
 
-test('the newest edit of a workspace wins as well, whatever the clock says', async () => {
-  const { base } = fixtures();
-  const named = (name: string, updatedAt: number): TesseraSnapshot => ({
-    ...base,
+test('the newest edit of a link and of a board wins as well, whatever the clock says', async () => {
+  const { base: empty } = fixtures();
+  const workspaceId = empty.workspaces[0]!.id;
+  const at = Date.now() - 120 * MIN;
+  const link = { id: 't', workspaceId, from: 'a', to: 'b', updatedAt: at };
+  const board = { id: 'w', workspaceId, name: 'Board', updatedAt: at };
+  const version = (label: string, updatedAt: number, deleted = false) => ({
+    ...empty,
     updatedAt,
-    workspaces: base.workspaces.map((w, i) =>
-      i === 0 ? { ...w, name, updatedAt } : w
-    ),
+    tethers: [{ ...link, label, updatedAt }],
+    whiteboards: [
+      {
+        ...board,
+        sceneJson: JSON.stringify({ elements: [], drawn: label }),
+        deletedAt: deleted ? updatedAt : null,
+        updatedAt,
+      },
+    ],
   });
+  const base = version('base', at);
   const ahead = 60 * MIN;
   const now = Date.now() - ahead;
+  // Drawn here with a fast clock, and deleted there ten minutes later.
   const { merged } = await sync(
-    named('here', now - 20 * MIN + ahead),
+    version('here', now - 20 * MIN + ahead),
     base,
-    named('there', now - 10 * MIN),
+    version('there', now - 10 * MIN, true),
     ahead
   );
-  assert.equal(merged.workspaces[0]!.name, 'there');
+  assert.equal(merged.tethers[0]!.label, 'there');
+  assert.ok(merged.whiteboards[0]!.deletedAt);
 
   // The other way round, and the corrected time does not move again at the next sync.
   const later = await sync(
-    named('here', now - 10 * MIN + ahead),
+    version('here', now - 10 * MIN + ahead),
     base,
-    named('there', now - 20 * MIN),
+    version('there', now - 20 * MIN, true),
     ahead
   );
-  const { name, updatedAt } = later.merged.workspaces[0]!;
-  assert.equal(name, 'here');
-  assert.ok(Math.abs(updatedAt - (now - 10 * MIN)) < 5000);
+  const { label, updatedAt } = later.merged.tethers[0]!;
+  assert.equal(label, 'here');
+  assert.ok(Math.abs(updatedAt! - (now - 10 * MIN)) < 5000);
+  assert.ok(!later.merged.whiteboards[0]!.deletedAt);
   const again = await sync(later.merged, later.merged, later.merged, ahead);
-  assert.deepEqual(again.merged.workspaces, later.merged.workspaces);
+  assert.deepEqual(again.merged.tethers, later.merged.tethers);
   assert.equal(again.uploaded, undefined);
 });

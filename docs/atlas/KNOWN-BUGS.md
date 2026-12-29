@@ -143,10 +143,10 @@ Second pass over two devices, Todos and Habits, on `sweep/dec29`. Each line has 
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | HA19     | Days of a habit changed on one device and its times on another, for different days (one was finished for today, or was offline since yesterday): from the later day on, one of the two changes was gone for good | high    |
 | TO16 Two | One device ticks a subtask, the other one changes its text: one of the two was lost                                                                                                                              | high    |
-| TO28 Two | One device renames a whiteboard, the other one draws on it: the new name was lost                                                                                                                                | medium  |
+| TO28 Two | One device deletes the todo of a whiteboard, the other one draws on it later: the board kept its link to the deleted todo                                                                                        | low     |
 | TO9 Two  | Two devices change different things of one Todos workspace, such as its name and its colour: one was lost                                                                                                        | medium  |
 | TO27 Two | The same for an area and a tab of the Desk: the new name was lost when the other device moved it                                                                                                                 | medium  |
-| SY26     | The clock of a device was corrected for todos only: with a wrong clock an older change of a workspace, link, board or Desk area won                                                                              | medium  |
+| SY26     | The clock of a device was corrected for todos only: with a wrong clock an older change of a whiteboard or a link between todos won, so a deleted board could come back                                           | medium  |
 
 ## Fixed in the complete sweep
 
