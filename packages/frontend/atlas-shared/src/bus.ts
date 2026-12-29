@@ -56,8 +56,6 @@ export interface AtlasShellBus {
   resetTessera(): void;
   /** Restores Todos from a saved snapshot JSON (stamped "now"); returns live item count, or null. */
   restoreTessera(snapshotJson: string): number | null;
-  /** H6 step 3: Todos JSON export, driven from Global Settings. Rejects if Todos is not mounted. */
-  exportTesseraBackup(): Promise<string | null>;
   previewTesseraAttachment(att: AtlasAttachmentLike): void;
   handleTesseraBack(): boolean;
   /** Runs Todos' own pause/resume; false when Todos is not mounted in this window. */
@@ -156,8 +154,6 @@ export function createAtlasBus(): AtlasShellBus {
       if (actions.reset !== undefined) tesseraActions.reset = actions.reset;
       if (actions.restoreSnapshot !== undefined)
         tesseraActions.restoreSnapshot = actions.restoreSnapshot;
-      if (actions.exportBackup !== undefined)
-        tesseraActions.exportBackup = actions.exportBackup;
       if (actions.previewAttachment !== undefined)
         tesseraActions.previewAttachment = actions.previewAttachment;
       if (actions.handleBack !== undefined)
@@ -177,12 +173,6 @@ export function createAtlasBus(): AtlasShellBus {
           tesseraActions.restoreSnapshot === actions.restoreSnapshot
         ) {
           delete tesseraActions.restoreSnapshot;
-        }
-        if (
-          actions.exportBackup !== undefined &&
-          tesseraActions.exportBackup === actions.exportBackup
-        ) {
-          delete tesseraActions.exportBackup;
         }
         if (
           actions.previewAttachment !== undefined &&
@@ -228,11 +218,6 @@ export function createAtlasBus(): AtlasShellBus {
     },
     restoreTessera: snapshotJson =>
       tesseraActions.restoreSnapshot?.(snapshotJson) ?? null,
-    exportTesseraBackup: async () => {
-      if (!tesseraActions.exportBackup)
-        throw new Error('Todos is not loaded yet; try again in a moment.');
-      return tesseraActions.exportBackup();
-    },
     previewTesseraAttachment(att) {
       tesseraActions.previewAttachment?.(att);
     },
@@ -254,7 +239,6 @@ export function createAtlasBus(): AtlasShellBus {
       delete tesseraActions.sync;
       delete tesseraActions.reset;
       delete tesseraActions.restoreSnapshot;
-      delete tesseraActions.exportBackup;
       delete tesseraActions.previewAttachment;
       delete tesseraActions.handleBack;
       delete tesseraActions.toggleFocus;

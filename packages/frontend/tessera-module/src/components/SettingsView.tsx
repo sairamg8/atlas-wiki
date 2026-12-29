@@ -11,6 +11,7 @@ import { AndroidPermissionSettings } from './AndroidPermissionSettings';
 import { DefaultReminderSettings } from './DefaultReminderSettings';
 import { FocusToneSettings } from './FocusToneSettings';
 import { MediaStorageSettings } from './MediaStorageSettings';
+import { TodosBackupSettings } from './TodosBackupSettings';
 import { WorkflowLayoutSettings } from './WorkflowLayoutSettings';
 
 interface SettingsViewProps {
@@ -76,11 +77,14 @@ export function SettingsView({
     };
   }, [refreshAndroidPermissions]);
 
-  const [section, setSection] = useState<'focus' | 'media' | 'layout'>('focus');
+  const [section, setSection] = useState<
+    'focus' | 'media' | 'layout' | 'backup'
+  >('focus');
   const sections: Array<{ id: typeof section; label: string }> = [
     { id: 'focus', label: 'Focus & Alerts' },
     { id: 'media', label: 'Media' },
     { id: 'layout', label: 'Layout' },
+    { id: 'backup', label: 'Backup' },
   ];
 
   return (
@@ -171,6 +175,10 @@ export function SettingsView({
 
         {section === 'layout' && (
           <WorkflowLayoutSettings prefs={prefs} onUpdatePrefs={onUpdatePrefs} />
+        )}
+
+        {section === 'backup' && (
+          <TodosBackupSettings onShowToast={onShowToast} />
         )}
       </section>
     </div>

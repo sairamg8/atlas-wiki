@@ -150,8 +150,6 @@ export interface TesseraActions {
   sync?: (opts?: { silent?: boolean }) => Promise<AtlasSyncResult>;
   reset?: () => void;
   restoreSnapshot?: (snapshotJson: string) => number | null;
-  /** Saves a Todos JSON backup file; resolves to where it was saved, or null if cancelled. */
-  exportBackup?: () => Promise<string | null>;
   previewAttachment?: (att: AtlasAttachmentLike) => void;
   handleBack?: () => boolean;
   /** Pause / resume the running focus (or start overtime when time is up). */

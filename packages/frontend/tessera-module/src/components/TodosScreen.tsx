@@ -145,7 +145,6 @@ export function TodosScreen({
           setBoardWizardOpen: m.setBoardWizardOpen,
           setSyncOpen,
           snapshotRef: m.snapshotRef,
-          activeFocusUpdatedAtRef: m.activeFocusUpdatedAtRef,
           setActiveFocus: m.setActiveFocus,
           setZenTarget: m.setZenTarget,
           item: m.liveZenItem,

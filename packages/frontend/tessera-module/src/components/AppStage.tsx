@@ -3,7 +3,6 @@ import { useRef } from 'react';
 import { AppAuxPanels } from './AppAuxPanels';
 import { DeskPanel } from './DeskPanel';
 import { FocusBar } from './FocusBar';
-import { TodosBackupExport } from './TodosBackupExport';
 import { TasksHub } from './TasksHub';
 import type { QuickAddDraft } from './TodosQuickAddMore';
 import { ZenEditorPanel } from './ZenEditorPanel';
@@ -14,7 +13,6 @@ export type AppStageProps = Omit<
 > &
   Parameters<typeof DeskPanel>[0] &
   Parameters<typeof AppAuxPanels>[0] &
-  Parameters<typeof TodosBackupExport>[0] &
   Omit<
     Parameters<typeof ZenEditorPanel>[0],
     'autoStartNewTasks' | 'hasActiveFocus'
@@ -52,7 +50,6 @@ export function AppStage(props: AppStageProps) {
     setBoardWizardPreset,
     setBoardWizardOpen,
     snapshotRef,
-    activeFocusUpdatedAtRef,
     setActiveFocus,
     setZenTarget,
     item,
@@ -138,12 +135,6 @@ export function AppStage(props: AppStageProps) {
         showToast={showToast}
         openItemInZen={openItemInZen}
         applyItemUpdateWithWip={applyItemUpdateWithWip}
-      />
-
-      <TodosBackupExport
-        snapshot={snapshot}
-        activeFocusUpdatedAtRef={activeFocusUpdatedAtRef}
-        activeFocus={activeFocus}
       />
 
       <ZenEditorPanel

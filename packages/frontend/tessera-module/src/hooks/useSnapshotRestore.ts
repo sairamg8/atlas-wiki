@@ -15,6 +15,7 @@ import type {
 import { ALL_WORKSPACES_ID, buildImportedSnapshot } from '@tessera/core';
 import { idbSaveBlob } from '../services/idbStore';
 import { saveActiveFocusUpdatedAt } from '../services/storage';
+import { parseTodosBackup } from '../services/todosBackup';
 
 interface SnapshotRestoreDependencies {
   snapshotRef: MutableRefObject<TesseraSnapshot>;
@@ -53,50 +54,8 @@ export function useSnapshotRestore(deps: SnapshotRestoreDependencies) {
   } = deps;
   return useCallback(
     (snapshotJson: string): number | null => {
-      let parsed: Partial<TesseraSnapshot>;
-      try {
-        parsed = JSON.parse(snapshotJson) as Partial<TesseraSnapshot>;
-      } catch {
-        return null;
-      }
-      if (
-        !parsed ||
-        typeof parsed !== 'object' ||
-        Array.isArray(parsed) ||
-        (parsed.schemaVersion !== undefined && parsed.schemaVersion !== 1) ||
-        !Array.isArray(parsed.items) ||
-        !Array.isArray(parsed.workspaces)
-      ) {
-        return null;
-      }
-      const collections = [
-        parsed.items,
-        parsed.workspaces,
-        parsed.clusters,
-        parsed.tethers,
-        parsed.sessions,
-        parsed.whiteboards,
-        parsed.boardTabs,
-        parsed.deskTabs,
-      ];
-      for (const col of collections) {
-        if (col === undefined) continue;
-        if (!Array.isArray(col)) return null;
-        const seen = new Set<string>();
-        for (const rec of col) {
-          if (
-            !rec ||
-            typeof rec !== 'object' ||
-            Array.isArray(rec) ||
-            typeof (rec as { id?: unknown }).id !== 'string' ||
-            !(rec as { id: string }).id.trim() ||
-            seen.has((rec as { id: string }).id)
-          ) {
-            return null;
-          }
-          seen.add((rec as { id: string }).id);
-        }
-      }
+      const parsed = parseTodosBackup(snapshotJson);
+      if (!parsed) return null;
       const now = Math.max(Date.now(), snapshotRef.current.updatedAt + 1);
       const nextSnap = buildImportedSnapshot(
         parsed,
@@ -123,12 +82,8 @@ export function useSnapshotRestore(deps: SnapshotRestoreDependencies) {
         activeWorkspaceId: ALL_WORKSPACES_ID,
         nextKeyNum: nextKey,
       }));
-      if (
-        (parsed as { blobs?: unknown }).blobs &&
-        typeof (parsed as { blobs?: unknown }).blobs === 'object' &&
-        !Array.isArray((parsed as { blobs?: unknown }).blobs)
-      ) {
-        const blobs = (parsed as { blobs: Record<string, unknown> }).blobs;
+      const { blobs } = parsed;
+      if (blobs && typeof blobs === 'object' && !Array.isArray(blobs)) {
         for (const [hash, dataUrl] of Object.entries(blobs)) {
           if (
             hash &&

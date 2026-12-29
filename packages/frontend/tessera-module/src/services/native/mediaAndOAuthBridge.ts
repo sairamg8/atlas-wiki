@@ -51,6 +51,11 @@ export async function exportBackupFile(filename: string, content: string): Promi
     return res?.location ?? filename;
   }
   const blob = new Blob([content], { type: "application/json" });
+  const hostSave = getHostFileSaver();
+  if (hostSave) {
+    await hostSave(blob, filename);
+    return null;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
