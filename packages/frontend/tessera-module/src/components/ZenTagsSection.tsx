@@ -116,7 +116,15 @@ export function ZenTagsSection({
               type="button"
               className="ws-tab"
               style={{ fontSize: 'var(--text-micro)', padding: '3px 9px' }}
-              onClick={() => addTag(t)}
+              // Else leaving the field adds the half-typed tag as well.
+              onMouseDown={e => e.preventDefault()}
+              onClick={() =>
+                addTag(
+                  t.startsWith(tagInput.trim().replace(/^#+/, '').toLowerCase())
+                    ? t
+                    : `${tagInput},${t}`
+                )
+              }
             >
               + #{t}
             </button>
