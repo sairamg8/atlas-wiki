@@ -224,6 +224,8 @@ export function ZenAttachmentsSection({
               aria-label={`Preview ${att.name}`}
               onClick={() => onPreviewAttachment(att)}
               onKeyDown={e => {
+                // The keys on "Remove" belong to that button.
+                if (e.target !== e.currentTarget) return;
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
                   onPreviewAttachment(att);

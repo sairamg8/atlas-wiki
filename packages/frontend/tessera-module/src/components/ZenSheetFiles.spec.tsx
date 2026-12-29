@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import { FILE_WAIT_MS } from './zen/useZenFileJobs';
@@ -40,6 +40,18 @@ it.each(['Ctrl+S', 'Save & Close'])('%s waits for a picked file', async how => {
   expect(isOpen()).toBe(false);
   expect(files()).toEqual(['receipt.png']);
   expect(stored.items!.map(s => s.text)).toEqual(['Balcony']);
+});
+
+it('Enter on "Remove" of a file is not taken by its preview', () => {
+  const attachments = [
+    { id: 'f', name: 'a.png', size: 1, type: 'image/png', dataUrl: null },
+  ];
+  render(<App item={{ ...todo, attachments } as typeof todo} />);
+  // `false` means that the browser does not press the button.
+  const press = (label: string) =>
+    fireEvent.keyDown(screen.getByLabelText(label), { key: 'Enter' });
+  expect(press('Remove a.png')).toBe(true);
+  expect(press('Preview a.png')).toBe(false);
 });
 
 it('a file that cannot be read holds the save back and shows the real error', async () => {
