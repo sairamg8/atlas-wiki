@@ -20,10 +20,7 @@ export const FrameSettings = () => {
   const { editorSetting } = framework.get(EditorSettingService);
   const settings = useLiveData(editorSetting.settings$);
   const { palettes, getCurrentColor } = usePalettes(
-    [
-      { key: 'Transparent', value: DefaultTheme.transparent },
-      ...DefaultTheme.FillColorShortPalettes,
-    ],
+    DefaultTheme.FillColorShortPalettes,
     DefaultTheme.transparent
   );
 

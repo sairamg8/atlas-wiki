@@ -19,6 +19,10 @@ export const menuContent = style({
   display: 'flex',
   flexDirection: 'column',
   gap: 4,
+  // Atlas: in a low window the last entries were out of reach. Radix sets this
+  // height for menus of the desktop; without it both lines do nothing.
+  maxHeight: 'var(--radix-popper-available-height)',
+  overflowY: 'auto',
   selectors: {
     '&.mobile': {
       padding: 0,
@@ -108,6 +112,7 @@ export const menuItemIcon = style({
 export const menuSeparator = style({
   width: '100%',
   height: '8px',
+  flexShrink: 0,
   position: 'relative',
   ':after': {
     content: '""',

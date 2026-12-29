@@ -69,6 +69,7 @@ case "$1" in
     run_row SH6 sweep-switch
     run_row SH3 sweep-navigation
     run_row SH1 sweep-start
+    run_row SH38 sweep-low-window
     ;;
   screens)
     run_row HA9 sweep-screens

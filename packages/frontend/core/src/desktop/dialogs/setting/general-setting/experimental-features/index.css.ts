@@ -1,4 +1,5 @@
 import { cssVar } from '@toeverything/theme';
+import { cssVarV2 } from '@toeverything/theme/v2';
 import { style } from '@vanilla-extract/css';
 export const promptRoot = style({
   width: '100%',
@@ -25,7 +26,7 @@ export const promptWarning = style({
   borderRadius: 8,
 });
 export const promptWarningTitle = style({
-  color: cssVar('errorColor'),
+  color: cssVarV2('status/error'),
   fontWeight: 600,
 });
 export const spacer = style({

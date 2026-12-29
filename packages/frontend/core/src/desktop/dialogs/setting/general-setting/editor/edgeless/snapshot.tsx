@@ -125,6 +125,8 @@ export const EdgelessSnapshot = (props: Props) => {
       disposable.unsubscribe();
     });
 
+    // Atlas: only a picture, so Tab passes it.
+    editorHost.inert = true;
     // append to dom node
     wrapperRef.current.append(editorHost);
   }, [docName, extensions, firstUpdate, updateElements]);

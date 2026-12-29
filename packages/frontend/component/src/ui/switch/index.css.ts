@@ -30,6 +30,11 @@ export const switchStyle = style({
   borderRadius: '37px',
   transition: '200ms all',
   selectors: {
+    // Atlas: the input that has the focus cannot be seen.
+    [`${inputStyle}:focus-visible + &`]: {
+      outline: `2px solid ${cssVar('primaryColor')}`,
+      outlineOffset: 2,
+    },
     '&:before': {
       transition: 'all .2s cubic-bezier(0.27, 0.2, 0.25, 1.51)',
       content: '""',

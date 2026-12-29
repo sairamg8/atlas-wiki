@@ -1699,7 +1699,7 @@
   "com.affine.settings.workspace.experimental-features.header.plugins": "Experimental features",
   "com.affine.settings.workspace.experimental-features.header.subtitle": "Some features available for early access",
   "com.affine.settings.workspace.experimental-features.prompt-disclaimer": "I am aware of the risks, and I am willing to continue to use it.",
-  "com.affine.settings.workspace.experimental-features.prompt-header": "Do you want to use the plugin system that is in an experimental stage?",
+  "com.affine.settings.workspace.experimental-features.prompt-header": "Do you want to use features that are still experimental?",
   "com.affine.settings.workspace.experimental-features.prompt-warning": "You are about to enable an experimental feature. This feature is still in development and may contain errors or behave unpredictably. Please proceed with caution and at your own risk.",
   "com.affine.settings.workspace.experimental-features.prompt-warning-title": "WARNING MESSAGE",
   "com.affine.settings.workspace.experimental-features.enable-ai.name": "Enable AI",
