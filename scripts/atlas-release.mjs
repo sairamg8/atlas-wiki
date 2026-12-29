@@ -142,6 +142,12 @@ if (before && versionCode(before.version) >= versionCode(version))
 
 const made = [];
 if (doAndroid) await run('host', 'check-signing', signingCommand);
+if (doDesktop)
+  await run(
+    'host',
+    'check-screen',
+    'command -v xvfb-run || { echo "The app is started on a hidden screen. Install xvfb-run first (Fedora: sudo dnf install xorg-x11-server-Xvfb)."; exit 1; }'
+  );
 
 if (!skipWeb || doAndroid) {
   // The packages, templates and Rust code may have changed. Only
@@ -251,9 +257,7 @@ async function makeLinux(make) {
   await run(
     'host',
     'app-check',
-    `${NODE}
-    screen() { if command -v xvfb-run > /dev/null; then xvfb-run -a -s '-screen 0 1400x900x24' "$@"; else "$@"; fi; }
-    screen node tools/atlas/app-check/run.mjs ${[...earlier, rpm, ...earlier].map(q).join(' ')}`
+    `${NODE} && xvfb-run -a -s '-screen 0 1400x900x24' node tools/atlas/app-check/run.mjs ${[...earlier, rpm, ...earlier].map(q).join(' ')}`
   );
   made.push(
     collect(OUT, rpm, `${NAME}-${version}-1.x86_64.rpm`),

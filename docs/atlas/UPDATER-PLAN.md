@@ -15,7 +15,8 @@ verification key is pinned in `tools/atlas/update-public.txt`.
    public version, the new one and the public one again, with the same data, a
    second device and a stand-in for Google. Every screen, doc, todo and habit has
    to be there, and the app may ask only Google and GitHub. One error, and there
-   is no release. With `xvfb-run` installed this stays off your screen.
+   is no release. It runs on a hidden
+   screen, which needs `xvfb-run` (Fedora: `sudo dnf install xorg-x11-server-Xvfb`).
    Check the packages locally. A partial build only advertises the platforms it built.
 3. Run `npm run release:publish` on a machine where `gh` is signed in (the
    Fedora host). It checks every package against `latest.json`, creates a

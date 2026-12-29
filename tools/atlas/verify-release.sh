@@ -36,6 +36,7 @@ mkdir -p "$dir"
 echo native > "$dir/libaffine_native.so"
 STUB
 printf '#!/bin/sh\nexit 0\n' > "$fixture/bin/npx"
+printf '#!/bin/sh\nshift 3\nexec "$@"\n' > "$fixture/bin/xvfb-run"
 version='$(node -p "require(\"./package.json\").version")'
 printf '#!/bin/sh\necho atlas-wiki %s x86_64\n' "$version" > "$fixture/bin/rpm"
 printf '#!/bin/sh\necho atlas-wiki %s amd64\n' "$version" > "$fixture/bin/dpkg-deb"
