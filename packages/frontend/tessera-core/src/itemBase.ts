@@ -44,33 +44,6 @@ export function latestEntity<T extends TimestampedEntity>(
   return left > right ? a : b;
 }
 
-/**
- * What both devices changed in one entry, such as its name here and its colour there. A field that
- * both changed comes from the later edit. Deleting is about the whole entry.
- */
-export function mergeEntity<T extends TimestampedEntity>(
-  a: T,
-  b: T,
-  base?: T
-): T {
-  const later = latestEntity(a, b, base);
-  const other = later === a ? b : a;
-  if (!base || a.deletedAt || b.deletedAt) return later;
-  const kept = Object.entries(other).filter(([field, value]) => {
-    const was = base[field as keyof T];
-    return (
-      field !== 'updatedAt' &&
-      field !== 'deletedAt' &&
-      !fieldEqual(value, was) &&
-      fieldEqual(later[field as keyof T], was)
-    );
-  });
-  if (!kept.length) return later;
-  // Newer than both: a device without the base compares by time alone.
-  const updatedAt = Math.max(a.updatedAt ?? 0, b.updatedAt ?? 0) + 1;
-  return { ...later, ...Object.fromEntries(kept), updatedAt };
-}
-
 export function mergeByLww<T extends TimestampedEntity>(
   local: T[],
   remote: T[],
@@ -82,7 +55,7 @@ export function mergeByLww<T extends TimestampedEntity>(
     const existing = map.get(item.id);
     map.set(
       item.id,
-      existing ? mergeEntity(existing, item, previous.get(item.id)) : item
+      existing ? latestEntity(existing, item, previous.get(item.id)) : item
     );
   }
   return Array.from(map.values());

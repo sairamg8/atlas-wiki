@@ -1,5 +1,4 @@
 import type { WhiteboardDoc } from './types.ts';
-import { mergeEntity } from './itemBase.ts';
 import { latestEntity } from './itemSync.ts';
 
 /** Merging Excalidraw whiteboards element by element (re-exported from snapshotMerge.ts). */
@@ -71,8 +70,11 @@ export function mergeWhiteboardsSafely(
     }
     const baseBoard = previous.get(rb.id);
     const winner = latestEntity(lb, rb, baseBoard);
-    // The name, the todo and so on. The scenes are merged below.
-    const board = mergeEntity(lb, rb, baseBoard);
+    // Deleting a todo takes its link off the board, also when the other device drew on it later.
+    const unlinked = baseBoard?.taskId && !(lb.taskId && rb.taskId);
+    const board = unlinked
+      ? { ...winner, taskId: null, taskKey: null }
+      : winner;
     if (
       lb.deletedAt ||
       rb.deletedAt ||
@@ -80,9 +82,7 @@ export function mergeWhiteboardsSafely(
       !lb.sceneJson ||
       !rb.sceneJson
     ) {
-      // No scene is one that could not be read, never what the user did.
-      const sceneJson = lb.sceneJson || rb.sceneJson;
-      map.set(rb.id, board.sceneJson ? board : { ...board, sceneJson });
+      map.set(rb.id, board);
       continue;
     }
 
@@ -160,11 +160,7 @@ export function mergeWhiteboardsSafely(
       map.set(rb.id, {
         ...board,
         sceneJson: JSON.stringify(mergedScene),
-        updatedAt: Math.max(
-          lb.updatedAt ?? 0,
-          rb.updatedAt ?? 0,
-          board.updatedAt ?? 0
-        ),
+        updatedAt: Math.max(lb.updatedAt ?? 0, rb.updatedAt ?? 0),
       });
     } catch {
       map.set(rb.id, board);
