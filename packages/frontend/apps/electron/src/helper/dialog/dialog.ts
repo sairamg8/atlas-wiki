@@ -1,4 +1,4 @@
-import { parse, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 import { DocStorage, ValidationResult } from '@affine/native';
 import { parseUniversalId } from '@affine/nbstore';
@@ -10,6 +10,7 @@ import { logger } from '../logger';
 import { mainRPC } from '../main-rpc';
 import { getDocStoragePool } from '../nbstore';
 import { storeWorkspaceMeta } from '../workspace';
+import { fillWorkspaceDir } from '../workspace/dir';
 import {
   getSpaceDBPath,
   getWorkspaceDBPath,
@@ -235,7 +236,7 @@ export async function loadDBFile(): Promise<LoadDBFileResult> {
     }
 
     const workspaceId = nanoid(10);
-    let storage = new DocStorage(originalPath);
+    const storage = new DocStorage(originalPath);
 
     // if imported db is not a valid v2 db, we will treat it as a v1 db
     if (!(await storage.validate())) {
@@ -252,21 +253,24 @@ export async function loadDBFile(): Promise<LoadDBFileResult> {
       'workspace',
       workspaceId
     );
-    await fs.ensureDir(parse(internalFilePath).dir);
-    await storage.vacuumInto(internalFilePath);
+    await fillWorkspaceDir(internalFilePath, async () => {
+      await storage.vacuumInto(internalFilePath);
+      await new DocStorage(internalFilePath).setSpaceId(workspaceId);
+    });
     logger.info(`loadDBFile, vacuum: ${originalPath} -> ${internalFilePath}`);
-
-    storage = new DocStorage(internalFilePath);
-    await storage.setSpaceId(workspaceId);
 
     return {
       workspaceId,
     };
   } catch (err) {
     logger.error('loadDBFile', err);
+    const detail = err instanceof Error ? err.message : String(err);
     return {
-      error: 'UNKNOWN_ERROR',
-      detail: err instanceof Error ? err.message : String(err),
+      // What SQLite says about a file that is cut off, damaged or no database.
+      error: /malformed|not a database/.test(detail)
+        ? 'DB_FILE_INVALID'
+        : 'UNKNOWN_ERROR',
+      detail,
     };
   }
 }
@@ -291,8 +295,9 @@ async function cpV1DBFile(
 
     const internalFilePath = await getWorkspaceDBPath('workspace', workspaceId);
 
-    await fs.ensureDir(parse(internalFilePath).dir);
-    await connection.vacuumInto(internalFilePath);
+    await fillWorkspaceDir(internalFilePath, () =>
+      connection.vacuumInto(internalFilePath)
+    );
     logger.info(`loadDBFile, vacuum: ${originalPath} -> ${internalFilePath}`);
 
     await storeWorkspaceMeta(workspaceId, {

@@ -5,6 +5,7 @@ const checkpoint = vi.fn();
 const poolVacuumInto = vi.fn();
 const pathExists = vi.fn();
 const remove = vi.fn();
+const rm = vi.fn();
 const rename = vi.fn();
 const realpath = vi.fn();
 const copyFile = vi.fn();
@@ -114,6 +115,7 @@ vi.doMock('fs-extra', () => ({
   default: {
     pathExists,
     remove,
+    rm,
     rename,
     realpath,
     copyFile,
@@ -259,6 +261,32 @@ describe('dialog import', () => {
     expect(docVacuumInto).toHaveBeenCalledWith(originalPath, internalPath);
     expect(docSetSpaceId).toHaveBeenCalledWith(internalPath, 'workspace-1');
     expect(copy).not.toHaveBeenCalled();
+  });
+
+  test('a backup damaged in the middle is named so and leaves no workspace behind', async () => {
+    pathExists.mockResolvedValue(true);
+    realpath.mockImplementation(async path => path);
+    showOpenDialog.mockResolvedValue({ filePaths: ['/tmp/import.affine'] });
+    getWorkspacesBasePath.mockResolvedValue('/app/workspaces');
+    getSpaceDBPath.mockResolvedValue(
+      '/app/workspaces/local/workspace-1/storage.db'
+    );
+    docValidate.mockResolvedValue(true);
+    docValidateImportSchema.mockResolvedValue(true);
+    const cause = 'Sqlite Error: (code: 11) database disk image is malformed';
+    docVacuumInto.mockRejectedValueOnce(new Error(cause));
+
+    const { loadDBFile } =
+      await import('@affine/electron/helper/dialog/dialog');
+
+    expect(await loadDBFile()).toEqual({
+      error: 'DB_FILE_INVALID',
+      detail: cause,
+    });
+    expect(rm).toHaveBeenCalledWith(
+      '/app/workspaces/local/workspace-1',
+      expect.objectContaining({ recursive: true })
+    );
   });
 
   test('loadDBFile rejects v2 imports with unexpected schema objects', async () => {

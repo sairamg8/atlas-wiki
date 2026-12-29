@@ -18,6 +18,7 @@ import { getDocStoragePool } from '../nbstore';
 import { ensureSQLiteDisconnected } from '../nbstore/v1/ensure-db';
 import { WorkspaceSQLiteDB } from '../nbstore/v1/workspace-db-adapter';
 import type { WorkspaceMeta } from '../type';
+import { fillWorkspaceDir, removeWorkspaceDir } from './dir';
 import {
   getDeletedWorkspacesBasePath,
   getSpaceBasePath,
@@ -26,17 +27,6 @@ import {
   getWorkspaceDBPath,
   getWorkspaceMeta,
 } from './meta';
-
-// On Windows a SQLite file can stay locked for a moment after its connection
-// is closed, so removing its directory needs a few retries.
-async function removeWorkspaceDir(dir: string) {
-  await fs.rm(dir, {
-    recursive: true,
-    force: true,
-    maxRetries: 10,
-    retryDelay: 100,
-  });
-}
 
 async function deleteWorkspaceV1(workspaceId: string) {
   try {
@@ -80,16 +70,19 @@ export async function trashWorkspace(universalId: string) {
   if (!(await fs.pathExists(originalPath))) return;
   try {
     const pool = getDocStoragePool();
-    const storage = new DocStorage(dbPath);
-    // A damaged database can be deleted too.
-    if (await storage.validate().catch(() => false)) {
-      await pool.checkpoint(universalId);
-    }
+    // Fails for a damaged database, and for a workspace that is not open now
+    // (deleted on another device). Both can go: the WAL file moves along.
+    await pool.checkpoint(universalId).catch(() => {});
     await pool.disconnect(universalId).catch(() => {});
     await fs.remove(movedPath);
     try {
       // A rename needs no free space and is done completely or not at all.
       await fs.rename(originalPath, movedPath);
+      // The list of archived workspaces shows this as the day it was deleted.
+      const now = new Date();
+      await fs
+        .utimes(path.join(movedPath, 'storage.db'), now, now)
+        .catch(() => {});
       return;
     } catch (error) {
       logger.warn('trashWorkspace: copy, because the move failed', error);
@@ -249,18 +242,15 @@ async function getWorkspaceDocMeta(
 
 export async function getDeletedWorkspaces() {
   const basePath = await getDeletedWorkspacesBasePath();
-  const directories = await fs.readdir(basePath);
+  // The folder is made with the first deleted workspace.
+  const directories = await fs.readdir(basePath).catch(() => []);
   const workspaceEntries = await Promise.all(
     directories.map(async dir => {
-      const stats = await fs.stat(path.join(basePath, dir));
-      if (!stats.isDirectory()) {
-        return null;
-      }
-      const dbfileStats = await fs.stat(path.join(basePath, dir, 'storage.db'));
-      return {
-        id: dir,
-        mtime: new Date(dbfileStats.mtime),
-      };
+      // One folder without a database must not hide all the others.
+      const dbfileStats = await fs
+        .stat(path.join(basePath, dir, 'storage.db'))
+        .catch(() => null);
+      return dbfileStats && { id: dir, mtime: new Date(dbfileStats.mtime) };
     })
   );
 
@@ -273,15 +263,26 @@ export async function getDeletedWorkspaces() {
 
   // todo(@pengx17): add cursor based pagination
   for (const id of workspaceIds) {
-    const meta = await getWorkspaceDocMeta(
-      id,
-      path.join(basePath, id, 'storage.db')
-    );
+    const dbPath = path.join(basePath, id, 'storage.db');
+    const meta = await getWorkspaceDocMeta(id, dbPath);
     if (meta) {
       items.push(meta);
-    } else {
-      logger.warn('getDeletedWorkspaces', `No meta found for ${id}`);
+      continue;
     }
+    logger.warn('getDeletedWorkspaces', `No meta found for ${id}`);
+    const stats = await fs.stat(dbPath).catch(() => null);
+    if (!stats) continue;
+    // Listed all the same: there is no other way to delete it.
+    items.push({
+      id,
+      name: 'Unreadable workspace',
+      avatar: null,
+      fileSize: stats.size,
+      updatedAt: stats.mtime,
+      createdAt: stats.birthtime,
+      docCount: 0,
+      dbPath,
+    });
   }
 
   return {
@@ -306,8 +307,9 @@ async function importLegacyWorkspaceDb(
   }
 
   const internalFilePath = await getWorkspaceDBPath('workspace', workspaceId);
-  await fs.ensureDir(path.parse(internalFilePath).dir);
-  await connection.vacuumInto(internalFilePath);
+  await fillWorkspaceDir(internalFilePath, () =>
+    connection.vacuumInto(internalFilePath)
+  );
   logger.info(
     `recoverBackupWorkspace, vacuum: ${originalPath} -> ${internalFilePath}`
   );
@@ -324,7 +326,7 @@ async function importLegacyWorkspaceDb(
 
 async function importWorkspaceDb(originalPath: string) {
   const workspaceId = nanoid(10);
-  let storage = new DocStorage(originalPath);
+  const storage = new DocStorage(originalPath);
 
   if (!(await storage.validate())) {
     return await importLegacyWorkspaceDb(originalPath, workspaceId);
@@ -339,14 +341,13 @@ async function importWorkspaceDb(originalPath: string) {
     'workspace',
     workspaceId
   );
-  await fs.ensureDir(path.parse(internalFilePath).dir);
-  await storage.vacuumInto(internalFilePath);
+  await fillWorkspaceDir(internalFilePath, async () => {
+    await storage.vacuumInto(internalFilePath);
+    await new DocStorage(internalFilePath).setSpaceId(workspaceId);
+  });
   logger.info(
     `recoverBackupWorkspace, vacuum: ${originalPath} -> ${internalFilePath}`
   );
-
-  storage = new DocStorage(internalFilePath);
-  await storage.setSpaceId(workspaceId);
 
   return {
     workspaceId,
