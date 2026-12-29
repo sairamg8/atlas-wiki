@@ -79,10 +79,13 @@ export function WorkspaceTabs({
       window.removeEventListener('tessera:close-popovers', onClosePopovers);
     };
   }, [wsOpen, timeOpen]);
-  useEscapeCloses(wsOpen || timeOpen, () => {
+  // The keyboard goes back to the button of the menu.
+  const closeMenu = () => {
+    (wsOpen ? wsRef : timeRef).current?.querySelector('button')?.focus();
     setWsOpen(false);
     setTimeOpen(false);
-  });
+  };
+  useEscapeCloses(wsOpen || timeOpen, closeMenu);
 
   const activeItems = items.filter(i => !i.deletedAt);
   const sortedWorkspaces = [...workspaces]
@@ -157,7 +160,7 @@ export function WorkspaceTabs({
               onToggleSingleWip={onToggleSingleWip}
               onCreateWorkspace={onCreateWorkspace}
               onCreateGroup={onCreateGroup}
-              onClose={() => setWsOpen(false)}
+              onClose={closeMenu}
             />
           )}
         </div>
@@ -211,7 +214,7 @@ export function WorkspaceTabs({
                         className={`ws-switch-item ${isActiveOption ? 'active' : ''}`}
                         onClick={() => {
                           onSelectTimeFilter(opt.key);
-                          setTimeOpen(false);
+                          closeMenu();
                         }}
                       >
                         <span>{opt.label}</span>

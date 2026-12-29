@@ -18,6 +18,7 @@ import {
   hasOpenForeignTesseraOverlay,
   resolveTesseraShortcutAction,
 } from './appShortcutPolicy.ts';
+import { useReturnFocus } from './useReturnFocus';
 
 interface AppShortcutDependencies {
   isActive?: boolean;
@@ -105,6 +106,7 @@ export function useAppShortcuts({
     Boolean(dialogConfig);
 
   const anyModalOpen = cmdOpen || otherModalOpen;
+  useReturnFocus(anyModalOpen);
 
   // Cross-mode Escape for portaled FocusCompleteModal & AppDialogModal when Action pane is inactive
   useEffect(() => {
@@ -138,22 +140,26 @@ export function useAppShortcuts({
   // Global keyboard shortcuts (isolated from open modals and inactive panes)
   useEffect(() => {
     if (!isActive) return;
-    const onKey = (e: KeyboardEvent) => {
-      const activeEl = document.activeElement as HTMLElement | null;
-      const action = resolveTesseraShortcutAction(e, {
+    const actionOf = (e: KeyboardEvent) =>
+      resolveTesseraShortcutAction(e, {
         isActive,
         otherModalOpen,
         anyModalOpen,
         hasZenTarget: Boolean(zenTarget),
-        activeElement: activeEl,
+        activeElement: document.activeElement as HTMLElement | null,
         appRootElement: appRootRef?.current ?? null,
         foreignOverlayOpen: hasOpenForeignTesseraOverlay(),
       });
-
-      if (action === 'toggle_command_palette') {
-        e.preventDefault();
-        setCmdOpen(o => !o);
-      } else if (action === 'save_zen') {
+    // Before the app, which opens its own search with the same keys.
+    const onPaletteKey = (e: KeyboardEvent) => {
+      if (actionOf(e) !== 'toggle_command_palette') return;
+      e.preventDefault();
+      e.stopPropagation();
+      setCmdOpen(o => !o);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const action = actionOf(e);
+      if (action === 'save_zen') {
         e.preventDefault();
         setSaveSignal(s => s + 1);
       } else if (action === 'toggle_controls') {
@@ -185,8 +191,12 @@ export function useAppShortcuts({
         }
       }
     };
+    window.addEventListener('keydown', onPaletteKey, true);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onPaletteKey, true);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [
     isActive,
     appRootRef,
