@@ -57,10 +57,10 @@ class AtlasUpdatePlugin : Plugin() {
         }
     }
 
-    private fun fetch(url: URL, output: OutputStream, limit: Long) {
+    private fun fetch(url: URL, output: OutputStream, limit: Long, missing: String) {
         val http = open(url)
         try {
-            require(http.responseCode != 404) { "No release is published yet" }
+            require(http.responseCode != 404) { missing }
             require(http.responseCode == 200) { "Release server returned ${http.responseCode}" }
             http.inputStream.use { input ->
                 val buffer = ByteArray(65536)
@@ -96,7 +96,7 @@ class AtlasUpdatePlugin : Plugin() {
 
     private fun checkRelease(url: URL, download: Boolean): JSObject {
         val bytes = ByteArrayOutputStream()
-        fetch(url, bytes, 65536)
+        fetch(url, bytes, 65536, "No release is published yet")
         val envelope = JSONObject(bytes.toString("UTF-8"))
         val payload = envelope.getString("payload")
         val key = X509EncodedKeySpec(Base64.decode(BuildConfig.ATLAS_UPDATE_KEY, Base64.DEFAULT))
@@ -128,7 +128,8 @@ class AtlasUpdatePlugin : Plugin() {
         if (!cached && download) {
             val temp = File.createTempFile("update", ".part", dir)
             try {
-                temp.outputStream().use { fetch(URL(url, name), it, size) }
+                // The feed was there: a newer release took its place meanwhile.
+                temp.outputStream().use { fetch(URL(url, name), it, size, "The release changed during the download") }
                 require(temp.length() == size && digest(temp) == expected) { "Update checksum failed" }
                 check(temp.renameTo(file)) { "Unable to save update" }
                 cached = true

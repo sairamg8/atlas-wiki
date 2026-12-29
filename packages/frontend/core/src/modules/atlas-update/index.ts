@@ -50,6 +50,8 @@ const RETRY_MS = 10 * 60 * 1000;
 const LASTS =
   /No release is published|Release server returned|signature|checksum|expected size|invalid Linux package|Invalid release|Wrong application|Unexpected APK/;
 const NO_SPACE = /ENOSPC|No space left/i;
+/** A web page came instead of the release, in the words of Node and of Android. */
+const NOT_A_RELEASE = /not valid JSON|cannot be converted to JSONObject/;
 
 export type UpdatePhase =
   | 'idle'
@@ -163,6 +165,9 @@ export function useUpdateController() {
         if (LASTS.test(text) || NO_SPACE.test(text)) unreached.current = false;
         if (NO_SPACE.test(text))
           text = 'There is not enough free space for the update.';
+        if (NOT_A_RELEASE.test(text))
+          text =
+            'Something else answered instead of the update server. Does this Wi-Fi need a sign-in?';
         const version = offered.current;
         if (/not authorized|cancel/i.test(text) && version)
           declined.current = version;

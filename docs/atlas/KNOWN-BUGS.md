@@ -160,6 +160,7 @@ On `sweep/updates`, with the real AFFiNE versions v0.27.5-beta.3 to v0.27.6-beta
 | DE3 | With a full disk, or a package with a wrong checksum, the app downloaded the whole update again every ten minutes, on a phone also with mobile data                       | high    |
 | DE3 | A download that was cut off only said `net::ERR_CONTENT_LENGTH_MISMATCH`, a full disk only `ENOSPC`, and a missing `pkexec` only "Install failed: 1"                      | low     |
 | DE3 | A newer release that came out during the download: "No release is published yet", and no new try for six hours                                                            | low     |
+| DE3 | A sign-in page of a Wi-Fi in place of the release only said `Unexpected token '<'…`; on Android, a package that was replaced meanwhile said "No release is published yet" | low     |
 
 ## Fixed in the sweep of 29 December
 

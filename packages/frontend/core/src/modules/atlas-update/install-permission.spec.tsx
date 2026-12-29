@@ -222,6 +222,20 @@ it.each([
   });
 });
 
+it.each([
+  `Unexpected token '<', "<!DOCTYPE "... is not valid JSON`,
+  'Value <!DOCTYPE of type java.lang.String cannot be converted to JSONObject',
+])('names a Wi-Fi sign-in page and tries again after "%s"', async message => {
+  check.mockRejectedValueOnce(new Error(message));
+  const { result } = renderHook(() => useUpdateController());
+  await wait(15_000);
+  expect(result.current.message).toBe(
+    'Something else answered instead of the update server. Does this Wi-Fi need a sign-in?'
+  );
+  await wait(11 * 60 * 1000);
+  expect(check).toHaveBeenCalledTimes(2);
+});
+
 it('desktop: a refused password counts for every tab', async () => {
   services.desktop = { handler: { atlasUpdate: { check, install } } };
   check.mockResolvedValueOnce({
