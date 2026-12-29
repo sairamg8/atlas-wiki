@@ -97,7 +97,8 @@ export class DocRecord extends Entity<{ id: string }> {
     return this.docsStore.applyDocLifecycle(this.id, 'delete');
   }
 
-  title$ = this.meta$.map(meta => meta.title ?? '');
+  /** A title of only spaces counts as none, so lists show "Untitled". */
+  title$ = this.meta$.map(meta => (meta.title?.trim() ? meta.title : ''));
 
   trash$ = this.meta$.map(meta => meta.trash ?? false);
 
