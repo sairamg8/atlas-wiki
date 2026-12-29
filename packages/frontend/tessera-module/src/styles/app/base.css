@@ -100,7 +100,11 @@ input[type='checkbox'] {
   flex-wrap: wrap;
   min-width: 0;
 }
+/* A long name ends with "…" and leaves the count and the arrow in the window. */
+.ws-switch-btn { max-width: 320px; }
+.ws-switch-btn svg { flex-shrink: 0; }
 .ws-switch-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -47,6 +47,7 @@
   font-variant-numeric: tabular-nums;
   opacity: 0.78;
 }
+.ws-switch-item.active .ws-count { opacity: 1; }
 
 .time-ribbon {
   display: flex;

@@ -67,7 +67,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A long label leaves "Unlink" next to it in the window. */
 .zen-tether-label-btn {
+  display: block;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border: none;
   cursor: pointer;
   flex-shrink: 0;

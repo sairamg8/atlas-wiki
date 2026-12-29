@@ -30,6 +30,10 @@
   align-items: center;
   width: 100%;
 }
+.ws-switch-item > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .ws-switch-item.active {
   background: var(--accent-glow);
   color: var(--accent-primary);
