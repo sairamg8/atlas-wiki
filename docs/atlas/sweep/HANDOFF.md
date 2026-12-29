@@ -1,29 +1,10 @@
-# Upgrade and downgrade pipelines · December 29, 2026 · branch `sweep/updates`
+# The sweep has ended · December 29, 2026 · branch `sweep/complete`
 
-859/1,811 checks complete. 19 bugs fixed, all in [KNOWN-BUGS](../KNOWN-BUGS.md) under "Fixed in the sweep of the upgrade and downgrade pipelines".
+Owner decision: Atlas Wiki is its own app and never takes a version of AFFiNE again. Faults that only concern AFFiNE's editor are no longer hunted. The work goes into Google Drive, sync, todos and habits.
 
-What ran, in a throwaway copy with the real AFFiNE history (nothing was published):
-
-| Real AFFiNE version            | Result of the dry run from v0.27.5                                                                                                                                                                                                                                                      |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| v0.27.5-beta.6                 | passes everything: packages, types, linter, all tests (5 minutes)                                                                                                                                                                                                                       |
-| v0.27.5-beta.7 to beta.10      | merge without a conflict; beta.8 and beta.10 also there and back: only the version number differs                                                                                                                                                                                       |
-| v0.27.5-beta.5, beta.4, beta.3 | 3, 10 and 37 files need a person                                                                                                                                                                                                                                                        |
-| v0.27.6-beta.0                 | 2 files need a person: `nbstore/src/sync/blob/peer.ts` and `sync/doc/peer.ts`. `Cargo.lock` is listed too and needs no thought. Solved by hand in the copy, it passes everything. From there back to v0.27.5 and beta.8 and forward again: no conflict, only the version number differs |
-
-- The copy has the public snapshot, so it does not know how the last switch was solved. On the real `atlas` more is solved by itself (`reuse-merges.mjs`).
-- DE3 ran in a real Electron against a server that breaks in twelve ways, with stand-ins for `pkexec` and `apt-get`.
-- DE5 stays ◐: an installed app was not taken back. DE1 and DE2 need the real package.
-
-**The two files of v0.27.6**, both sides kept:
-
-- `blob/peer.ts`, upload loop: Atlas's side (it waits longer while Drive is full).
-- `blob/peer.ts`, `fullUpload`: Atlas's `marked` part, and AFFiNE's `uploadFailures` test around `needUpload.push` with `this.remote.hasIndexedBlob ||` in front. Without that a file reaches Drive up to five minutes after the network is back; `added-again.spec.ts` finds it.
-- `doc/peer.ts`, `eligible`: both conditions, joined with `||`.
-
-The steps are in [UPSTREAM-SYNC](../UPSTREAM-SYNC.md) under "When a version stops on conflicts".
-
-Next: the desktop rows of part 7.
+- What the update and the way back are now, and how they were proven: [RENAME-AND-DOWNGRADE](../RENAME-AND-DOWNGRADE.md) and [UPDATER-PLAN](../UPDATER-PLAN.md).
+- The check with the real app, also without a release: `xvfb-run -a -s "-screen 0 1400x900x24" node tools/atlas/app-check/run.mjs <old> <new> <old>`. A version is a package or a folder with the built app.
+- Everything below is the state before that decision.
 
 ---
 

@@ -1,6 +1,7 @@
 import { setupGlobal } from '@affine/env/global';
 import { getBuildConfig } from '@affine-tools/utils/build-config';
 import { Package } from '@affine-tools/utils/workspace';
+import { afterEach } from 'vitest';
 
 globalThis.BUILD_CONFIG = getBuildConfig(new Package('@affine/web'), {
   mode: 'development',
@@ -12,3 +13,7 @@ if (typeof window !== 'undefined') {
 }
 
 setupGlobal();
+
+// Testing Library then unmounts everything after each test by itself. Else React
+// goes on after the end of the file, when there is no window any more.
+globalThis.afterEach = afterEach;

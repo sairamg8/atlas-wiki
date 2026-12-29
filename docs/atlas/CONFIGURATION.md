@@ -2,8 +2,7 @@
 
 ## Run locally without Google
 
-Use a full Git clone. A source archive is sufficient for reading the code, but
-the AFFiNE update tools require Git history and a local branch named `atlas`.
+Use a full Git clone.
 Start in the repository root. Use the Node version in [.nvmrc](../../.nvmrc)
 and the Yarn version in [package.json](../../package.json).
 
@@ -57,29 +56,6 @@ establish that this client type is appropriate for public distribution.
 If sign-in reports a missing client, check that both variables reached the
 native build. If Google denies access, check the test-user list, client type
 and enabled API. Never paste a live device code into an issue.
-
-## Follow AFFiNE releases
-
-Keep `origin` pointed at your own repository. Inspect the upstream URL first.
-If `upstream` is absent, add it once with the command below.
-
-```sh
-git remote add upstream https://github.com/toeverything/AFFiNE.git
-git remote get-url upstream
-git branch --list atlas
-tools/atlas/upstream-sync.sh dry-run
-```
-
-The dry run uses the local `atlas` tip even if another branch is checked out.
-It fetches upstream tags and uses a temporary worktree. Read
-`.atlas-sync/status.json` and `.atlas-sync/conflicts.txt` after a stop.
-Do not select a whole side of a conflict automatically. Check the editor
-behavior, retained removals and product identity before accepting changes.
-The [update guide](UPSTREAM-SYNC.md) explains the review and automatic modes.
-The desktop **Update** action can merge, build and publish a release.
-
-The desktop app stores the checkout's absolute path. Rebuild it after moving the
-checkout, or it cannot look for AFFiNE versions.
 
 ## Before distributing a fork
 

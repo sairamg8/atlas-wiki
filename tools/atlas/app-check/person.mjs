@@ -22,6 +22,8 @@ export async function ready(page) {
     page.evaluate(() => !!globalThis.currentWorkspace)
   );
   await giveServices(page);
+  // Before the menu is there, the app still opens its last page.
+  await page.getByTestId('settings-modal-trigger').first().waitFor();
 }
 
 export async function goTo(page, path) {

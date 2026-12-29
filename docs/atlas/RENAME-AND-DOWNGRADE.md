@@ -1,15 +1,14 @@
 # Name change, update and downgrade
 
-State: 25 December 2026. Version 1.1.0 is the first one called Atlas Wiki. It is not released yet. Up to 1.0.2 the app was called Tessera Atlas.
+State: 29 December 2026. Version 1.1.0 is the first one called Atlas Wiki. It is not released yet. Up to 1.0.2 the app was called Tessera Atlas.
 
 | Question                                                   | Answer                                                                                                        |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Does the update from Tessera Atlas keep my data?           | Yes: workspaces, todos, settings, Google sign-in and the Drive folder.                                        |
 | Can I go back to Tessera Atlas 1.0.2?                      | Yes, with one special command on Linux. On Android only by uninstalling, which deletes the data of the phone. |
-| Can I go back from one Atlas Wiki version to an older one? | Yes on Linux, as long as the newer one did not change the database.                                           |
+| Can I go back from one Atlas Wiki version to an older one? | Yes on Linux: Settings → About → **Go back…**. For phones the older code is released under a new number.      |
 | What if the newer one did change the database?             | The older one does not open it, changes nothing and says why.                                                 |
-| Does the new name make official AFFiNE updates harder?     | No. The newest AFFiNE merged with the same single conflict with and without the new name.                     |
-| Can an official AFFiNE version be taken back out?          | Yes. [Three steps](#take-an-official-affine-version-back-out), and one before the next update.                |
+| Can an update of AFFiNE break Atlas Wiki?                  | No. Atlas Wiki is its own app and never takes one.                                                            |
 
 ## What changes
 
@@ -38,20 +37,11 @@ Changing one of these loses data or ends the updates of installed apps:
 
 These stay for other reasons:
 
-- Code names such as `@affine/*`. Renaming them gave 360 conflicts in a simulated update of four months, the visible texts gave none.
+- Code names such as `@affine/*`: nobody sees them, and saved docs use some of them.
 - The words "Built on AFFiNE" in About, the license files and the credits in the README. The MIT license asks for them.
 - Links to AFFiNE in screens that Atlas Wiki never opens, such as sign-in, shared pages and meetings (macOS and Windows).
 
-### AFFiNE servers that are still used
-
-Nobody sees these addresses, but AFFiNE can change or close them at any time, also without an update of Atlas Wiki. The first two get the address of every link and picture that is pasted.
-
-| Used for                                                            | Address                                  | Without it                                                                          |
-| ------------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------- |
-| Title, text and picture on the card of a pasted link                | `app.affine.pro/api/worker/link-preview` | The card shows only the address                                                     |
-| Pictures of these cards, and pictures in text pasted from a website | `app.affine.pro/api/worker/image-proxy`  | Atlas Wiki asks the website itself; many refuse, and then the picture is missing    |
-| Preview of an HTML code block                                       | `affine.run/static/container.html`       | The preview stays empty                                                             |
-| Fonts for the export as PDF                                         | `cdn.affine.pro/fonts`                   | The fonts of the app are used; Chinese, Japanese and Korean text cannot be exported |
+The app asks no AFFiNE server for anything. The check before a release lists every address that the running app asks for, and stops at an unknown one.
 
 ## Update from Tessera Atlas 1.0.2
 
@@ -85,15 +75,26 @@ Then install the new deb again. The scripts of the new package do not have this 
 
 ## Go back to an older version
 
-| From → to                        | Fedora                                                        | Debian, Ubuntu                                                     | Android                 |
-| -------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------- |
-| Atlas Wiki → an older Atlas Wiki | `sudo dnf downgrade ./Atlas-Wiki-<old>-1.x86_64.rpm`          | `sudo apt install --allow-downgrades ./Atlas-Wiki_<old>_amd64.deb` | not possible, see below |
-| Atlas Wiki → Tessera Atlas 1.0.2 | `sudo dnf swap atlas-wiki ./Tessera-Atlas-1.0.2-1.x86_64.rpm` | `sudo apt install ./Tessera-Atlas_1.0.2_amd64.deb`                 | not possible, see below |
+**In the app (Linux):** Settings → About → **Go back…**. The app gets the version before this one, checks its signature, asks for the password and starts again as that version. Docs, todos, habits, settings and the Google sign-in stay. The app does not ask at once to update again; the **Update** button stays in Settings → About.
 
-- A plain `rpm -U` or `dnf install` of an older package is refused, with "which is newer than" or "conflicts with (installed) atlas-wiki". Nothing is changed by the attempt.
-- The 1.0.2 deb ends every installation with an error, because its `postinst` script is wrong. That is not caused by going back.
-- Android refuses every lower number: 1.0.2 is 1000002 and 1.1.0 is 1001000. The only way is to uninstall, and that deletes the notes on the phone. Sync first. The better way is a new version with the old code and a higher number.
-- The app offers an update again after you went back, because the feed still names the newer version. Do not confirm it.
+Which version that is stands in the signed `latest.json` of the installed one (`previous`). It is there only when the release check started both versions with the same data, there and back.
+
+**For every device, phones too:** Android never installs a lower number. So the complete code of the older version is released again under a new, higher number:
+
+```bash
+node tools/atlas/release-earlier.mjs 1.2.0
+```
+
+Then build and publish as always (`npm run release`, `npm run release:publish`). `git revert` of that commit brings the later code back.
+
+**By hand,** when the app does not start any more:
+
+| From → to                        | Fedora                                                        | Debian, Ubuntu                                                     |
+| -------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Atlas Wiki → an older Atlas Wiki | `sudo dnf downgrade ./Atlas-Wiki-<old>-1.x86_64.rpm`          | `sudo apt install --allow-downgrades ./Atlas-Wiki_<old>_amd64.deb` |
+| Atlas Wiki → Tessera Atlas 1.0.2 | `sudo dnf swap atlas-wiki ./Tessera-Atlas-1.0.2-1.x86_64.rpm` | `sudo apt install ./Tessera-Atlas_1.0.2_amd64.deb`                 |
+
+The 1.0.2 deb ends every installation with an error, because its `postinst` script is wrong. That is not caused by going back.
 
 ## When a newer version changed the data
 
@@ -107,72 +108,30 @@ Then install the new deb again. The scripts of the new package do not have this 
 
 Up to 1.0.2 the first two showed grey bars forever. Since 1.1.0 a message says "This workspace cannot be opened", why, and what to do. The version you go back to has to have this message, so 1.0.2 still shows the bars.
 
-Atlas 1.0.2, 1.1.0 and AFFiNE v0.27.5-beta.10 use the same five database steps. Going back between them is safe.
-
-**Before you take in a new AFFiNE version**, see whether it changes the database. Lines here mean that a device cannot go back once it has opened its data with it:
-
-```bash
-git diff --stat atlas...refs/upstream-tags/<tag> -- packages/frontend/native/schema packages/common/nbstore/src/impls/idb/schema.ts
-```
-
-## Official AFFiNE versions
-
-How they get in is in [UPSTREAM-SYNC.md](UPSTREAM-SYNC.md). For the new name this matters:
-
-- Every text that AFFiNE adds or changes gets the Atlas name during the merge.
-- A conflict that is only about the name is solved by itself.
-- If AFFiNE changes a protected file (application ID, icons, updater, release script), the update stops and says so.
-- If types, linter or tests fail, the update stops. `atlas` stays as it was.
-
-### Take an official AFFiNE version back out
-
-Use Settings → About → AFFiNE updates: choose the older version and press **Downgrade** ([how it works](UPSTREAM-SYNC.md)). The steps below are only for undoing a merge by hand.
-
-1. Find the merge, then undo it:
-
-   ```bash
-   git log --oneline --grep "merge checked AFFiNE"
-   ```
-
-   ```bash
-   git revert -m 1 <merge commit>
-   ```
-
-2. Set a version **higher** than the one that was published. Undoing the merge also set the number back, and no device takes a lower one:
-
-   ```bash
-   node tools/atlas/version.mjs 1.1.2
-   ```
-
-3. Commit, then build and publish as always (`npm run release`, `npm run release:publish`).
-
-This does not help devices whose database the bad version already changed. For those, publish a fixed version.
-
-**Before the next AFFiNE update** put the undone version back, because git counts it as merged:
-
-```bash
-git revert <the revert commit>
-```
-
-Without that, the changes of the undone version stay out of every later update, and nothing says so. In the test 13 of 14 files were missing, without one conflict. `upstream-sync.sh` now stops in this case and prints the command.
+Atlas 1.0.2 and 1.1.0 use the same five database steps. Going back between them is safe. A version with a new step cannot be released as it is: the check before the release goes back to the public version with the same data, and that fails.
 
 ## What was tested, and how
 
 All on 25 December 2026, in empty test folders. The installed app, its data and the signed-in emulator were not touched.
 
-| Test                                                                                        | Result                          |
-| ------------------------------------------------------------------------------------------- | ------------------------------- |
-| Real 1.0.2 rpm → 1.1.0 → 1.2.0 → 1.1.0 with rpm and with dnf                                | pass                            |
-| 1.1.0 → real 1.0.2 rpm: refused, then done with `dnf swap`                                  | pass                            |
-| Real 1.0.2 deb → 1.1.0, with the workaround above; 1.1.0 → 1.2.0 → 1.1.0, remove            | pass                            |
-| `apt install` of an older deb, and of 1.0.2 over 1.1.0 (`--simulate`)                       | pass                            |
-| Data folder and keyring in a real Electron: old → new → old app, sign-in still readable     | pass                            |
-| Drive folder shared by 1.0.2 and 1.1.0, both orders (simulated Drive)                       | pass                            |
-| AFFiNE v0.27.5-beta.10 into the renamed code with the whole pipeline (types, linter, names) | pass                            |
-| The same AFFiNE version taken back out, and the next one merged after it                    | pass, one fault found and fixed |
-| Database of a newer version opened by this one (browser and native)                         | refused, message shown          |
-| Doc with an unknown block, opened, edited, restarted                                        | pass                            |
+| Test                                                                                    | Result                 |
+| --------------------------------------------------------------------------------------- | ---------------------- |
+| Real 1.0.2 rpm → 1.1.0 → 1.2.0 → 1.1.0 with rpm and with dnf                            | pass                   |
+| 1.1.0 → real 1.0.2 rpm: refused, then done with `dnf swap`                              | pass                   |
+| Real 1.0.2 deb → 1.1.0, with the workaround above; 1.1.0 → 1.2.0 → 1.1.0, remove        | pass                   |
+| `apt install` of an older deb, and of 1.0.2 over 1.1.0 (`--simulate`)                   | pass                   |
+| Data folder and keyring in a real Electron: old → new → old app, sign-in still readable | pass                   |
+| Drive folder shared by 1.0.2 and 1.1.0, both orders (simulated Drive)                   | pass                   |
+| Database of a newer version opened by this one (browser and native)                     | refused, message shown |
+| Doc with an unknown block, opened, edited, restarted                                    | pass                   |
 
-On 29 December 2026 the switch itself ran with real AFFiNE versions: from v0.27.5 back to v0.27.5-beta.6 with every check, and back and forward again without a lost line. Which versions need a person is in the [sweep handoff](sweep/HANDOFF.md).
+On 29 December 2026, with the real app in its real packages (`tools/atlas/app-check`), a simulated Google Drive and a throwaway signing key:
 
-The packages in these tests had the real build settings but only a small stand-in for the program. Not tested: an update from inside the app from 1.0.2 to 1.1.0, because nothing is published yet, and Android with the signed packages.
+| Test                                                                                                         | Result                                           |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| 1.1.0 → 1.2.0 → 1.1.0 with the same data and a second device: every doc, todo, habit, folder, tag, screen    | pass                                             |
+| The installed app: **Update** pressed, then **Go back…** pressed, installed by the real `apt-get`            | pass, 10 of 10 things there, no errors           |
+| Up, back and up again with the real `rpm` and the real `apt-get`                                             | pass, no file of the other version left          |
+| Three hidden faults that types, linter and tests did not see: sync off, menu entries hidden, app not started | each one stopped by the check before the release |
+
+Not tested: Android with the signed packages, because nothing is published yet.

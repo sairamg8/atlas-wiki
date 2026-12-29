@@ -7,8 +7,6 @@ body:
     attributes:
       value: |
         Thanks for taking the time to fill out this bug report!
-        Check out this [link](https://github.com/toeverything/AFFiNE/blob/canary/docs/issue-triaging.md)
-        to learn how we manage issues and when your issue will be processed.
   - type: textarea
     id: what-happened
     attributes:
@@ -21,23 +19,19 @@ body:
     id: distribution
     attributes:
       label: Distribution version
-      description: What distribution of AFFiNE are you using?
+      description: Where do you use Atlas Wiki?
       options:
-        - macOS x64 (Intel)
-        - macOS ARM 64 (Apple Silicon)
-        - Windows x64
-        - Linux
-        - Web (https://app.affine.pro)
-        - Beta Web (https://insider.affine.pro)
-        - Canary Web (https://affine.fail)
+        - Linux, rpm (Fedora)
+        - Linux, deb (Debian, Ubuntu)
+        - Android
+        - Browser
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: App Version
-      description: What version of AFFiNE are you using?
-      placeholder: (You can find AFFiNE version in [About AFFiNE] setting panel)
+      description: See Settings, About Atlas Wiki
   - type: dropdown
     id: browsers
     attributes:
@@ -49,19 +43,6 @@ body:
         - Firefox
         - Safari
         - Other
-  - type: checkboxes
-    id: selfhost
-    attributes:
-      label: Are you self-hosting?
-      description: >
-        If you are self-hosting, please check the box and provide information about your setup.
-      options:
-        - label: 'Yes'
-  - type: input
-    id: selfhost-version
-    attributes:
-      label: Self-hosting Version
-      description: What version of AFFiNE are you selfhosting?
   - type: textarea
     id: logs
     attributes:

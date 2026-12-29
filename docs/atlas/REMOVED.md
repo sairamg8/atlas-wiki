@@ -1,9 +1,11 @@
 # Removed from upstream AFFiNE (Atlas fork)
 
 Owner decision 2026-12-17: AFFiNE login, cloud, AI, telemetry, error reporting, billing and
-the server are **removed**, not hidden. This file lists every removal so that merges from
-`upstream/canary` can be resolved quickly: when upstream changes a path listed here, keep our
-side (deleted / no-op) unless the change is a bug fix we want.
+the server are **removed**, not hidden. This file lists every removal.
+
+Owner decision 2026-12-29: Atlas Wiki is its own app. It never takes a version of AFFiNE again,
+and the running app asks no AFFiNE server for anything. The code that came from AFFiNE stays and
+belongs to Atlas Wiki; the licenses and the credits stay too.
 
 One commit per removed area. Each section: what, where, how, and what stays as a stub.
 
@@ -62,15 +64,13 @@ Not done yet: Android native `AIButtonPlugin.kt` (Android phase); AI i18n string
 
 ## 3. Sign-in, AFFiNE Cloud, sharing, publish (stage 1: UI and network)
 
-The app makes no account, cloud or sharing request to an AFFiNE server. Link cards, pasted
-pictures, the HTML preview and the PDF fonts [still use some](RENAME-AND-DOWNGRADE.md#affine-servers-that-are-still-used).
+The app makes no request to an AFFiNE server. It reads the pages behind link cards and pasted
+pictures itself (`core/src/utils/web-reader.ts`), and the HTML preview and the export as PDF use
+what is in the app. So a PDF has no font for Chinese, Japanese and Korean text.
 
 - Atlas omits `packages/common/native` and the desktop and Android Hashcash
   bindings for AFFiNE sign-in. Google Drive uses its own OAuth flow. The desktop
-  storage bridge converts storage errors directly through N-API. The upstream
-  checker prunes the removed paths and stops on references to the crate in
-  Cargo manifests, the lockfile or Rust sources. Review
-  `.atlas-sync/native-references.txt` before accepting a new upstream consumer.
+  storage bridge converts storage errors directly through N-API.
 - `modules/cloud/services/fetch.ts`: `FetchService.fetch` throws at once (`ATLAS_NO_SERVER`).
   GraphQL, auth session, realtime and every cloud store go through it.
 - `modules/cloud/stores/server-config.ts`: `fetchServerConfig` throws at once (it used
@@ -155,8 +155,9 @@ Android/iOS uniffi bindings are regenerated anyway. `.devcontainer/` still start
 
 ## 6. Auto-update
 
-The app never checks AFFiNE's GitHub releases or downloads updates. Updates come from a new
-installer from our own releases.
+The app never looks for AFFiNE versions. It gets updates from our own releases, see
+[UPDATER-PLAN.md](UPDATER-PLAN.md). The buttons and scripts that merged AFFiNE versions into Atlas
+Wiki are removed too: such a merge can never promise that nothing breaks.
 
 | Path                                                                  | Change                                                                                             |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -176,8 +177,7 @@ AFFiNE's name and logo belong to its owners, so the fork is rebranded. Up to ver
 was called Tessera Atlas. [RENAME-AND-DOWNGRADE.md](RENAME-AND-DOWNGRADE.md) lists what a user
 sees change, what stays, and what happens on an update or a downgrade.
 
-- Name "Atlas Wiki": all locales (values only) and every visible text in the code. The name is in
-  `tools/atlas/brand.json`, `tools/atlas/brand.mjs` puts it everywhere (see UPSTREAM-SYNC.md).
+- Name "Atlas Wiki": all locales (values only) and every visible text in the code.
 - Icons: the Atlas icon replaces every Electron icon (`resources/icons/*.png|ico|icns`, tray),
   the web favicon, the Android launcher and store icon, the pictures of the macOS and Windows
   installers and the logo on the "not found" page.

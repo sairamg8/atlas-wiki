@@ -16,6 +16,7 @@ account and no telemetry.
   in your Drive. Desktop and phone share the same data.
 - **Updates from inside the app:** signed packages from the
   [release repository](https://github.com/sairamg8/tessera-atlas-releases/releases).
+  On Linux one button brings the version before back, with all your data.
 
 ## Install
 
@@ -34,8 +35,8 @@ one and keeps its data, its sign-in and its Drive folder. See
 
 ## Develop
 
-[Configure your own checkout](docs/atlas/CONFIGURATION.md) for offline development,
-optional Drive sync and AFFiNE update checks.
+[Configure your own checkout](docs/atlas/CONFIGURATION.md) for offline development
+and optional Drive sync.
 
 Node 22 and the bundled Yarn are needed, and Rust for the native module.
 
@@ -48,7 +49,6 @@ yarn affine @affine/web dev
 | Document                                          | Content                                             |
 | ------------------------------------------------- | --------------------------------------------------- |
 | [REMOVED.md](docs/atlas/REMOVED.md)               | What was taken out of AFFiNE and why                |
-| [UPSTREAM-SYNC.md](docs/atlas/UPSTREAM-SYNC.md)   | How a new AFFiNE version gets in                    |
 | [UPDATER-PLAN.md](docs/atlas/UPDATER-PLAN.md)     | Building and publishing a release                   |
 | [ANDROID-SYNC.md](docs/atlas/ANDROID-SYNC.md)     | Android and Drive sync checks                       |
 | [KNOWN-BUGS.md](docs/atlas/KNOWN-BUGS.md)         | Open bugs and checks                                |
@@ -57,9 +57,10 @@ yarn affine @affine/web dev
 
 Atlas Wiki is built on [AFFiNE](https://github.com/toeverything/AFFiNE) and its
 editor [BlockSuite](https://github.com/toeverything/blocksuite) by Toeverything
-and their contributors. It is a separate project: AFFiNE's makers do not support or
+and their contributors. It is a separate project that goes its own way: it takes no
+new AFFiNE versions and uses no AFFiNE server. AFFiNE's makers do not support or
 endorse it, and the AFFiNE name and logo belong to them. Code names such as
-`@affine/*` stay as they are, so that new AFFiNE versions can still be merged.
+`@affine/*` come from there.
 
 The licenses of the AFFiNE code are unchanged: see [LICENSE](LICENSE) and
 [LICENSE-MIT](LICENSE-MIT).

@@ -1,8 +1,7 @@
 # Android and Drive sync checks
 
-Run `tools/atlas/upstream-sync.sh check` with Node 22 to check the working tree.
-The same tests run when the [upstream pipeline](UPSTREAM-SYNC.md) evaluates a
-candidate. Test logs are in `.atlas-sync/`. The tests use simulated storage and
+Run `tools/atlas/all-tests.sh` with Node 22 to check the working tree. The same
+tests run before every [release](UPDATER-PLAN.md). They use simulated storage and
 Drive responses and require no Google sign-in.
 
 ## What to check when sync appears stuck
