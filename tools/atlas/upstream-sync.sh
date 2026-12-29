@@ -214,6 +214,11 @@ git diff --quiet "$base" -- tools/atlas .husky .yarnrc.yml .keys .env.local 'scr
   packages/frontend/core/src/utils/channel.ts packages/frontend/apps/electron/resources/icons \
   packages/frontend/apps/android/App/app/src/main/res/values/strings.xml ||
   fail "Review changes to release, guard or product identity files"
+# A file that AFFiNE does not have comes out as it was. Anything else would
+# replace a part of Atlas.
+git diff --name-only --no-renames --diff-filter=A "$from" "$base" | sort > "$report/ours.txt"
+ours_changed=$(git diff --name-only --no-renames "$base" | sort | comm -12 "$report/ours.txt" -)
+[[ -z $ours_changed ]] || fail "This version would change files of Atlas: ${ours_changed//$'\n'/, }"
 node "$tools/brand.mjs"
 git diff --name-only -z > "$report/renamed"
 node "$tools/version.mjs" patch

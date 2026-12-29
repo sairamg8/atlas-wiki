@@ -101,6 +101,21 @@ git switch -q atlas
 if tools/atlas/upstream-sync.sh dry-run generated; then exit 1; fi
 status s.message | grep -Fq 'Conflict markers'
 
+# Git can move a file of Atlas along when AFFiNE renames the folder around it.
+git switch -qc moved delete-modify^
+git rm -rq packages/frontend/core/src/blocksuite
+git mv packages/frontend/core/src packages/frontend/core/src2
+git commit -qm moved && git switch -q atlas
+base=$(git rev-parse HEAD)
+echo 'only in Atlas' > packages/frontend/core/src/ours.ts
+git add packages/frontend/core/src/ours.ts && git commit -qm ours
+git config merge.directoryRenames true
+if tools/atlas/upstream-sync.sh auto moved; then exit 1; fi
+status s.message | grep -Fq 'would change files of Atlas: packages/frontend/core/src/ours.ts'
+grep -Fxq 'only in Atlas' packages/frontend/core/src/ours.ts
+git config --unset merge.directoryRenames
+git reset -q --hard "$base"
+
 # Exercise a future rename without changing the actual product.
 echo '{"displayName":"Next Name","previousNames":["AFFiNE","Tessera Atlas","Atlas Wiki"]}' > tools/atlas/brand.json
 node tools/atlas/brand.mjs
