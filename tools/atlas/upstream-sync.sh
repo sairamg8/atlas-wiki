@@ -221,7 +221,7 @@ ours_changed=$(git diff --name-only --no-renames "$base" | sort | comm -12 "$rep
 [[ -z $ours_changed ]] || fail "This version would change files of Atlas: ${ours_changed//$'\n'/, }"
 node "$tools/brand.mjs"
 git diff --name-only -z > "$report/renamed"
-node "$tools/version.mjs" patch
+node "$tools/version.mjs" patch "$label"
 git add -u
 guards
 check install yarn install --immutable --mode=skip-build

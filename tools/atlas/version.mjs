@@ -20,10 +20,19 @@ const code = version =>
   version.split('.').reduce((n, v) => n * 1000 + Number(v), 0);
 if (code(next) <= code(current))
   throw new Error('A release must increase the version');
-files.forEach((file, i) =>
-  writeFileSync(
-    file,
-    old[i].replace(/"version"\s*:\s*"[^"]+"/, `"version": "${next}"`)
-  )
-);
+// The app shows this one as its editor version. A release keeps it.
+const affine = process.argv[3]?.replace(/^v(?=\d)/, '');
+files.forEach((file, i) => {
+  let source = old[i].replace(
+    /"version"\s*:\s*"[^"]+"/,
+    `"version": "${next}"`
+  );
+  if (affine) {
+    source = source.replace(
+      /"affineVersion"\s*:\s*"[^"]+"/,
+      () => `"affineVersion": ${JSON.stringify(affine)}`
+    );
+  }
+  writeFileSync(file, source);
+});
 console.log('New Atlas version', next);

@@ -100,6 +100,7 @@ echo stable > .atlas-sync/channel
 pick v0.29.0-beta.1
 test "$(offer '[o.older, o.oneWay].join()')" = false,false
 tools/atlas/upstream-sync.sh auto refs/upstream-tags/v0.29.0-beta.1
+grep -Fq '"affineVersion": "0.29.0-beta.1"' package.json
 test -f release-two.txt
 git update-ref refs/upstream-tags/v0.29.0-beta.2 release~2
 git update-ref refs/upstream-tags/v0.29.0 release^

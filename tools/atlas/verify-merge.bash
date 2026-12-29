@@ -31,6 +31,7 @@ test ! -f packages/frontend/core/src/blocksuite/ai/test.ts
 test ! -f packages/frontend/core/public/fonts/Satoshi-Regular.woff2
 test ! -e blocksuite/docs-site
 for file in "${manifests[@]}"; do grep -Fq '"version": "1.0.1"' "$file"; done
+grep -Fq "\"affineVersion\": \"$(git rev-parse --short=12 upstream-fixture)\"" package.json
 test "$(git rev-parse HEAD^2)" = "$(git rev-parse upstream-fixture)"
 test ! -e packages/common/native
 before_native=$(git rev-parse HEAD)
@@ -87,7 +88,7 @@ test "$(git rev-parse HEAD)" = "$base"
 # The files of the runs before are not shown as the reason.
 test "$(status '[...s.conflicts, ...s.forbidden].length')" = 0
 git switch -qc scripts atlas
-printf '{\n  "version": "1.0.1",\n  "license": "AGPL-3.0-only",\n  "scripts": { "typecheck": "true" }\n}\n' > package.json
+printf '{\n  "version": "1.0.1",\n  "private": true,\n  "license": "AGPL-3.0-only",\n  "scripts": { "typecheck": "true" }\n}\n' > package.json
 git commit -qam scripts && git switch -q atlas
 if tools/atlas/upstream-sync.sh auto scripts; then exit 1; fi
 status s.message | grep -Fq 'Review script typecheck in package.json'

@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+
 import type { Package } from '@affine-tools/utils/workspace';
 
 import { PackageToDistribution } from './distribution';
+import { ProjectRoot } from './path';
 
 export interface BuildFlags {
   channel: 'stable' | 'beta' | 'internal' | 'canary';
@@ -16,6 +19,12 @@ export function getBuildConfig(
   if (!distribution) {
     throw new Error(`Distribution for ${pkg.name} is not found`);
   }
+
+  // Atlas: the packages keep AFFiNE's version. The one of the app and the AFFiNE
+  // it really has are in package.json; tools/atlas/version.mjs writes both.
+  const { version, affineVersion } = JSON.parse(
+    readFileSync(ProjectRoot.join('package.json').value, 'utf8')
+  );
 
   const buildPreset: Record<BuildFlags['channel'], BUILD_CONFIG_TYPE> = {
     get stable() {
@@ -46,9 +55,9 @@ export function getBuildConfig(
         isAdmin: distribution === 'admin',
 
         appBuildType: 'stable' as const,
-        appVersion: pkg.version,
+        appVersion: version,
         // editorVersion: pkg.dependencies['@blocksuite/affine'],
-        editorVersion: pkg.version,
+        editorVersion: affineVersion,
         githubUrl: 'https://github.com/sairamg8/tessera-atlas-releases',
         changelogUrl:
           'https://github.com/sairamg8/tessera-atlas-releases/releases',

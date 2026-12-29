@@ -70,7 +70,7 @@ manifests=(package.json packages/frontend/apps/{android,electron}/package.json)
 set_version() {
   for file in "${manifests[@]}"; do
     if [ "$file" = package.json ]; then
-      printf '{\n  "version": "%s",\n  "license": "%s"\n}\n' "$1" "${2:-MIT}" > "$file"
+      printf '{\n  "version": "%s",\n  "private": true,\n  "license": "%s"\n}\n' "$1" "${2:-MIT}" > "$file"
     else
       printf '{\n  "version": "%s"\n}\n' "$1" > "$file"
     fi
@@ -100,6 +100,7 @@ crates 0.5.0 all > Cargo.toml
 git add . && git commit -qm base
 git branch upstream-fixture
 set_version 1.0.0 AGPL-3.0-only
+sed -i 's/"version".*/&\n  "affineVersion": "0.27.5",/' package.json
 node tools/atlas/brand.mjs
 grep -Fq 'Welcome to Atlas Wiki' "$page"
 echo 'Atlas front page' > README.md

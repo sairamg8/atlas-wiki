@@ -1,6 +1,7 @@
 {
   "name": "@affine/monorepo",
   "version": "1.1.0",
+  "affineVersion": "0.27.5",
   "private": true,
   "author": "toeverything",
   "license": "AGPL-3.0-only",
