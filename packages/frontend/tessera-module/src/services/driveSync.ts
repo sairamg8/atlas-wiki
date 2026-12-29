@@ -11,11 +11,11 @@ import type {
   TesseraSnapshot,
 } from '@tessera/core';
 import {
-  attachmentError,
+  announceUploads,
   attachmentsDue,
+  attachmentState,
   hasUnannouncedUpload,
-  syncActionBlobs,
-  uploadsAnnounced,
+  startActionBlobs,
 } from './driveSyncBlobs.ts';
 import { locateRemoteSyncFile } from './driveSyncLocate.ts';
 import { selectMergeResult } from './driveSyncMerge.ts';
@@ -110,7 +110,7 @@ export async function syncWithGoogleDrive(params: {
       conflicts: [],
       stats: zeroStats,
       uploaded: false,
-      attachmentError: attachmentError(),
+      ...attachmentState(),
     };
   };
   if (
@@ -253,7 +253,7 @@ export async function syncWithGoogleDrive(params: {
     };
   }
 
-  await syncActionBlobs(
+  await startActionBlobs(
     authedFetch,
     merged,
     useAppData,
@@ -278,22 +278,23 @@ export async function syncWithGoogleDrive(params: {
       conflicts: [],
       stats,
       uploaded: false,
-      attachmentError: attachmentError(),
+      ...attachmentState(),
     };
   }
 
-  const pushed = await pushMergedSnapshot({
-    authedFetch,
-    merged,
-    remoteSnapshot,
-    existingFileId,
-    remoteRevId,
-    etag,
-    useAppData,
-    folderId,
-    stats,
-    onProgress,
-  });
-  if (pushed.status === 'synced') uploadsAnnounced();
-  return { ...pushed, attachmentError: attachmentError() };
+  const pushed = await announceUploads(() =>
+    pushMergedSnapshot({
+      authedFetch,
+      merged,
+      remoteSnapshot,
+      existingFileId,
+      remoteRevId,
+      etag,
+      useAppData,
+      folderId,
+      stats,
+      onProgress,
+    })
+  );
+  return { ...pushed, ...attachmentState() };
 }

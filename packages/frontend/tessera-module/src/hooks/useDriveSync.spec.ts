@@ -96,6 +96,42 @@ it('keeps an undo during upload and merges a simultaneous phone edit', async () 
   }
 });
 
+it('says that it syncs until a large attachment is through, then tells Drive', async () => {
+  const { result, unmount } = renderSync();
+  const film = Promise.withResolvers<void>();
+  const upload = vi.mocked(syncWithGoogleDrive);
+  upload.mockClear();
+  let transfer: Promise<void> | null = film.promise;
+  upload.mockImplementation(async ({ local }) => ({
+    status: 'synced',
+    remoteSnapshot: local,
+    merged: local,
+    uploaded: false,
+    conflicts: [],
+    remoteRevId: 'rev',
+    remoteFileId: 'file',
+    stats: { cloudToLocal: 0, localToCloud: 0, autoResolved: 0 },
+    transfer,
+  }));
+  try {
+    act(() => {
+      result.current.oauthTokenRef.current = {
+        accessToken: 'test',
+        expiresAt: Date.now() + 600_000,
+      };
+    });
+    await act(() => result.current.runDriveSync({ silent: true }));
+    await act(() => result.current.runDriveSync({ silent: true }));
+    expect(result.current.syncing).toBe(true);
+    transfer = null;
+    await act(async () => film.resolve());
+    await vi.waitFor(() => expect(result.current.syncing).toBe(false));
+    expect(upload).toHaveBeenCalledTimes(3);
+  } finally {
+    unmount();
+  }
+});
+
 it('shows why an attachment is missing while the todos are synced', async () => {
   const setLastSyncError = vi.fn();
   const showToast = vi.fn();

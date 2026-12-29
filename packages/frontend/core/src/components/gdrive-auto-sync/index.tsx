@@ -8,6 +8,7 @@ import {
   openGDriveAccount,
 } from '@affine/core/modules/workspace-engine/impls/gdrive-accounts';
 import { getLocalWorkspaceIds } from '@affine/core/modules/workspace-engine/impls/local';
+import { syncTodosAndFiles } from '@tessera/module/hooks/driveSyncTransfer';
 import { useTodosContext } from '@tessera/module/hooks/useTodosSync';
 import { useLiveData, useService } from '@toeverything/infra';
 import {
@@ -90,7 +91,9 @@ export const GDriveAutoSync = ({
   const startupSynced = useRef(false);
   useStopSyncOnSignOut(status?.state, locals, workspacesService);
   useSendLastChanges(api, signedIn, isOnline, workspacesService, () =>
-    runDriveSync({ silent: true, metadataOnlyCheck: true })
+    syncTodosAndFiles(() =>
+      runDriveSync({ silent: true, metadataOnlyCheck: true })
+    )
   );
 
   useEffect(() => {

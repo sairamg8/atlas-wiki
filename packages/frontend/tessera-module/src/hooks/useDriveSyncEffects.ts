@@ -17,6 +17,10 @@ import { useDriveSyncVisibility } from './useDriveSyncVisibility';
 
 /** Time between two checks while a desktop app is hidden. */
 const HIDDEN_POLL_MS = 60_000;
+/** Time between two checks while Todos is not in use, in use, and while todos change. */
+const [SLOW_POLL_MS, FAST_POLL_MS, LIVE_POLL_MS] = [15_000, 5_000, 2_000];
+/** After a change here or on another device the next one often follows. */
+const LIVE_MS = 2 * 60_000;
 
 export interface DriveSyncEffectDependencies {
   storageHydrated?: boolean;
@@ -123,6 +127,15 @@ export function useDriveSyncEffects({
     runDriveSync,
   ]);
 
+  const changedAtRef = useRef(0);
+  const seenRef = useRef('');
+  useEffect(() => {
+    const seen = `${syncState.localSeq} ${syncState.lastSyncedRevId}`;
+    if (seenRef.current && seenRef.current !== seen)
+      changedAtRef.current = Date.now();
+    seenRef.current = seen;
+  }, [syncState.localSeq, syncState.lastSyncedRevId]);
+
   // One timer. Check sooner when Todos is open or a task is active.
   const runSyncRef = useRef(runDriveSync);
   runSyncRef.current = runDriveSync;
@@ -164,8 +177,19 @@ export function useDriveSyncEffects({
       Date.now() - lastPullAtRef.current > 5_000
     )
       poll();
-    const timer = window.setInterval(poll, fastPoll ? 5_000 : 15_000);
-    return () => window.clearInterval(timer);
+    let timer: number;
+    const wait = () => {
+      const live = Date.now() - changedAtRef.current < LIVE_MS;
+      timer = window.setTimeout(
+        () => {
+          poll();
+          wait();
+        },
+        !fastPoll ? SLOW_POLL_MS : live ? LIVE_POLL_MS : FAST_POLL_MS
+      );
+    };
+    wait();
+    return () => window.clearTimeout(timer);
   }, [
     fastPoll,
     storageHydrated,

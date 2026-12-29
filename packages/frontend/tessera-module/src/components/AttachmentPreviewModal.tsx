@@ -36,7 +36,8 @@ export function AttachmentPreviewModal({
     setProtocolFailed(false);
     if (!attachment || attachment.dataUrl) return;
     let cancelled = false;
-    void (async () => {
+    let timer: number | undefined;
+    const load = async () => {
       if (attachment.blobHash) {
         const blobDataUrl = await idbGetBlob(attachment.blobHash).catch(
           () => null
@@ -56,11 +57,17 @@ export function AttachmentPreviewModal({
         );
         if (!cancelled && nativeDataUrl) {
           setFallbackUrl(nativeDataUrl);
+          return;
         }
       }
-    })();
+      // It may still come from Drive.
+      if (!cancelled && attachment.blobHash)
+        timer = window.setTimeout(load, 2000);
+    };
+    void load();
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [
     attachment?.id,

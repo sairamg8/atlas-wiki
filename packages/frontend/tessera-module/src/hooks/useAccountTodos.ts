@@ -5,6 +5,7 @@ import {
   openAccountTodos,
   todosAccount,
 } from '../services/accountTodos';
+import { forgetAttachments } from '../services/driveSyncBlobs';
 import {
   saveActiveFocus,
   saveActiveFocusUpdatedAt,
@@ -79,6 +80,7 @@ export function useAccountTodos(ctx: PersistenceCtx) {
       syncState: syncStateRef.current,
     });
     if (!opened) return false;
+    forgetAttachments();
 
     const { snapshot, syncState, moved } = opened;
     if (moved) {

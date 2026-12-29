@@ -14,12 +14,21 @@ import type { DriveSyncProgressEvent } from './driveSyncTypes.ts';
 const FIRST_RETRY_MS = 60_000;
 const MAX_RETRY_MS = 30 * 60_000;
 
+/** A small attachment goes up along with its todo; a larger one does not hold it up. */
+const SMALL_TRANSFER_MS = 1_000;
+
 /** What attachments still need. Kept while the app runs. */
-const work = {
+const newWork = () => ({
   /** Every attachment was compared with Drive since the app started. */
   compared: false,
   /** An attachment was uploaded and the todo file not written since. */
   unannounced: false,
+  /** The transfers of now. They go on after the sync that began them. */
+  running: null as Promise<void> | null,
+  /** Asked for during `running`, with the todos of then. */
+  next: null as Parameters<typeof syncActionBlobs> | null,
+  /** Another account signed in: begin nothing new. */
+  over: false,
   /**
    * Failed transfers. Each waits 1, 2, 4 … 30 minutes for its next try, so it
    * neither holds up the todos nor sends the same large file all the time.
@@ -28,7 +37,14 @@ const work = {
     string,
     { message: string; delay: number; retryAt: number }
   >(),
-};
+});
+let work = newWork();
+
+/** The todos on screen are those of another account now. */
+export function forgetAttachments() {
+  work.over = true;
+  work = newWork();
+}
 
 /** Content hash and file name of every attachment of an existing todo. */
 function attachmentNames(snapshot: TesseraSnapshot) {
@@ -46,14 +62,18 @@ function attachmentNames(snapshot: TesseraSnapshot) {
 
 /** Whether attachments need a sync although the todo file did not change. */
 export function attachmentsDue(snapshot: TesseraSnapshot) {
+  if (work.running) return false;
   if (!work.compared || work.unannounced)
     return attachmentNames(snapshot).size > 0;
   return [...work.failed.values()].some(f => f.retryAt <= Date.now());
 }
 
-/** Why an attachment is not transferred yet: file name and real error. */
-export function attachmentError() {
-  return work.failed.values().next().value?.message ?? null;
+/** For a sync result: why one is not transferred yet (file name and real error), and what goes on. */
+export function attachmentState() {
+  return {
+    attachmentError: work.failed.values().next().value?.message ?? null,
+    transfer: work.running,
+  };
 }
 
 /**
@@ -64,8 +84,56 @@ export function hasUnannouncedUpload() {
   return work.unannounced;
 }
 
-export function uploadsAnnounced() {
+/** `write` tells the other devices about every attachment uploaded before it. */
+export async function announceUploads<T extends { status: string }>(
+  write: () => Promise<T>
+) {
+  const { unannounced } = work;
+  let told = false;
   work.unannounced = false;
+  try {
+    const result = await write();
+    told = result.status === 'synced';
+    return result;
+  } finally {
+    if (!told) work.unannounced ||= unannounced;
+  }
+}
+
+/**
+ * Begins the transfers (syncActionBlobs) and waits only for short ones. What
+ * is asked for meanwhile follows after them.
+ */
+export async function startActionBlobs(
+  ...asked: Parameters<typeof syncActionBlobs>
+) {
+  const own = work;
+  own.next = asked;
+  if (own.running) return;
+  let failure: unknown;
+  const run = async () => {
+    while (own.next && !own.over) {
+      const now = own.next;
+      own.next = null;
+      await syncActionBlobs(...now);
+    }
+  };
+  own.running = run()
+    .catch(error => {
+      failure = error;
+    })
+    .finally(() => {
+      own.running = null;
+    });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    own.running,
+    new Promise(resolve => {
+      timer = setTimeout(resolve, SMALL_TRANSFER_MS);
+    }),
+  ]);
+  clearTimeout(timer);
+  if (failure) throw failure;
 }
 
 /**
@@ -81,13 +149,13 @@ export async function syncActionBlobs(
   retryFailedNow = false
 ): Promise<void> {
   if (typeof indexedDB === 'undefined') return;
+  const own = work;
   const names = attachmentNames(snapshot);
-  for (const hash of work.failed.keys()) {
-    if (!names.has(hash)) work.failed.delete(hash);
+  for (const hash of own.failed.keys()) {
+    if (!names.has(hash)) own.failed.delete(hash);
   }
   const hashes = [...names.keys()].filter(
-    hash =>
-      retryFailedNow || (work.failed.get(hash)?.retryAt ?? 0) <= Date.now()
+    hash => retryFailedNow || (own.failed.get(hash)?.retryAt ?? 0) <= Date.now()
   );
   if (hashes.length === 0) return;
 
@@ -154,7 +222,7 @@ export async function syncActionBlobs(
       );
       if (!upBlobRes.ok)
         throw new Error(`Drive attachment upload failed (${upBlobRes.status})`);
-      work.unannounced = true;
+      own.unannounced = true;
     } else {
       let res = await authedFetch(
         `${GOOGLE_DRIVE_FILES_API}/${existingBlobId}?alt=media`
@@ -196,11 +264,11 @@ export async function syncActionBlobs(
   // start no other: without a network each one would hold up the todos.
   let stopped = false;
   async function worker() {
-    while (!stopped && next < hashes.length) {
+    while (!stopped && !own.over && next < hashes.length) {
       const hash = hashes[next++]!;
       try {
         await transfer(hash);
-        work.failed.delete(hash);
+        own.failed.delete(hash);
         onProgress?.({
           phase: 'Syncing Action attachments',
           processed: ++processed,
@@ -210,10 +278,10 @@ export async function syncActionBlobs(
         stopped = true;
         const delay = Math.min(
           MAX_RETRY_MS,
-          (work.failed.get(hash)?.delay ?? FIRST_RETRY_MS / 2) * 2
+          (own.failed.get(hash)?.delay ?? FIRST_RETRY_MS / 2) * 2
         );
         const message = `${names.get(hash) ?? 'Attachment'}: ${errorText(error, 'Transfer failed')}`;
-        work.failed.set(hash, { message, delay, retryAt: Date.now() + delay });
+        own.failed.set(hash, { message, delay, retryAt: Date.now() + delay });
         onProgress?.({
           level: 'error',
           phase: 'Syncing Action attachments',
@@ -224,5 +292,5 @@ export async function syncActionBlobs(
     }
   }
   await Promise.all(Array.from({ length: Math.min(3, hashes.length) }, worker));
-  work.compared = next >= hashes.length;
+  own.compared = next >= hashes.length;
 }

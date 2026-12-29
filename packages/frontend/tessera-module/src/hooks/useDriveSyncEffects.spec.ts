@@ -70,6 +70,52 @@ it('uses one foreground poll, checks on opening Todos and pauses for conflicts',
   }
 });
 
+it('checks every 2 seconds while todos change, and calms down after 2 minutes', () => {
+  vi.useFakeTimers();
+  const runDriveSync = vi.fn(async () => {});
+  const refs = {
+    driveConnectedRef: { current: true },
+    syncStateRef: { current: { localSeq: 1, lastSyncedSeq: 1 } },
+    lastPullAtRef: { current: Date.now() },
+    retryTimerRef: { current: null },
+    backoffAttemptRef: { current: 0 },
+    setActiveFocus: vi.fn(),
+    setIsOnline: vi.fn(),
+  };
+  const { rerender, unmount } = renderHook(
+    ({ rev }) =>
+      useDriveSyncEffects({
+        ...refs,
+        syncState: { localSeq: 1, lastSyncedSeq: 1, lastSyncedRevId: rev },
+        fastPoll: true,
+        pendingSync: false,
+        driveConnected: true,
+        hasPendingDeviceAuth: false,
+        hasPendingConflicts: false,
+        isOnline: true,
+        runDriveSync,
+      } as unknown as Parameters<typeof useDriveSyncEffects>[0]),
+    { initialProps: { rev: 'one' } }
+  );
+  try {
+    vi.advanceTimersByTime(10_000);
+    expect(runDriveSync).toHaveBeenCalledTimes(2);
+    // The other device wrote something.
+    rerender({ rev: 'two' });
+    vi.advanceTimersByTime(5_000);
+    runDriveSync.mockClear();
+    vi.advanceTimersByTime(20_000);
+    expect(runDriveSync).toHaveBeenCalledTimes(10);
+    vi.advanceTimersByTime(120_000);
+    runDriveSync.mockClear();
+    vi.advanceTimersByTime(20_000);
+    expect(runDriveSync).toHaveBeenCalledTimes(4);
+  } finally {
+    unmount();
+    vi.useRealTimers();
+  }
+});
+
 it.each([
   { device: 'desktop', android: false, checks: 10 },
   { device: 'phone', android: true, checks: 0 },

@@ -21,6 +21,8 @@ export interface DriveSyncResult {
   uploaded: boolean;
   /** Why an attachment is not transferred yet. The todos themselves are in sync. */
   attachmentError?: string | null;
+  /** Large attachments that still go up or down. Ends without an error. */
+  transfer?: Promise<void> | null;
 }
 
 /** "Retry" result used when the remote file vanished, was trashed, or was changed concurrently. */

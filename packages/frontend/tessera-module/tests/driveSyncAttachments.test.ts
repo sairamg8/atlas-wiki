@@ -40,6 +40,8 @@ async function setup(t: TestContext, names: string[]) {
     attachments: new Set<string>(),
     /** Drive answers 500 for these attachments. */
     failing: new Set<string>(),
+    /** An attachment that takes until its promise resolves. */
+    slow: new Map<string, Promise<void>>(),
     /** For example "GET drive-file" or "POST video". */
     requests: [] as string[],
   };
@@ -53,8 +55,11 @@ async function setup(t: TestContext, names: string[]) {
       drive.requests.push(`${method} ${id}`);
       if (drive.failing.has(id)) return new Response('', { status: 500 });
       if (method === 'POST') {
-        drive.attachments.add(id);
-        return okJson({ id });
+        const store = () => {
+          drive.attachments.add(id);
+          return okJson({ id });
+        };
+        return drive.slow.get(id)?.then(store) ?? store();
       }
       if (method === 'PATCH') {
         const json = body.slice(
@@ -87,6 +92,7 @@ async function setup(t: TestContext, names: string[]) {
 
   let local = base;
   let state = { ...syncState, localSeq: 1, baseSnapshot: base };
+  let transfer: Promise<void> | null | undefined;
   return {
     drive,
     edit(change: (item: Item) => void) {
@@ -113,8 +119,11 @@ async function setup(t: TestContext, names: string[]) {
         lastSyncedRevId: result.remoteRevId,
         baseSnapshot: result.remoteSnapshot ?? state.baseSnapshot,
       };
+      transfer = result.transfer;
       return result.attachmentError;
     },
+    /** The transfer that went on after the last sync. */
+    transfer: () => transfer,
   };
 }
 
@@ -171,6 +180,37 @@ test('tries a failed attachment again after 1 minute, then after 2', async t => 
   assert.equal(await sync(), null);
   assert.equal(tries(), 3);
   assert.equal(drive.rev, rev + 1);
+});
+
+test('a large attachment goes on after the sync, and no todo waits for it', async t => {
+  const { drive, edit, sync, transfer } = await setup(t, ['film']);
+  const line = Promise.withResolvers<void>();
+  drive.slow.set('film', line.promise);
+  edit(rename);
+  await sync();
+  assert.equal(drive.todos.items[0]!.title, 'Edited here');
+  const running = transfer();
+  assert.ok(running);
+
+  edit(item => {
+    item.title = 'Edited meanwhile';
+  });
+  await sync();
+  assert.equal(drive.todos.items[0]!.title, 'Edited meanwhile');
+  // Nothing changed: one light question, not the same file once more.
+  drive.requests.length = 0;
+  await sync();
+  assert.deepEqual(drive.requests, ['GET drive-file']);
+
+  line.resolve();
+  await running;
+  const { rev } = drive;
+  await sync();
+  assert.deepEqual([...drive.attachments], ['film']);
+  assert.equal(drive.requests.filter(r => r === 'POST film').length, 0);
+  // The other devices look for it now.
+  assert.equal(drive.rev, rev + 1);
+  assert.equal(transfer(), null);
 });
 
 test('"Sync now" tries a failed attachment at once', async t => {

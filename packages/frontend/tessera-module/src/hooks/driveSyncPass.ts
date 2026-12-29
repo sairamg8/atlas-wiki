@@ -10,6 +10,7 @@ import { AudioEngine } from '../services/audio';
 import { syncWithGoogleDrive } from '../services/storage';
 import { createDriveTokenSource } from './driveSyncAuth';
 import { scheduleSyncRetry } from './driveSyncRetry';
+import { followTransfer, reportSyncProgress } from './driveSyncTransfer';
 import type { DriveSyncOptions, DriveSyncRunner } from './driveSyncDeps';
 import {
   applyConflictResult,
@@ -107,6 +108,8 @@ export async function performDriveSync(
     message: 'Synced',
   };
 
+  /** Large attachments that are still on their way. */
+  let transfer: Promise<void> | null = null;
   let passSilent = silent;
   let passUploadIfClean = uploadIfClean;
   let passMetadataOnlyCheck = metadataOnlyCheck;
@@ -155,22 +158,7 @@ export async function performDriveSync(
           metadataOnlyCheck: passMetadataOnlyCheck && attempt === 0,
           retryAttachments: !passSilent && attempt === 0,
           verifyLocation: runner.isLocationDue(),
-          onProgress: ev => {
-            atlasBus.setSyncProgress('action', {
-              phase: ev.phase,
-              currentItem: ev.currentItem ?? null,
-              processed: ev.processed,
-              total: ev.total,
-            });
-            if (ev.message) {
-              atlasBus.appendSyncLog({
-                source: 'action',
-                level: ev.level ?? 'info',
-                message: ev.message,
-                detail: ev.detail,
-              });
-            }
-          },
+          onProgress: reportSyncProgress,
         });
 
         if (accountChangedMidSync()) {
@@ -182,6 +170,7 @@ export async function performDriveSync(
           continue;
         }
         lastPullAtRef.current = Date.now();
+        transfer = res.transfer ?? null;
 
         if (res.status === 'local_preview') {
           setSyncError(false);
@@ -294,6 +283,7 @@ export async function performDriveSync(
   } finally {
     atlasBus.setSyncProgress('action', null);
     syncInFlightRef.current = false;
-    setSyncing(false);
+    setSyncing(transfer !== null);
+    if (transfer) followTransfer(runner, transfer);
   }
 }
