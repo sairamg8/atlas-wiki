@@ -188,7 +188,7 @@ export const useNavigationPanelDocNodeOperations = (
         ? []
         : [
             {
-              index: 99,
+              index: 97,
               view: (
                 <Guard docId={docId} permission="Doc_Update">
                   {canEdit => (
@@ -205,7 +205,7 @@ export const useNavigationPanelDocNodeOperations = (
             },
           ]),
       {
-        index: 99,
+        index: 98,
         view: (
           <MenuItem prefixIcon={<DuplicateIcon />} onClick={handleDuplicate}>
             {t['com.affine.header.option.duplicate']()}

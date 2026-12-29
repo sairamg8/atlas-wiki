@@ -5,6 +5,7 @@ import {
   useGDriveAccountApi,
   useGDriveAccountStatus,
 } from '@affine/core/desktop/dialogs/setting/workspace-setting/storage/use-gdrive-account';
+import { GlobalDialogService } from '@affine/core/modules/dialogs';
 import { HabitIcon } from '@affine/core/modules/habits/icons';
 import { DEFAULT_WORKSPACE_NAME } from '@affine/env/constant';
 import {
@@ -16,6 +17,7 @@ import {
   SettingsIcon,
   TodayIcon,
 } from '@blocksuite/icons/rc';
+import { useService } from '@toeverything/infra';
 import { type ReactNode, useCallback, useState } from 'react';
 
 import * as styles from './start-page.css';
@@ -40,6 +42,7 @@ export const StartPage = ({
 }) => {
   const [view, setView] = useState<View>('welcome');
   const api = useGDriveAccountApi();
+  const globalDialogService = useService(GlobalDialogService);
 
   return (
     <div className={styles.root} data-testid="start-page">
@@ -98,6 +101,16 @@ export const StartPage = ({
               {api ? (
                 <Button onClick={() => setView('settings')}>
                   Sign in with Google
+                </Button>
+              ) : null}
+              {BUILD_CONFIG.isElectron ? (
+                // The index page opens the workspace once it is in the list.
+                <Button
+                  onClick={() =>
+                    globalDialogService.open('import-workspace', undefined)
+                  }
+                >
+                  Open a backup
                 </Button>
               ) : null}
             </div>
