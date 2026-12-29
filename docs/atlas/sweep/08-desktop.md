@@ -10,7 +10,7 @@ What the marks mean: [README](README.md). Use the packaged app on a hidden displ
 | DE2  | Update from the installed version to the next one   | Prompt, password, restart, data still there                   | installed | ☐     |
 | DE3  | Refuse the password, no internet, cut-off download  | A clear message, the old version still works                  | desktop   | ☑     |
 | DE4  | "AFFiNE updates" panel: offer, "Not now", accept    | The offer is clear, asked once, nothing changes without a yes | desktop   | ☑     |
-| DE5  | Go back to an older version                         | It starts, or says why not                                    | desktop   | ◐     |
+| DE5  | Go back to an older version                         | It starts, or says why not                                    | desktop   | ☑     |
 | DE6  | Start twice                                         | The first window comes to the front                           | desktop   | ☐     |
 | DE7  | First start without internet                        | Atlas works                                                   | desktop   | ☐     |
 | DE8  | Quit while text is typed and while a file is saved  | Nothing lost                                                  | desktop   | ☐     |

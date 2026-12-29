@@ -163,6 +163,22 @@ On `sweep/updates`, with the real AFFiNE versions v0.27.5-beta.3 to v0.27.6-beta
 | DE3 | A sign-in page of a Wi-Fi in place of the release only said `Unexpected token '<'…`; on Android, a package that was replaced meanwhile said "No release is published yet" | low     |
 | DE4 | On a bad line "Upgrade" and "Upgrade now" waited for a running look without showing it, and a second press on another version was lost                                    | low     |
 
+## Fixed in the complete sweep
+
+On `sweep/complete`. Each line has a test that fails on the old code.
+
+| Row                   | What went wrong                                                                                                                                                      | How bad |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| DE4                   | v0.27.6-beta.0 stopped on a conflict in the two sync files: lines of Atlas stood next to lines that AFFiNE changed                                                   | high    |
+| DE4                   | An AFFiNE version that changes a package of its server stopped on a conflict in `yarn.lock`                                                                          | medium  |
+| DE4, SY20             | From 0.27.6 on AFFiNE waits up to five minutes after each failed upload: files added without a network reached Drive late                                            | medium  |
+| DE4                   | A folder that AFFiNE renames could take a file of Atlas along without a word, and a merge without a conflict could drop one of our screens. Both stop the update now | medium  |
+| SH31                  | About showed 0.27.5 for ever: not the version of Atlas, and after an upgrade not the AFFiNE it had                                                                   | medium  |
+| SY5, SY38             | A damaged backup file left a workspace that could not be opened                                                                                                      | high    |
+| SY34                  | The backup of a workspace has no todos, and nothing said so. Settings, Todos, Backup saves and loads them now. The start page opens a backup                         | high    |
+| SH38                  | A long menu in a low window ran out of it, without scrolling                                                                                                         | medium  |
+| SH24, SH25, SH30 Keys | Tab reached the switches without showing it; the canvas preview in the editor settings took the focus                                                                | low     |
+
 ## Fixed in the sweep of 29 December
 
 Second pass over two devices, Todos and Habits, on `sweep/dec29`. Each line has a test that fails on the old code. High: data can be lost.

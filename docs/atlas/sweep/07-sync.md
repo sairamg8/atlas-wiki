@@ -9,9 +9,9 @@ What the marks and columns mean: [README](README.md). "web" here means two brows
 | SY1 | Settings, Storage: Google account                         | Sign in, code, Cancel, error, sign out                | ☑     | ☑    | ☑     | ☑    | –    | –    | ☑       | ☑       | ☑   | ☑    |
 | SY2 | Settings, Storage: sync and activity                      | Sync now, list of activity, long errors               | ☑     | ☑    | ☑     | ☑    | ☑    | ☑    | –       | ☑       | ☑   | ☑    |
 | SY3 | Settings, Storage: files                                  | Used and unused files, delete unused, very many files | ☑     | ☑    | ☑     | ☑    | ☑    | ☑    | ☑       | ☑       | ☑   | ☑    |
-| SY4 | Settings, Storage: Full Backup and Quick Export (desktop) | Both kinds, Cancel, folder without permission         | ☐     | ☐    | ☐     | ☐    | ☐    | ☐    | ☐       | –       | –   | –    |
-| SY5 | Settings, Backup: archived workspaces (desktop)           | Open again, delete, second page                       | ◐     | ☐    | ◐     | ☐    | ☐    | ◐    | ☐       | –       | –   | –    |
-| SY6 | Markdown folder sync (desktop, experimental)              | Turn on, folder, review changes, turn off             | ☐     | ☐    | ☐     | ☐    | ☐    | ☐    | ☐       | ☐       | ☐   | ☐    |
+| SY4 | Settings, Storage: Full Backup and Quick Export (desktop) | Both kinds, Cancel, folder without permission         | ☑     | ☑    | ☐     | ☐    | ☐    | ☐    | ☐       | –       | –   | –    |
+| SY5 | Settings, Backup: archived workspaces (desktop)           | Open again, delete, second page                       | ☑     | ☐    | ◐     | ☐    | ☐    | ☑    | ☐       | –       | –   | –    |
+| SY6 | Markdown folder sync (desktop, experimental)              | Not in the app: no screen uses it                     | –     | –    | –     | –    | –    | –    | –       | –       | –   | –    |
 | SY7 | Sync state in Todos and its window                        | Local only, syncing, error, sync now                  | ☑     | ☑    | ☑     | ☑    | ☑    | ☑    | ☑       | ☑       | ☑   | ☑    |
 
 ## Two devices edit
@@ -35,12 +35,12 @@ What the marks and columns mean: [README](README.md). "web" here means two brows
 | ---- | ---------------------------------------------------------- | -------------------------------------------------- | ------- | ----- |
 | SY18 | Close the app in the middle of an upload and of a download | It goes on at the next start                       | web     | ☑     |
 | SY19 | Internet goes away and comes back many times               | No doubled data, state is right                    | web     | ☑     |
-| SY20 | Computer sleeps during a sync                              | It goes on                                         | desktop | ☐     |
+| SY20 | Computer sleeps during a sync                              | It goes on                                         | desktop | ☑     |
 | SY21 | File over 5 MB, line cut in the middle                     | The file arrives whole                             | web     | ☑     |
 | SY22 | First download: 300 docs, 200 files, one is broken         | All others arrive, the error is named              | web     | ☑     |
 | SY23 | Drive says "too many requests", "error 500"                | It waits and tries again                           | web     | ☑     |
 | SY24 | Drive is full                                              | A clear message, goes on after space is made       | web     | ☑     |
-| SY25 | The disk of the device is full                             | A message, nothing overwritten, goes on afterwards | desktop | ◐     |
+| SY25 | The disk of the device is full                             | A message, nothing overwritten, goes on afterwards | desktop | ☑     |
 | SY26 | Clock two hours wrong                                      | No older text wins                                 | web     | ☑     |
 
 ## Changes on Drive by hand, and accounts
@@ -59,8 +59,8 @@ What the marks and columns mean: [README](README.md). "web" here means two brows
 
 | ID   | Do this                                      | This must happen                                             | Where   | State |
 | ---- | -------------------------------------------- | ------------------------------------------------------------ | ------- | ----- |
-| SY34 | Full backup, then restore on an empty device | Docs, canvases, todos, habits, files, settings are all there | desktop | ☐     |
-| SY35 | Quick export, then import                    | A new workspace with everything                              | desktop | ☐     |
-| SY36 | A backup from version 1.0.2                  | It opens                                                     | desktop | ☐     |
-| SY37 | Restore while signed in to Drive             | No old data over newer data                                  | desktop | ☐     |
-| SY38 | A cut-off or wrong backup file               | A message, nothing changed                                   | desktop | ☐     |
+| SY34 | Full backup, then restore on an empty device | Docs, canvases, todos, habits, files, settings are all there | desktop | ☑     |
+| SY35 | Quick export, then import                    | A new workspace with everything                              | desktop | ☑     |
+| SY36 | A backup from version 1.0.2                  | It opens                                                     | desktop | ☑     |
+| SY37 | Restore while signed in to Drive             | No old data over newer data                                  | desktop | ☑     |
+| SY38 | A cut-off or wrong backup file               | A message, nothing changed                                   | desktop | ☑     |

@@ -136,6 +136,24 @@ manual [git revert](RENAME-AND-DOWNGRADE.md#take-an-official-affine-version-back
 no update runs until it is put back: git counts its commits as merged and would
 leave their changes out of every later update.
 
+## What an upgrade or downgrade can change
+
+It is a merge, not a replacement. AFFiNE's own files become the ones of the
+chosen version, our lines in them stay, and a file that AFFiNE does not have
+(Todos, Habits, Canvas, Drive, updates) has to come out as it was, or the run
+stops. `modules/atlas-update/our-screens.spec.ts` lists the places where AFFiNE's
+code shows our screens; it runs in each update.
+
+Tried on 29 December 2026 with the real versions, from v0.27.5 up to
+v0.27.6-beta.0, down to v0.27.5-beta.8 and back to v0.27.5:
+
+- all 909 files that only Atlas has were identical after each step, and all of
+  our lines in 521 files of AFFiNE were there;
+- after the way back the only difference to the start was the version number;
+- the built desktop apps opened one data folder after the other: docs, canvases,
+  folders, tags, todos, habits and settings were all there, every screen of Atlas
+  was visible, and a second device on the first version kept in sync.
+
 ## Review gates
 
 Each run locks its report directory and pins the upstream revision. A temporary
