@@ -6,15 +6,15 @@ What the marks and columns mean: [README](README.md). "Many" means 35 habits, on
 
 | ID  | What                        | Check                                                              | Mouse | Keys | Width | Dark | Text | Many | Restart | Offline | Two | Full |
 | --- | --------------------------- | ------------------------------------------------------------------ | ----- | ---- | ----- | ---- | ---- | ---- | ------- | ------- | --- | ---- |
-| HA1 | Week table                  | Tick, untick, several times a day, before and next week            | ☑     | ☑    | ☑     | ☑    | ◐    | ☑    | ☑       | ☑       | ☑   | ☑    |
-| HA2 | Day list (narrow window)    | Morning, afternoon, evening, choose a day                          | ☑     | ☑    | ☑     | ☑    | ◐    | ☑    | ☑       | ☑       | ☑   | ☑    |
-| HA3 | Add and change a habit      | Name, days, times, reminder, ring again, notes, "Discard changes?" | ◐     | ◐    | ☑     | ☑    | ☑    | –    | ☑       | ☑       | ☑   | ☑    |
-| HA4 | One habit                   | Today, month, back, streak, last 30 days                           | ☑     | ☑    | ☑     | ☑    | ◐    | ☐    | ☑       | ☑       | ☑   | ☑    |
-| HA5 | Year map                    | Change the year, today visible, colours                            | ☑     | ☐    | ☑     | ☑    | ☐    | ☐    | ☑       | ☐       | –   | –    |
-| HA6 | Delete                      | Ask first; ticks, times and alarms go too                          | ◐     | ☐    | ◐     | ☐    | ◐    | –    | ☑       | ☑       | ☑   | ☑    |
-| HA7 | Entry in the sidebar        | Active mark, goes back from one habit to all                       | ☑     | ☑    | ☐     | ☐    | ☐    | ☐    | ☐       | ☐       | ☐   | ☐    |
-| HA8 | Card of an alarm in the app | Done, Snooze, close, two at once                                   | ☑     | ☐    | ◐     | ☐    | ☐    | –    | ☐       | ☐       | ☐   | ☐    |
-| HA9 | No habits yet               | Text and button                                                    | ☑     | ☑    | ☑     | ☑    | ☐    | ☐    | ☐       | ☐       | ☐   | ☐    |
+| HA1 | Week table                  | Tick, untick, several times a day, before and next week            | ☑     | ☑    | ☑     | ☑    | ☑    | ☑    | ☑       | ☑       | ☑   | ☑    |
+| HA2 | Day list (narrow window)    | Morning, afternoon, evening, choose a day                          | ☑     | ☑    | ☑     | ☑    | ☑    | ☑    | ☑       | ☑       | ☑   | ☑    |
+| HA3 | Add and change a habit      | Name, days, times, reminder, ring again, notes, "Discard changes?" | ☑     | ☑    | ☑     | ☑    | ☑    | –    | ☑       | ☑       | ☑   | ☑    |
+| HA4 | One habit                   | Today, month, back, streak, last 30 days                           | ☑     | ☑    | ☑     | ☑    | ☑    | ☑    | ☑       | ☑       | ☑   | ☑    |
+| HA5 | Year map                    | Change the year, today visible, colours                            | ☑     | ☑    | ☑     | ☑    | ☑    | ☑    | ☑       | ☑       | –   | –    |
+| HA6 | Delete                      | Ask first; ticks, times and alarms go too                          | ☑     | ☑    | ☑     | ☑    | ☑    | –    | ☑       | ☑       | ☑   | ☑    |
+| HA7 | Entry in the sidebar        | Active mark, goes back from one habit to all                       | ☑     | ☑    | ☑     | ☑    | ☑    | ☑    | ☑       | ☑       | ☑   | ☑    |
+| HA8 | Card of an alarm in the app | Done, Snooze, close, two at once                                   | ☑     | ☑    | ☑     | ☑    | ☑    | –    | ☑       | ☑       | ☑   | ☑    |
+| HA9 | No habits yet               | Text and button                                                    | ☑     | ☑    | ☑     | ☑    | ☑    | ☑    | ☑       | ☑       | ☑   | ☑    |
 
 ## Dates
 
