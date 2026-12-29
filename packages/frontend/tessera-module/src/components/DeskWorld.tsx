@@ -1,6 +1,7 @@
 import type { MutableRefObject } from "react";
 import type { ActiveFocusState, ClusterZone, TesseraItem, Tether, Workspace } from "@tessera/core";
 import { formatFocusDisplay } from "@tessera/core";
+import { pressable } from "./pressable";
 
 interface DeskWorldProps {
   pan: { x: number; y: number };
@@ -91,12 +92,15 @@ export function DeskWorld({
               data-accent={item.accent}
               className={`desk-card ${selectedItemId === item.id ? "selected" : ""}`}
               style={{ left: pos.x, top: pos.y }}
+              {...pressable(() => onSelectItem(item.id))}
               onClick={(e) => {
                 e.stopPropagation();
                 if (didDragRef.current) {
                   didDragRef.current = false;
                   return;
                 }
+                // The timer button and the ticks do their own work only.
+                if ((e.target as Element).closest("button, label")) return;
                 onSelectItem(item.id);
               }}
             >

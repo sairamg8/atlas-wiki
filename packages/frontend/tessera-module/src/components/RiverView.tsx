@@ -13,6 +13,7 @@ import {
 import { useLocalDayKey } from "../hooks/useLocalDayKey";
 import { FocusHeatmapCard } from "./FocusHeatmapCard";
 import { FocusIntelligenceGrid } from "./FocusIntelligenceGrid";
+import { pressable } from "./pressable";
 
 interface RiverViewProps {
   items: TesseraItem[];
@@ -195,7 +196,7 @@ export function RiverView({
                 {list.slice(0, 60).map((item) => {
                   const ws = wsMap.get(item.workspaceId);
                   return (
-                    <div key={item.id} className="kanban-card" style={{ cursor: "pointer" }} onClick={() => onSelectItem(item.id)}>
+                    <div key={item.id} className="kanban-card" style={{ cursor: "pointer" }} onClick={() => onSelectItem(item.id)} {...pressable(() => onSelectItem(item.id))}>
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--text-micro)" }}>
                         <span className="key-badge">{item.key} {ws?.icon}</span>
                         <span style={{ color: "var(--text-muted)" }}>{formatTimeAgo(item.updatedAt)}</span>

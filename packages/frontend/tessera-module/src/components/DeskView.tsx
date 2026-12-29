@@ -72,7 +72,7 @@ export function DeskView({
     cancelTetherDragRef.current?.();
   }, []);
 
-  const { pan, panRef, zoom, zoomRef, activePointersRef, zoomAt, fitAll, handleViewportPointerDownCapture } = useDeskCamera({
+  const { pan, panRef, zoom, zoomRef, activePointersRef, zoomAt, fitAll, scrollToPan, handleViewportPointerDownCapture } = useDeskCamera({
     viewportRef,
     scopedItems,
     allItems,
@@ -213,6 +213,7 @@ export function DeskView({
     <div
       ref={viewportRef}
       className="desk-viewport"
+      onScroll={scrollToPan}
       onPointerDownCapture={handleViewportPointerDownCapture}
       onDoubleClick={(e) => {
         if ((e.target as Element | null)?.closest(".desk-card, .desk-hud, .desk-tabs-bar, .overdue-banner, svg text, svg path, button, input, select, a, label")) {

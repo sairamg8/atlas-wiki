@@ -71,6 +71,16 @@ export function useDeskCamera({ viewportRef, scopedItems, allItems, cancelCardDr
     [clampPan, viewportRef]
   );
 
+  /** Tab to a card outside scrolls the frame, bars and all: move the Desk instead. */
+  const scrollToPan = useCallback(() => {
+    const el = viewportRef.current;
+    if (!el || (!el.scrollLeft && !el.scrollTop)) return;
+    const { x, y } = panRef.current;
+    setPan(clampPan(x - el.scrollLeft, y - el.scrollTop, zoomRef.current));
+    el.scrollLeft = 0;
+    el.scrollTop = 0;
+  }, [clampPan, viewportRef]);
+
   const fitAll = useCallback(() => {
     const list = scopedItems;
     if (!list.length) return;
@@ -208,5 +218,5 @@ export function useDeskCamera({ viewportRef, scopedItems, allItems, cancelCardDr
   };
 
 
-  return { pan, panRef, zoom, zoomRef, activePointersRef, zoomAt, fitAll, handleViewportPointerDownCapture };
+  return { pan, panRef, zoom, zoomRef, activePointersRef, zoomAt, fitAll, scrollToPan, handleViewportPointerDownCapture };
 }
