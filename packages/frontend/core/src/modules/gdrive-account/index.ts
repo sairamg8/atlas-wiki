@@ -29,6 +29,11 @@ export interface GDriveAccount {
   cancelSignIn(): Promise<GDriveAccountStatus>;
   signOut(): Promise<GDriveAccountStatus>;
   getAccessToken(forceRefresh?: boolean): Promise<string>;
+  /**
+   * Desktop: `send` runs when the app was closed, and the app ends after it.
+   * Returns an unsubscribe function.
+   */
+  onClosing?(send: () => Promise<void>): () => void;
 }
 
 let bound: GDriveAccount | null = null;
@@ -52,6 +57,18 @@ export function electronGDriveAccount(api: ElectronApis): GDriveAccount {
     cancelSignIn: () => h.cancelSignIn(),
     signOut: () => h.signOut(),
     getAccessToken: force => h.getAccessToken(force),
+    onClosing: send => {
+      const off = api.events.gdrive.onSendLastChanges(() => {
+        send()
+          .catch(console.error)
+          .finally(() => h.lastChangesSent());
+      });
+      h.setSendsLastChanges(true);
+      return () => {
+        off();
+        h.setSendsLastChanges(false);
+      };
+    },
   };
 }
 

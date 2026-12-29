@@ -1,6 +1,11 @@
 import { clipboard, shell } from 'electron';
 import { BehaviorSubject } from 'rxjs';
 
+import {
+  lastChangesSent,
+  sendLastChanges$,
+  setSendsLastChanges,
+} from '../last-changes';
 import { logger } from '../logger';
 import { showTesseraNotification } from '../tessera-focus/notify';
 import type { MainEventRegister, NamespaceHandlers } from '../type';
@@ -224,6 +229,9 @@ export const gdriveHandlers = {
     getAccessToken(Boolean(forceRefresh)),
   getDeviceId: async () => getDeviceId(),
   keyringAvailable: async () => keyringAvailable(),
+  setSendsLastChanges: async (e, sends: boolean) =>
+    setSendsLastChanges(e.sender, sends),
+  lastChangesSent: async e => lastChangesSent(e.sender),
 } satisfies NamespaceHandlers;
 
 export const gdriveEvents = {
@@ -235,6 +243,10 @@ export const gdriveEvents = {
   onAppHiddenChanged: (fn: (hidden: boolean) => void) => {
     watchAppVisibility();
     const sub = appHidden$.subscribe(fn);
+    return () => sub.unsubscribe();
+  },
+  onSendLastChanges: (fn: () => void) => {
+    const sub = sendLastChanges$.subscribe(fn);
     return () => sub.unsubscribe();
   },
 } satisfies Record<string, MainEventRegister>;

@@ -20,6 +20,7 @@ import {
 import type { HelperToMain, MainToHelper } from '../shared/type';
 import { MessageEventChannel } from '../shared/utils';
 import { beforeAppQuit, isAppQuitting } from './cleanup';
+import { sendNothing } from './last-changes';
 import { logger } from './logger';
 import { openExternalSafely } from './security/open-external';
 
@@ -49,6 +50,7 @@ async function askForRestart(code: number) {
     detail: `The part of the app that saves your notes stopped (exit code ${code}). What you type now is not saved. Copy your last changes if you need them, then restart.`,
     buttons: ['Restart', 'Quit'],
   });
+  sendNothing();
   if (response === 0) app.relaunch();
   app.quit();
 }

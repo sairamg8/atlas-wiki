@@ -1,6 +1,7 @@
 import type { MediaStats } from '@toeverything/infra';
 import { app } from 'electron';
 
+import { sendLastChanges } from './last-changes';
 import { logger } from './logger';
 import { globalStateStorage } from './shared-storage/storage';
 
@@ -20,9 +21,13 @@ export function beforeTabClose(fn: (tabId: string) => void) {
   beforeTabCloseRegistry.push(fn);
 }
 
-app.on('before-quit', () => {
+app.on('before-quit', event => {
   // Destroying the last window can synchronously trigger another quit.
   if (quitting) return;
+  if (sendLastChanges()) {
+    event.preventDefault();
+    return;
+  }
   quitting = true;
   beforeAppQuitRegistry.forEach(fn => {
     // some cleanup functions might throw on quit and crash the app

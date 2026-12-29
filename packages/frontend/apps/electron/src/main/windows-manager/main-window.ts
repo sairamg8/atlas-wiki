@@ -9,6 +9,7 @@ import { isLinux, isMacOS, isWindows, resourcesPath } from '../../shared/utils';
 import { beforeAppQuit, isAppQuitting } from '../cleanup';
 import { buildType } from '../config';
 import { ensureHelperProcess } from '../helper-process';
+import { stayOpen } from '../last-changes';
 import { logger } from '../logger';
 import { MenubarStateKey, MenubarStateSchema } from '../shared-state-schema';
 import { globalStateStorage } from '../shared-storage/storage';
@@ -374,6 +375,7 @@ export class MainWindowManager {
 
   async showMainWindow() {
     this.backgroundRequested = false;
+    stayOpen();
     const mainWindow = await this.ensureMainWindow();
     await this.showDock();
     if (mainWindow.isDestroyed()) return mainWindow;

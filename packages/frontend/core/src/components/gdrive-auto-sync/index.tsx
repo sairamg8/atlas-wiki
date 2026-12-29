@@ -25,6 +25,7 @@ import {
   getPendingDeletedWorkspaces,
   setGDriveAccountActive,
 } from './config';
+import { useSendLastChanges } from './last-changes';
 import { describeError, type Report, syncWorkspaces } from './prefetch';
 import {
   usePullDriveWorkspaces,
@@ -88,6 +89,9 @@ export const GDriveAutoSync = ({
   const controller = useRef<AbortController | null>(null);
   const startupSynced = useRef(false);
   useStopSyncOnSignOut(status?.state, locals, workspacesService);
+  useSendLastChanges(api, signedIn, isOnline, workspacesService, () =>
+    runDriveSync({ silent: true, metadataOnlyCheck: true })
+  );
 
   useEffect(() => {
     if (status?.state === 'signed-in') {
