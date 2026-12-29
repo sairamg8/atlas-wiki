@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OverCapacityError } from '../../../storage';
 import { DriveClient } from '../drive-client';
+import { unfinishedUploads } from '../unfinished-uploads';
 import { FakeDrive } from './fake-drive';
 import {
   closeAll,
@@ -10,6 +11,9 @@ import {
   slowUplink,
   useFakeTimeLimits,
 } from './helpers';
+
+// upload-restart.spec.ts tests the real one.
+vi.mock('../unfinished-uploads', () => ({ unfinishedUploads: new Map() }));
 
 const MB = 1024 * 1024;
 const CHUNK = 4 * MB;
@@ -23,6 +27,7 @@ let getAccessToken: ReturnType<
 >;
 
 beforeEach(() => {
+  (unfinishedUploads as unknown as Map<string, string>).clear();
   useFakeTimeLimits();
   drive = new FakeDrive();
   getAccessToken = vi.fn(async () => 't');
@@ -237,7 +242,8 @@ describe('resumable upload', () => {
     await failed;
     const duringWait = new AbortController();
     drive.uploads.nextChunks = ['lost'];
-    const waiting = client().upload(meta, data, duringWait.signal);
+    const next = { ...meta, name: 'next' };
+    const waiting = client().upload(next, data, duringWait.signal);
     const stopped = expect(waiting).rejects.toBe(reason);
     await vi.advanceTimersByTimeAsync(500);
     duringWait.abort(reason);

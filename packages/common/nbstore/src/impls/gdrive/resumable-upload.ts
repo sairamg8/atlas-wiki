@@ -7,6 +7,7 @@ import {
   retryWaitMs,
   sleep,
 } from './drive-request';
+import { unfinishedUploads } from './unfinished-uploads';
 
 export const FILE_FIELDS =
   'id,name,mimeType,createdTime,modifiedTime,size,appProperties';
@@ -32,11 +33,11 @@ function storedBytes(res: Response) {
   return last === undefined ? 0 : Number(last) + 1;
 }
 
+/** Uploads that run now. */
+const inUse = new Set<string>();
+
 /** Uploads large files in chunks, and goes on where a failed upload stopped. */
 export class ResumableUploader extends DriveRequester {
-  /** Addresses of unfinished uploads, for the next call with the same file. */
-  private readonly unfinished = new Map<string, string>();
-
   protected async uploadResumable(
     meta: UploadMeta,
     data: Uint8Array,
@@ -44,31 +45,37 @@ export class ResumableUploader extends DriveRequester {
   ): Promise<DriveFile> {
     // Attachments are named by their content hash. Doc files are not (all
     // snapshots of a device share one name), so theirs are never remembered.
-    const key = meta.appProperties
+    const name = meta.appProperties
       ? null
       : JSON.stringify([meta.parentId, meta.name, data.byteLength]);
-    let session = key ? this.unfinished.get(key) : undefined;
-    let ask = session !== undefined;
-    // Taken out while in use: a second call at the same time opens its own.
-    if (key) this.unfinished.delete(key);
-    session ??= await this.openSession(meta, data.byteLength, signal);
-    for (let reopened = false; ; reopened = true) {
-      try {
-        return await this.sendChunks(session, meta, data, ask, signal);
-      } catch (error) {
-        const status = error instanceof DriveRequestError ? error.status : 0;
-        if (status === 410 && !reopened) {
+    // A second call at the same time opens its own session.
+    const key = name && !inUse.has(name) ? name : null;
+    if (key) inUse.add(key);
+    try {
+      let session = key ? await unfinishedUploads.get(key) : undefined;
+      for (let reopened = false; ; reopened = true) {
+        const ask = session !== undefined;
+        if (!session) {
           session = await this.openSession(meta, data.byteLength, signal);
-          ask = false;
-          continue;
+          if (key) await unfinishedUploads.set(key, session);
         }
-        // A refused session stays refused; a rejected token says nothing
-        // about the session.
-        if (key && (!isRefusal(error) || status === 401)) {
-          this.unfinished.set(key, session);
+        try {
+          const file = await this.sendChunks(session, meta, data, ask, signal);
+          if (key) await unfinishedUploads.delete(key);
+          return file;
+        } catch (error) {
+          const status = error instanceof DriveRequestError ? error.status : 0;
+          // A refused session stays refused; a rejected token says nothing
+          // about the session.
+          if (key && isRefusal(error) && status !== 401) {
+            await unfinishedUploads.delete(key);
+          }
+          if (status !== 410 || reopened) throw error;
+          session = undefined;
         }
-        throw error;
       }
+    } finally {
+      if (key) inUse.delete(key);
     }
   }
 
