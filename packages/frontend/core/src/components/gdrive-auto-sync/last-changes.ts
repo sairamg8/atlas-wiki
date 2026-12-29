@@ -16,7 +16,7 @@ async function sendWorkspace({ engine }: Workspace, limit: AbortSignal) {
   const { doc, blob } = engine;
   const stop = new AbortController();
   const trouble = doc.state$
-    .pipe(filter(state => state.retrying || !!state.errorMessage))
+    .pipe(filter(state => state.syncRetrying || !!state.syncErrorMessage))
     .subscribe(() => stop.abort());
   try {
     await doc.waitForSynced(undefined, AbortSignal.any([limit, stop.signal]));

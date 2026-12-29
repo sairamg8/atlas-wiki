@@ -15,7 +15,10 @@ const off = vi.fn();
 const dispose = vi.fn();
 const sendTodos = vi.fn(async () => {});
 let synced: () => void;
-let state$: BehaviorSubject<{ retrying: boolean; errorMessage: string | null }>;
+let state$: BehaviorSubject<{
+  syncRetrying: boolean;
+  syncErrorMessage: string | null;
+}>;
 let files$: BehaviorSubject<{ uploading: number }>;
 
 function setup(signedIn = true, isOnline = true) {
@@ -63,8 +66,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   close = undefined as never;
   state$ = new BehaviorSubject({
-    retrying: false,
-    errorMessage: null as string | null,
+    syncRetrying: false as boolean,
+    syncErrorMessage: null as string | null,
   });
   files$ = new BehaviorSubject({ uploading: 1 });
 });
@@ -89,7 +92,7 @@ test('closing does not wait for a Drive that cannot be reached', async () => {
   files$.next({ uploading: 0 });
   setup();
   const closing = close();
-  state$.next({ retrying: true, errorMessage: null });
+  state$.next({ syncRetrying: true, syncErrorMessage: null });
   await closing;
   expect(dispose).toHaveBeenCalledOnce();
 });
