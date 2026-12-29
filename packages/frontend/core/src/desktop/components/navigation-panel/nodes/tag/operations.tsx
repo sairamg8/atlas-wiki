@@ -1,9 +1,10 @@
-import { IconButton, MenuItem, MenuSeparator, toast } from '@affine/component';
+import { IconButton, MenuItem, MenuSeparator } from '@affine/component';
 import { usePageHelper } from '@affine/core/blocksuite/block-suite-page-list/utils';
+import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
 import { IsFavoriteIcon } from '@affine/core/components/pure/icons';
 import { DocsService } from '@affine/core/modules/doc';
 import { FavoriteService } from '@affine/core/modules/favorite';
-import { TagService } from '@affine/core/modules/tag';
+import { TagService, useDeleteTagConfirmModal } from '@affine/core/modules/tag';
 import { WorkbenchService } from '@affine/core/modules/workbench';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import { useI18n } from '@affine/i18n';
@@ -55,11 +56,13 @@ export const useNavigationPanelTagNodeOperations = (
     }
   }, [createPage, openNodeCollapsed, tagRecord]);
 
-  const handleMoveToTrash = useCallback(() => {
-    tagService.tagList.deleteTag(tagId);
-    track.$.navigationPanel.organize.deleteOrganizeItem({ type: 'tag' });
-    toast(t['com.affine.tags.delete-tags.toast']());
-  }, [t, tagId, tagService.tagList]);
+  // It asks first, as everywhere else: the tag goes from all of its docs.
+  const deleteTags = useDeleteTagConfirmModal();
+  const handleMoveToTrash = useAsyncCallback(async () => {
+    if (await deleteTags([tagId])) {
+      track.$.navigationPanel.organize.deleteOrganizeItem({ type: 'tag' });
+    }
+  }, [deleteTags, tagId]);
 
   const handleOpenInSplitView = useCallback(() => {
     workbenchService.workbench.openTag(tagId, {

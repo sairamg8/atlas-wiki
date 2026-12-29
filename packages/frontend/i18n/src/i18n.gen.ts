@@ -48,7 +48,7 @@ export function useAFFiNEI18N(): {
       */
     ["404.signOut"](): string;
     /**
-      * `Tessera Atlas Cloud`
+      * `Atlas Wiki Cloud`
       */
     ["AFFiNE Cloud"](): string;
     /**
@@ -184,15 +184,15 @@ export function useAFFiNEI18N(): {
       */
     Enable(): string;
     /**
-      * `Enable Tessera Atlas Sync`
+      * `Enable Atlas Wiki Sync`
       */
     ["Enable AFFiNE Cloud"](): string;
     /**
-      * `Your workspace will be synced and backed up with Tessera Atlas Sync.`
+      * `Your workspace will be synced and backed up with Atlas Wiki Sync.`
       */
     ["Enable AFFiNE Cloud Description"](): string;
     /**
-      * `Some features need Tessera Atlas Sync. Web workspaces are saved in this browser and may be removed automatically when disk space is low. Enable Tessera Atlas Sync to keep this workspace safer and available across devices.`
+      * `Some features need Atlas Wiki Sync. Web workspaces are saved in this browser and may be removed automatically when disk space is low. Enable Atlas Wiki Sync to keep this workspace safer and available across devices.`
       */
     ["Enable cloud hint"](): string;
     /**
@@ -200,11 +200,11 @@ export function useAFFiNEI18N(): {
       */
     ["Full Backup"](): string;
     /**
-      * `Export a complete workspace backup`
+      * `Export a complete workspace backup. Todos have their own backup: Settings, Todos, Backup.`
       */
     ["Full Backup Description"](): string;
     /**
-      * `Sync all cloud data and export a complete workspace backup`
+      * `Sync all cloud data and export a complete workspace backup. Todos have their own backup: Settings, Todos, Backup.`
       */
     ["Full Backup Hint"](): string;
     /**
@@ -438,7 +438,7 @@ export function useAFFiNEI18N(): {
       */
     Select(): string;
     /**
-      * `Sign in to Tessera Atlas`
+      * `Sign in to Atlas Wiki`
       */
     ["Sign in"](): string;
     /**
@@ -446,7 +446,7 @@ export function useAFFiNEI18N(): {
       */
     ["Sign in and Enable"](): string;
     /**
-      * `Sign out of Tessera Atlas`
+      * `Sign out of Atlas Wiki`
       */
     ["Sign out"](): string;
     /**
@@ -622,7 +622,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.aboutAFFiNE.autoDownloadUpdate.title"](): string;
     /**
-      * `View the Tessera Atlas Changelog.`
+      * `View the Atlas Wiki Changelog.`
       */
     ["com.affine.aboutAFFiNE.changelog.description"](): string;
     /**
@@ -666,7 +666,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.aboutAFFiNE.checkUpdate.subtitle.error"](): string;
     /**
-      * `You've got the latest version of Tessera Atlas.`
+      * `You've got the latest version of Atlas Wiki.`
       */
     ["com.affine.aboutAFFiNE.checkUpdate.subtitle.latest"](): string;
     /**
@@ -688,7 +688,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.aboutAFFiNE.community.title"](): string;
     /**
-      * `Tessera Atlas community`
+      * `Atlas Wiki community`
       */
     ["com.affine.aboutAFFiNE.contact.community"](): string;
     /**
@@ -712,11 +712,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.aboutAFFiNE.legal.tos"](): string;
     /**
-      * `Information about Tessera Atlas`
+      * `Information about Atlas Wiki`
       */
     ["com.affine.aboutAFFiNE.subtitle"](): string;
     /**
-      * `About Tessera Atlas`
+      * `About Atlas Wiki`
       */
     ["com.affine.aboutAFFiNE.title"](): string;
     /**
@@ -752,15 +752,15 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.general.1.description"](): string;
     /**
-      * `Meet Tessera Atlas AI`
+      * `Meet Atlas Wiki AI`
       */
     ["com.affine.ai-onboarding.general.1.title"](): string;
     /**
-      * `Answer questions, draft docs, visualize ideas - Tessera Atlas AI can save you time at every possible step. Powered by GPT's most powerful model.`
+      * `Answer questions, draft docs, visualize ideas - Atlas Wiki AI can save you time at every possible step. Powered by GPT's most powerful model.`
       */
     ["com.affine.ai-onboarding.general.2.description"](): string;
     /**
-      * `Chat with Tessera Atlas AI`
+      * `Chat with Atlas Wiki AI`
       */
     ["com.affine.ai-onboarding.general.2.title"](): string;
     /**
@@ -768,7 +768,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.general.3.description"](): string;
     /**
-      * `Edit inline with Tessera Atlas AI`
+      * `Edit inline with Atlas Wiki AI`
       */
     ["com.affine.ai-onboarding.general.3.title"](): string;
     /**
@@ -780,7 +780,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.general.4.title"](): string;
     /**
-      * `Tessera Atlas AI is ready`
+      * `Atlas Wiki AI is ready`
       */
     ["com.affine.ai-onboarding.general.5.title"](): string;
     /**
@@ -824,7 +824,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-onboarding.local.message"](): string;
     /**
-      * `Meet Tessera Atlas AI`
+      * `Meet Atlas Wiki AI`
       */
     ["com.affine.ai-onboarding.local.title"](): string;
     /**
@@ -832,7 +832,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai-scroll-tip.tag"](): string;
     /**
-      * `Meet Tessera Atlas AI`
+      * `Meet Atlas Wiki AI`
       */
     ["com.affine.ai-scroll-tip.title"](): string;
     /**
@@ -852,7 +852,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai.login-required.dialog-confirm"](): string;
     /**
-      * `To use Tessera Atlas AI, please sign in to your Tessera Atlas Cloud account.`
+      * `To use Atlas Wiki AI, please sign in to your Atlas Wiki Cloud account.`
       */
     ["com.affine.ai.login-required.dialog-content"](): string;
     /**
@@ -864,11 +864,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.ai.template-insert.failed"](): string;
     /**
-      * `Tessera Atlas AI`
+      * `Atlas Wiki AI`
       */
     ["com.affine.ai.chat-panel.title"](): string;
     /**
-      * `Tessera Atlas AI is loading history...`
+      * `Atlas Wiki AI is loading history...`
       */
     ["com.affine.ai.chat-panel.loading-history"](): string;
     /**
@@ -1116,7 +1116,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.color.title"](): string;
     /**
-      * `Edit all Tessera Atlas theme variables here`
+      * `Edit all Atlas Wiki theme variables here`
       */
     ["com.affine.appearanceSettings.customize-theme.description"](): string;
     /**
@@ -1184,7 +1184,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.sidebar.title"](): string;
     /**
-      * `Customize your Tessera Atlas appearance`
+      * `Customize your Atlas Wiki appearance`
       */
     ["com.affine.appearanceSettings.subtitle"](): string;
     /**
@@ -1196,7 +1196,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.menubar.toggle"](): string;
     /**
-      * `Display the menubar app in the tray for quick access to Tessera Atlas or meeting recordings.`
+      * `Display the menubar app in the tray for quick access to Atlas Wiki or meeting recordings.`
       */
     ["com.affine.appearanceSettings.menubar.description"](): string;
     /**
@@ -1208,7 +1208,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.menubar.windowBehavior.openOnLeftClick.toggle"](): string;
     /**
-      * `Open Tessera Atlas when left‑clicking the tray icon.`
+      * `Open Atlas Wiki when left‑clicking the tray icon.`
       */
     ["com.affine.appearanceSettings.menubar.windowBehavior.openOnLeftClick.description"](): string;
     /**
@@ -1216,7 +1216,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.menubar.windowBehavior.minimizeToTray.toggle"](): string;
     /**
-      * `Minimize Tessera Atlas to the system tray.`
+      * `Minimize Atlas Wiki to the system tray.`
       */
     ["com.affine.appearanceSettings.menubar.windowBehavior.minimizeToTray.description"](): string;
     /**
@@ -1224,7 +1224,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.menubar.windowBehavior.closeToTray.toggle"](): string;
     /**
-      * `Close Tessera Atlas to the system tray.`
+      * `Close Atlas Wiki to the system tray.`
       */
     ["com.affine.appearanceSettings.menubar.windowBehavior.closeToTray.description"](): string;
     /**
@@ -1232,7 +1232,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.menubar.windowBehavior.startMinimized.toggle"](): string;
     /**
-      * `Start Tessera Atlas minimized to the system tray.`
+      * `Start Atlas Wiki minimized to the system tray.`
       */
     ["com.affine.appearanceSettings.menubar.windowBehavior.startMinimized.description"](): string;
     /**
@@ -1282,7 +1282,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.tray.meetings-settings"](): string;
     /**
-      * `Open Tessera Atlas`
+      * `Open Atlas Wiki`
       */
     ["com.affine.tray.open-affine"](): string;
     /**
@@ -1296,7 +1296,7 @@ export function useAFFiNEI18N(): {
         readonly appName: string;
     }): string;
     /**
-      * `Quit Tessera Atlas Completely...`
+      * `Quit Atlas Wiki Completely...`
       */
     ["com.affine.tray.quit"](): string;
     /**
@@ -1334,7 +1334,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.change.email.page.subtitle"](): string;
     /**
-      * `Congratulations! You have successfully updated the email address associated with your Tessera Atlas account.`
+      * `Congratulations! You have successfully updated the email address associated with your Atlas Wiki account.`
       */
     ["com.affine.auth.change.email.page.success.subtitle"](): string;
     /**
@@ -1354,7 +1354,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.later"](): string;
     /**
-      * `Open Tessera Atlas`
+      * `Open Atlas Wiki`
       */
     ["com.affine.auth.open.affine"](): string;
     /**
@@ -1386,7 +1386,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.open.affine.doc.edit-settings"](): string;
     /**
-      * `Requires Tessera Atlas desktop app version 0.18 or later.`
+      * `Requires Atlas Wiki desktop app version 0.18 or later.`
       */
     ["com.affine.auth.open.affine.doc.footer-text"](): string;
     /**
@@ -1397,7 +1397,7 @@ export function useAFFiNEI18N(): {
         max: string;
     }>): string;
     /**
-      * `Welcome to Tessera Atlas, you're almost there!`
+      * `Welcome to Atlas Wiki, you're almost there!`
       */
     ["com.affine.auth.page.sent.email.title"](): string;
     /**
@@ -1425,7 +1425,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.reset.password.page.success"](): string;
     /**
-      * `Reset your Tessera Atlas password`
+      * `Reset your Atlas Wiki password`
       */
     ["com.affine.auth.reset.password.page.title"](): string;
     /**
@@ -1479,7 +1479,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.sent.change.password.hint"](): string;
     /**
-      * `Your password has been updated! You can sign in to Tessera Atlas with the new password.`
+      * `Your password has been updated! You can sign in to Atlas Wiki with the new password.`
       */
     ["com.affine.auth.sent.reset.password.success.message"](): string;
     /**
@@ -1487,7 +1487,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.sent.set.password.hint"](): string;
     /**
-      * `Your password has been saved! You can sign in to Tessera Atlas with email and password.`
+      * `Your password has been saved! You can sign in to Atlas Wiki with email and password.`
       */
     ["com.affine.auth.sent.set.password.success.message"](): string;
     /**
@@ -1526,7 +1526,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.set.password.page.success"](): string;
     /**
-      * `Set your Tessera Atlas password`
+      * `Set your Atlas Wiki password`
       */
     ["com.affine.auth.set.password.page.title"](): string;
     /**
@@ -1584,7 +1584,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.sign.email.placeholder"](): string;
     /**
-      * `Sign in to Tessera Atlas`
+      * `Sign in to Atlas Wiki`
       */
     ["com.affine.auth.sign.in"](): string;
     /**
@@ -1592,15 +1592,15 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.sign.in.sent.email.subtitle"](): string;
     /**
-      * `Self-hosted Tessera Atlas`
+      * `Self-hosted Atlas Wiki`
       */
     ["com.affine.auth.sign.add-selfhosted.title"](): string;
     /**
-      * `Connect to your Tessera Atlas server`
+      * `Connect to your Atlas Wiki server`
       */
     ["com.affine.auth.sign.add-selfhosted"](): string;
     /**
-      * `Tessera Atlas Server URL`
+      * `Atlas Wiki Server URL`
       */
     ["com.affine.auth.sign.add-selfhosted.baseurl"](): string;
     /**
@@ -1628,7 +1628,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.sign.up.sent.email.subtitle"](): string;
     /**
-      * `The app will automatically open or redirect to the web version. If you encounter any issues, you can also click the button below to manually open the Tessera Atlas app.`
+      * `The app will automatically open or redirect to the web version. If you encounter any issues, you can also click the button below to manually open the Atlas Wiki app.`
       */
     ["com.affine.auth.sign.up.success.subtitle"](): string;
     /**
@@ -1636,7 +1636,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.sign.up.success.title"](): string;
     /**
-      * `You have successfully signed in. The app will automatically open or redirect to the web version. if you encounter any issues, you can also click the button below to  manually open the Tessera Atlas app.`
+      * `You have successfully signed in. The app will automatically open or redirect to the web version. if you encounter any issues, you can also click the button below to  manually open the Atlas Wiki app.`
       */
     ["com.affine.auth.signed.success.subtitle"](): string;
     /**
@@ -1648,7 +1648,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.toast.message.failed"](): string;
     /**
-      * `You have signed in to Tessera Atlas.`
+      * `You have signed in to Atlas Wiki.`
       */
     ["com.affine.auth.toast.message.signed-in"](): string;
     /**
@@ -1670,11 +1670,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.backButton"](): string;
     /**
-      * `Your workspace is saved in this browser. When disk space is low, the browser may remove it automatically. Enable Tessera Atlas Sync to keep it safer.`
+      * `Your workspace is saved in this browser. When disk space is low, the browser may remove it automatically. Enable Atlas Wiki Sync to keep it safer.`
       */
     ["com.affine.banner.local-warning"](): string;
     /**
-      * `Tessera Atlas Cloud`
+      * `Atlas Wiki Cloud`
       */
     ["com.affine.brand.affineCloud"](): string;
     /**
@@ -1690,11 +1690,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.calendar-date-picker.week-days"](): string;
     /**
-      * `Host by Tessera Atlas.Pro, Save, sync, and backup all your data.`
+      * `Host by Atlas Wiki.Pro, Save, sync, and backup all your data.`
       */
     ["com.affine.cloud-scroll-tip.caption"](): string;
     /**
-      * `Tessera Atlas Cloud`
+      * `Atlas Wiki Cloud`
       */
     ["com.affine.cloud-scroll-tip.title"](): string;
     /**
@@ -2320,7 +2320,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.enableAffineCloudModal.button.cancel"](): string;
     /**
-      * `Enable Tessera Atlas Sync for {{workspaceName}}`
+      * `Enable Atlas Wiki Sync for {{workspaceName}}`
       */
     ["com.affine.enableAffineCloudModal.custom-server.title"](options: {
         readonly workspaceName: string;
@@ -2330,7 +2330,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.enableAffineCloudModal.custom-server.description"](): string;
     /**
-      * `Enable Tessera Atlas Sync`
+      * `Enable Atlas Wiki Sync`
       */
     ["com.affine.enableAffineCloudModal.custom-server.enable"](): string;
     /**
@@ -2350,7 +2350,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.error.refetch"](): string;
     /**
-      * `Reload Tessera Atlas`
+      * `Reload Atlas Wiki`
       */
     ["com.affine.error.reload"](): string;
     /**
@@ -2590,15 +2590,15 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.history-vision.tips-modal.cancel"](): string;
     /**
-      * `Enable Tessera Atlas Sync`
+      * `Enable Atlas Wiki Sync`
       */
     ["com.affine.history-vision.tips-modal.confirm"](): string;
     /**
-      * `Version history can't work with local workspace. Enable Tessera Atlas Sync for this workspace to use version history.`
+      * `Version history can't work with local workspace. Enable Atlas Wiki Sync for this workspace to use version history.`
       */
     ["com.affine.history-vision.tips-modal.description"](): string;
     /**
-      * `Version history needs Tessera Atlas Sync`
+      * `Version history needs Atlas Wiki Sync`
       */
     ["com.affine.history-vision.tips-modal.title"](): string;
     /**
@@ -2700,7 +2700,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.import_file"](): string;
     /**
-      * `Tessera Atlas workspace data`
+      * `Atlas Wiki workspace data`
       */
     ["com.affine.import.affine-workspace-data"](): string;
     /**
@@ -2708,7 +2708,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.import.bear"](): string;
     /**
-      * `Import your Bear note backup. Tags will be converted to Tessera Atlas tags and folders.`
+      * `Import your Bear note backup. Tags will be converted to Atlas Wiki tags and folders.`
       */
     ["com.affine.import.bear.tooltip"](): string;
     /**
@@ -2760,7 +2760,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.import.onenote.tooltip"](): string;
     /**
-      * `This format importer is available in the Tessera Atlas desktop app.`
+      * `This format importer is available in the Atlas Wiki desktop app.`
       */
     ["com.affine.import.onenote.desktop-only"](): string;
     /**
@@ -2776,7 +2776,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.import.snapshot"](): string;
     /**
-      * `Import your Tessera Atlas workspace and page snapshot file.`
+      * `Import your Atlas Wiki workspace and page snapshot file.`
       */
     ["com.affine.import.snapshot.tooltip"](): string;
     /**
@@ -2784,7 +2784,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.import.dotaffinefile"](): string;
     /**
-      * `Import your Tessera Atlas db file (.affine)`
+      * `Import your Atlas Wiki db file (.affine)`
       */
     ["com.affine.import.dotaffinefile.tooltip"](): string;
     /**
@@ -2808,7 +2808,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.import.status.importing.title"](): string;
     /**
-      * `Your document has been imported successfully, thank you for choosing Tessera Atlas. Any questions please feel free to feedback to us`
+      * `Your document has been imported successfully, thank you for choosing Atlas Wiki. Any questions please feel free to feedback to us`
       */
     ["com.affine.import.status.success.message"](): string;
     /**
@@ -3200,7 +3200,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.mobile.setting.promo.description"](): string;
     /**
-      * `Tessera Atlas for teams`
+      * `Atlas Wiki for teams`
       */
     ["com.affine.mobile.setting.promo.title"](): string;
     /**
@@ -3212,7 +3212,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.mobile.setting.subscription.description"](): string;
     /**
-      * `Tessera Atlas Pro`
+      * `Atlas Wiki Pro`
       */
     ["com.affine.mobile.setting.subscription.title"](): string;
     /**
@@ -3220,11 +3220,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.mobile.setting.support.invite"](): string;
     /**
-      * `Check out Tessera Atlas for notes, whiteboards, docs, and AI.`
+      * `Check out Atlas Wiki for notes, whiteboards, docs, and AI.`
       */
     ["com.affine.mobile.setting.support.invite-message"](): string;
     /**
-      * `Rate Tessera Atlas`
+      * `Rate Atlas Wiki`
       */
     ["com.affine.mobile.setting.support.rate"](): string;
     /**
@@ -3236,7 +3236,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.mobile.sign-in.skip.hint"](): string;
     /**
-      * `Start Tessera Atlas without an account`
+      * `Start Atlas Wiki without an account`
       */
     ["com.affine.mobile.sign-in.skip.link"](): string;
     /**
@@ -3282,11 +3282,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.multi-tab.new-tab"](): string;
     /**
-      * `Tessera Atlas Sync keeps your workspace backed up, available across devices, and ready for collaboration and publishing.`
+      * `Atlas Wiki Sync keeps your workspace backed up, available across devices, and ready for collaboration and publishing.`
       */
     ["com.affine.nameWorkspace.affine-cloud.description"](): string;
     /**
-      * `Sync across devices with Tessera Atlas Sync`
+      * `Sync across devices with Atlas Wiki Sync`
       */
     ["com.affine.nameWorkspace.affine-cloud.title"](): string;
     /**
@@ -3346,7 +3346,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.notFoundPage.title"](): string;
     /**
-      * `Tessera Atlas Community`
+      * `Atlas Wiki Community`
       */
     ["com.affine.other-page.nav.affine-community"](): string;
     /**
@@ -3366,7 +3366,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.other-page.nav.official-website"](): string;
     /**
-      * `Open Tessera Atlas`
+      * `Open Atlas Wiki`
       */
     ["com.affine.other-page.nav.open-affine"](): string;
     /**
@@ -3594,7 +3594,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.page-properties.property.select.tooltips"](): string;
     /**
-      * `Enter a link to websites or Tessera Atlas docs. Useful for connecting to external resources and referencing internal docs.`
+      * `Enter a link to websites or Atlas Wiki docs. Useful for connecting to external resources and referencing internal docs.`
       */
     ["com.affine.page-properties.property.link.tooltips"](): string;
     /**
@@ -3740,7 +3740,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.pageMode.page"](): string;
     /**
-      * `Congratulations on your successful purchase of Tessera Atlas AI! You're now empowered to refine your content, generate images, and craft comprehensive mindmaps directly within Tessera Atlas AI, dramatically enhancing your productivity.`
+      * `Congratulations on your successful purchase of Atlas Wiki AI! You're now empowered to refine your content, generate images, and craft comprehensive mindmaps directly within Atlas Wiki AI, dramatically enhancing your productivity.`
       */
     ["com.affine.payment.ai-upgrade-success-page.text"](): string;
     /**
@@ -3752,7 +3752,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.ai.action.cancel.button-label"](): string;
     /**
-      * `Keep Tessera Atlas AI`
+      * `Keep Atlas Wiki AI`
       */
     ["com.affine.payment.ai.action.cancel.confirm.cancel-text"](): string;
     /**
@@ -3760,7 +3760,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.ai.action.cancel.confirm.confirm-text"](): string;
     /**
-      * `If you end your subscription now, you can still use Tessera Atlas AI until the end of this billing period.`
+      * `If you end your subscription now, you can still use Atlas Wiki AI until the end of this billing period.`
       */
     ["com.affine.payment.ai.action.cancel.confirm.description"](): string;
     /**
@@ -3784,7 +3784,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.ai.action.resume.confirm.confirm-text"](): string;
     /**
-      * `Are you sure you want to resume the subscription for Tessera Atlas AI? This means your payment method will be charged automatically at the end of each billing cycle, starting from the next billing cycle.`
+      * `Are you sure you want to resume the subscription for Atlas Wiki AI? This means your payment method will be charged automatically at the end of each billing cycle, starting from the next billing cycle.`
       */
     ["com.affine.payment.ai.action.resume.confirm.description"](): string;
     /**
@@ -3848,13 +3848,13 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.ai.benefit.g3-3"](): string;
     /**
-      * `You have purchased Tessera Atlas AI. The expiration date is {{end}}.`
+      * `You have purchased Atlas Wiki AI. The expiration date is {{end}}.`
       */
     ["com.affine.payment.ai.billing-tip.end-at"](options: {
         readonly end: string;
     }): string;
     /**
-      * `You have purchased Tessera Atlas AI. The next payment date is {{due}}.`
+      * `You have purchased Atlas Wiki AI. The next payment date is {{due}}.`
       */
     ["com.affine.payment.ai.billing-tip.next-bill-at"](options: {
         readonly due: string;
@@ -3870,15 +3870,15 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.ai.pricing-plan.caption-free"](): string;
     /**
-      * `You have purchased Tessera Atlas AI`
+      * `You have purchased Atlas Wiki AI`
       */
     ["com.affine.payment.ai.pricing-plan.caption-purchased"](): string;
     /**
-      * `Learn about Tessera Atlas AI`
+      * `Learn about Atlas Wiki AI`
       */
     ["com.affine.payment.ai.pricing-plan.learn"](): string;
     /**
-      * `Tessera Atlas AI`
+      * `Atlas Wiki AI`
       */
     ["com.affine.payment.ai.pricing-plan.title"](): string;
     /**
@@ -3894,11 +3894,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.ai.subscribe.billed-annually"](): string;
     /**
-      * `You have purchased Tessera Atlas AI.`
+      * `You have purchased Atlas Wiki AI.`
       */
     ["com.affine.payment.ai.usage-description-purchased"](): string;
     /**
-      * `Tessera Atlas AI usage`
+      * `Atlas Wiki AI usage`
       */
     ["com.affine.payment.ai.usage-title"](): string;
     /**
@@ -3969,7 +3969,7 @@ export function useAFFiNEI18N(): {
         readonly capacity: string;
     }): string;
     /**
-      * `Tessera Atlas AI`
+      * `Atlas Wiki AI`
       */
     ["com.affine.payment.billing-setting.ai-plan"](): string;
     /**
@@ -3985,7 +3985,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.billing-setting.believer.price-caption"](): string;
     /**
-      * `Tessera Atlas Cloud`
+      * `Atlas Wiki Cloud`
       */
     ["com.affine.payment.billing-setting.believer.title"](): string;
     /**
@@ -4001,7 +4001,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.billing-setting.change-plan"](): string;
     /**
-      * `Tessera Atlas Cloud`
+      * `Atlas Wiki Cloud`
       */
     ["com.affine.payment.billing-setting.current-plan"](): string;
     /**
@@ -4135,7 +4135,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.billing-setting.year"](): string;
     /**
-      * `Please tell us more about your use case, to make Tessera Atlas better.`
+      * `Please tell us more about your use case, to make Atlas Wiki better.`
       */
     ["com.affine.payment.billing-type-form.description"](): string;
     /**
@@ -4229,7 +4229,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.cloud.pricing-plan.select.caption"](): string;
     /**
-      * `Hosted by Tessera Atlas.Pro`
+      * `Hosted by Atlas Wiki.Pro`
       */
     ["com.affine.payment.cloud.pricing-plan.select.title"](): string;
     /**
@@ -4251,7 +4251,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.cloud.pro.benefit.g1"](): string;
     /**
-      * `Everything in Tessera Atlas FOSS & Basic.`
+      * `Everything in Atlas Wiki FOSS & Basic.`
       */
     ["com.affine.payment.cloud.pro.benefit.g1-1"](): string;
     /**
@@ -4309,7 +4309,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.cloud.team-workspace.benefit.g1"](): string;
     /**
-      * `Everything in Tessera Atlas Pro.`
+      * `Everything in Atlas Wiki Pro.`
       */
     ["com.affine.payment.cloud.team-workspace.benefit.g1-1"](): string;
     /**
@@ -4373,7 +4373,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.downgrade"](): string;
     /**
-      * `We'd like to hear more about where we fall short, so that we can make Tessera Atlas better.`
+      * `We'd like to hear more about where we fall short, so that we can make Atlas Wiki better.`
       */
     ["com.affine.payment.downgraded-notify.content"](): string;
     /**
@@ -4417,7 +4417,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.dynamic-benefit-5"](): string;
     /**
-      * `Everything in Tessera Atlas Pro`
+      * `Everything in Atlas Wiki Pro`
       */
     ["com.affine.payment.lifetime.benefit-1"](): string;
     /**
@@ -4431,7 +4431,7 @@ export function useAFFiNEI18N(): {
         readonly capacity: string;
     }): string;
     /**
-      * `Dedicated Discord support with Tessera Atlas makers`
+      * `Dedicated Discord support with Atlas Wiki makers`
       */
     ["com.affine.payment.lifetime.benefit-4"](): string;
     /**
@@ -4462,7 +4462,7 @@ export function useAFFiNEI18N(): {
         quota: string;
     }>): string;
     /**
-      * `Upgrade to Tessera Atlas Pro for expanded member capacity`
+      * `Upgrade to Atlas Wiki Pro for expanded member capacity`
       */
     ["com.affine.payment.member-limit.description.tips-for-free-plan"](): string;
     /**
@@ -4775,11 +4775,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.modal.downgrade.cancel"](): string;
     /**
-      * `You can still use Tessera Atlas Cloud Pro until the end of this billing period :)`
+      * `You can still use Atlas Wiki Cloud Pro until the end of this billing period :)`
       */
     ["com.affine.payment.modal.downgrade.caption"](): string;
     /**
-      * `Keep Tessera Atlas Cloud Pro`
+      * `Keep Atlas Wiki Cloud Pro`
       */
     ["com.affine.payment.modal.downgrade.confirm"](): string;
     /**
@@ -4889,7 +4889,7 @@ export function useAFFiNEI18N(): {
         readonly plan: string;
     }): string;
     /**
-      * `This is the pricing plans of Tessera Atlas Cloud. You can sign up or sign in to your account first.`
+      * `This is the pricing plans of Atlas Wiki Cloud. You can sign up or sign in to your account first.`
       */
     ["com.affine.payment.subtitle-not-signed-in"](): string;
     /**
@@ -4923,7 +4923,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.redeem-code"](): string;
     /**
-      * `We'd like to hear more about your use case, so that we can make Tessera Atlas better.`
+      * `We'd like to hear more about your use case, so that we can make Atlas Wiki better.`
       */
     ["com.affine.payment.upgrade-success-notify.content"](): string;
     /**
@@ -4943,7 +4943,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.upgrade-success-notify.title"](): string;
     /**
-      * `Congratulations! Your Tessera Atlas account has been successfully upgraded to a Pro account.`
+      * `Congratulations! Your Atlas Wiki account has been successfully upgraded to a Pro account.`
       */
     ["com.affine.payment.upgrade-success-page.text"](): string;
     /**
@@ -4959,7 +4959,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.license-success.title"](): string;
     /**
-      * `Thank you for purchasing the Tessera Atlas self-hosted license.`
+      * `Thank you for purchasing the Atlas Wiki self-hosted license.`
       */
     ["com.affine.payment.license-success.text-1"](): string;
     /**
@@ -4967,7 +4967,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.payment.license-success.hint"](): string;
     /**
-      * `Open Tessera Atlas`
+      * `Open Atlas Wiki`
       */
     ["com.affine.payment.license-success.open-affine"](): string;
     /**
@@ -5039,7 +5039,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.doc.analytics.paywall.open-pricing"](): string;
     /**
-      * `Doc analytics over 7 days require an Tessera Atlas Team subscription.`
+      * `Doc analytics over 7 days require an Atlas Wiki Team subscription.`
       */
     ["com.affine.doc.analytics.paywall.toast"](): string;
     /**
@@ -5191,11 +5191,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.explorer.tag-section-add-tooltip"](): string;
     /**
-      * `Favorites`
+      * `Favourites`
       */
     ["com.affine.rootAppSidebar.favorites"](): string;
     /**
-      * `No favorites`
+      * `No favourites`
       */
     ["com.affine.rootAppSidebar.favorites.empty"](): string;
     /**
@@ -5203,7 +5203,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.migration-data"](): string;
     /**
-      * `Empty the old favorites`
+      * `Empty the old favourites`
       */
     ["com.affine.rootAppSidebar.migration-data.clean-all"](): string;
     /**
@@ -5215,11 +5215,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.migration-data.clean-all.confirm"](): string;
     /**
-      * `The old "Favorites" will be replaced`
+      * `The old "Favourites" will be replaced`
       */
     ["com.affine.rootAppSidebar.migration-data.help"](): string;
     /**
-      * `Empty the old favorites`
+      * `Empty the old favourites`
       */
     ["com.affine.rootAppSidebar.migration-data.help.clean-all"](): string;
     /**
@@ -5265,11 +5265,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.organize.empty.new-folders-button"](): string;
     /**
-      * `Add to favorites`
+      * `Add to favourites`
       */
     ["com.affine.rootAppSidebar.organize.folder-add-favorite"](): string;
     /**
-      * `Remove from favorites`
+      * `Remove from favourites`
       */
     ["com.affine.rootAppSidebar.organize.folder-rm-favorite"](): string;
     /**
@@ -5471,7 +5471,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.setting.account.message"](): string;
     /**
-      * `Sync with Tessera Atlas`
+      * `Sync with Atlas Wiki`
       */
     ["com.affine.setting.sign.message"](): string;
     /**
@@ -5523,7 +5523,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.setting.appearance.links"](): string;
     /**
-      * `Open Tessera Atlas links`
+      * `Open Atlas Wiki links`
       */
     ["com.affine.setting.appearance.open-in-app"](): string;
     /**
@@ -5543,11 +5543,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.setting.appearance.open-in-app.open-in-web"](): string;
     /**
-      * `Open Tessera Atlas links`
+      * `Open Atlas Wiki links`
       */
     ["com.affine.setting.appearance.open-in-app.title"](): string;
     /**
-      * `Open this doc in Tessera Atlas app`
+      * `Open this doc in Atlas Wiki app`
       */
     ["com.affine.open-in-app.card.title"](): string;
     /**
@@ -5831,7 +5831,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.editorSettings.general"](): string;
     /**
-      * `Enable the powerful AI assistant, Tessera Atlas AI.`
+      * `Enable the powerful AI assistant, Atlas Wiki AI.`
       */
     ["com.affine.settings.editorSettings.general.ai.description"](): string;
     /**
@@ -5859,7 +5859,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.editorSettings.general.ai.enable.title"](): string;
     /**
-      * `Tessera Atlas AI`
+      * `Atlas Wiki AI`
       */
     ["com.affine.settings.editorSettings.general.ai.title"](): string;
     /**
@@ -6087,7 +6087,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.email.action.verify"](): string;
     /**
-      * `Enable Tessera Atlas Sync to collaborate with others`
+      * `Enable Atlas Wiki Sync to collaborate with others`
       */
     ["com.affine.settings.member-tooltip"](): string;
     /**
@@ -6276,7 +6276,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.meetings.record.permission-modal.title"](): string;
     /**
-      * `Tessera Atlas will generate meeting notes by recording your meetings. Authorization to "Screen & System Audio Recording" is necessary.`
+      * `Atlas Wiki will generate meeting notes by recording your meetings. Authorization to "Screen & System Audio Recording" is necessary.`
       */
     ["com.affine.settings.meetings.record.permission-modal.description"](): string;
     /**
@@ -6308,7 +6308,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.subtitle"](): string;
     /**
-      * `Use workspace provider keys before Tessera Atlas AI plan routes.`
+      * `Use workspace provider keys before Atlas Wiki AI plan routes.`
       */
     ["com.affine.settings.workspace.byok.header"](): string;
     /**
@@ -6316,7 +6316,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.locked.title"](): string;
     /**
-      * `Upgrade this workspace to add provider keys and route Tessera Atlas AI through your own OpenAI, Anthropic, Gemini, or FAL account.`
+      * `Upgrade this workspace to add provider keys and route Atlas Wiki AI through your own OpenAI, Anthropic, Gemini, or FAL account.`
       */
     ["com.affine.settings.workspace.byok.locked.description"](): string;
     /**
@@ -6352,7 +6352,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.storage.local.description"](): string;
     /**
-      * `Available in the Tessera Atlas desktop app.`
+      * `Available in the Atlas Wiki desktop app.`
       */
     ["com.affine.settings.workspace.byok.storage.local.desktop-only"](): string;
     /**
@@ -6450,11 +6450,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.feature.workspace-indexing.fallback"](): string;
     /**
-      * `Transcript and workspace indexing require a server Gemini BYOK key or Tessera Atlas AI plan fallback.`
+      * `Transcript and workspace indexing require a server Gemini BYOK key or Atlas Wiki AI plan fallback.`
       */
     ["com.affine.settings.workspace.byok.warning.transcript"](): string;
     /**
-      * `Workspace indexing requires a server Gemini BYOK key or Tessera Atlas AI plan fallback.`
+      * `Workspace indexing requires a server Gemini BYOK key or Atlas Wiki AI plan fallback.`
       */
     ["com.affine.settings.workspace.byok.warning.workspace-indexing"](): string;
     /**
@@ -6480,7 +6480,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.byok.modal.manage-title"](): string;
     /**
-      * `Choose where the key is stored, then select the models Tessera Atlas may use.`
+      * `Choose where the key is stored, then select the models Atlas Wiki may use.`
       */
     ["com.affine.settings.workspace.byok.modal.connect-description"](): string;
     /**
@@ -6847,7 +6847,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.experimental-features.prompt-disclaimer"](): string;
     /**
-      * `Do you want to use the plugin system that is in an experimental stage?`
+      * `Do you want to use features that are still experimental?`
       */
     ["com.affine.settings.workspace.experimental-features.prompt-header"](): string;
     /**
@@ -7087,7 +7087,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.experimental-features.enable-meetings.name"](): string;
     /**
-      * `Meetings allows you to record and transcribe meetings. Don't forget to enable it in Tessera Atlas settings.`
+      * `Meetings allows you to record and transcribe meetings. Don't forget to enable it in Atlas Wiki settings.`
       */
     ["com.affine.settings.workspace.experimental-features.enable-meetings.description"](): string;
     /**
@@ -7349,7 +7349,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.state.local"](): string;
     /**
-      * `Sync with Tessera Atlas Cloud`
+      * `Sync with Atlas Wiki Cloud`
       */
     ["com.affine.settings.workspace.state.sync-affine-cloud"](): string;
     /**
@@ -7425,7 +7425,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.storage.subtitle"](): string;
     /**
-      * `Enable Tessera Atlas Sync to publish this workspace`
+      * `Enable Atlas Wiki Sync to publish this workspace`
       */
     ["com.affine.settings.workspace.publish-tooltip"](): string;
     /**
@@ -7449,15 +7449,15 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.sharing.workspace-sharing.title"](): string;
     /**
-      * `Tessera Atlas AI`
+      * `Atlas Wiki AI`
       */
     ["com.affine.settings.workspace.affine-ai.title"](): string;
     /**
-      * `Allow Tessera Atlas AI Assistant`
+      * `Allow Atlas Wiki AI Assistant`
       */
     ["com.affine.settings.workspace.affine-ai.label"](): string;
     /**
-      * `Allow workspace members to use Tessera Atlas AI features. This setting doesn't affect billing. Workspace members use Tessera Atlas AI through their personal accounts.`
+      * `Allow workspace members to use Atlas Wiki AI features. This setting doesn't affect billing. Workspace members use Atlas Wiki AI through their personal accounts.`
       */
     ["com.affine.settings.workspace.affine-ai.description"](): string;
     /**
@@ -7508,7 +7508,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.indexer-embedding.title"](): string;
     /**
-      * `Manage Tessera Atlas indexing and Tessera Atlas AI Embedding for local content processing`
+      * `Manage Atlas Wiki indexing and Atlas Wiki AI Embedding for local content processing`
       */
     ["com.affine.settings.workspace.indexer-embedding.description"](): string;
     /**
@@ -7596,7 +7596,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.indexer-embedding.embedding.additional-attachments.remove-attachment.tooltip"](): string;
     /**
-      * `Sharing docs requires Tessera Atlas Sync.`
+      * `Sharing docs requires Atlas Wiki Sync.`
       */
     ["com.affine.share-menu.EnableCloudDescription"](): string;
     /**
@@ -7865,7 +7865,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.share-page.footer.create-with"](): string;
     /**
-      * `Empower your sharing with Tessera Atlas Cloud: One-click doc sharing`
+      * `Empower your sharing with Atlas Wiki Cloud: One-click doc sharing`
       */
     ["com.affine.share-page.footer.description"](): string;
     /**
@@ -7949,7 +7949,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.storage.plan"](): string;
     /**
-      * `Tessera Atlas Sync storage`
+      * `Atlas Wiki Sync storage`
       */
     ["com.affine.storage.title"](): string;
     /**
@@ -8067,7 +8067,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.toastMessage.addLinkedPage"](): string;
     /**
-      * `Added to favorites`
+      * `Added to favourites`
       */
     ["com.affine.toastMessage.addedFavorites"](): string;
     /**
@@ -8193,7 +8193,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.upgrade.tips.error"](): string;
     /**
-      * `To ensure compatibility with the updated Tessera Atlas client, please upgrade your data by clicking the "Upgrade workspace data" button below.`
+      * `To ensure compatibility with the updated Atlas Wiki client, please upgrade your data by clicking the "Upgrade workspace data" button below.`
       */
     ["com.affine.upgrade.tips.normal"](): string;
     /**
@@ -8273,11 +8273,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.workspace.cloud.account.team.tips-2"](): string;
     /**
-      * `Sign in / Sign up to Tessera Atlas`
+      * `Sign in / Sign up to Atlas Wiki`
       */
     ["com.affine.workspace.cloud.auth"](): string;
     /**
-      * `Sync with Tessera Atlas`
+      * `Sync with Atlas Wiki`
       */
     ["com.affine.workspace.cloud.description"](): string;
     /**
@@ -8285,11 +8285,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.workspace.cloud.join"](): string;
     /**
-      * `Tessera Atlas Sync`
+      * `Atlas Wiki Sync`
       */
     ["com.affine.workspace.cloud.sync"](): string;
     /**
-      * `Failed to turn on Tessera Atlas Sync. Please try again.`
+      * `Failed to turn on Atlas Wiki Sync. Please try again.`
       */
     ["com.affine.workspace.enable-cloud.failed"](): string;
     /**
@@ -8393,7 +8393,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.all-docs.quick-actions"](): string;
     /**
-      * `Favorite`
+      * `Favourite`
       */
     ["com.affine.all-docs.quick-action.favorite"](): string;
     /**
@@ -9119,7 +9119,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.invitation.account-mismatch.switch-account"](): string;
     /**
-      * `Back to Tessera Atlas`
+      * `Back to Atlas Wiki`
       */
     ["com.affine.invitation.account-mismatch.back-to-affine"](): string;
     /**
@@ -9151,15 +9151,15 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.web-clipper.name"](): string;
     /**
-      * `Import web pages to Tessera Atlas`
+      * `Import web pages to Atlas Wiki`
       */
     ["com.affine.integration.web-clipper.desc"](): string;
     /**
-      * `Elevate your Tessera Atlas experience with diverse add-ons and seamless integrations.`
+      * `Elevate your Atlas Wiki experience with diverse add-ons and seamless integrations.`
       */
     ["com.affine.integration.setting.description"](): string;
     /**
-      * `Learn how to develop a integration for Tessera Atlas`
+      * `Learn how to develop a integration for Atlas Wiki`
       */
     ["com.affine.integration.setting.learn"](): string;
     /**
@@ -9167,7 +9167,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.readwise.name"](): string;
     /**
-      * `Manually import your content to Tessera Atlas from Readwise`
+      * `Manually import your content to Atlas Wiki from Readwise`
       */
     ["com.affine.integration.readwise.desc"](): string;
     /**
@@ -9207,7 +9207,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.readwise.disconnect.title"](): string;
     /**
-      * `Once disconnected, content will no longer be imported. Do you want to keep your existing highlights in Tessera Atlas?`
+      * `Once disconnected, content will no longer be imported. Do you want to keep your existing highlights in Atlas Wiki?`
       */
     ["com.affine.integration.readwise.disconnect.desc"](): string;
     /**
@@ -9281,11 +9281,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.readwise.setting.caption"](): string;
     /**
-      * `New Readwise highlights will be imported to Tessera Atlas `
+      * `New Readwise highlights will be imported to Atlas Wiki `
       */
     ["com.affine.integration.readwise.setting.sync-new-name"](): string;
     /**
-      * `New highlights in Readwise will be synced to Tessera Atlas `
+      * `New highlights in Readwise will be synced to Atlas Wiki `
       */
     ["com.affine.integration.readwise.setting.sync-new-desc"](): string;
     /**
@@ -9361,7 +9361,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.calendar.name"](): string;
     /**
-      * `New events will be scheduled in Tessera Atlas’s journal`
+      * `New events will be scheduled in Atlas Wiki’s journal`
       */
     ["com.affine.integration.calendar.desc"](): string;
     /**
@@ -9505,7 +9505,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.calendar.show-events"](): string;
     /**
-      * `Enabling this setting allows you to connect your calendar events to your Journal in Tessera Atlas`
+      * `Enabling this setting allows you to connect your calendar events to your Journal in Atlas Wiki`
       */
     ["com.affine.integration.calendar.show-events-desc"](): string;
     /**
@@ -9533,7 +9533,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.mcp-server.name"](): string;
     /**
-      * `Enable other MCP Client to search and read the doc of Tessera Atlas.`
+      * `Enable other MCP Client to search and read the doc of Atlas Wiki.`
       */
     ["com.affine.integration.mcp-server.desc"](): string;
     /**
@@ -9957,7 +9957,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.realtime.connection-error.server"](): string;
     /**
-      * `The server did not respond in time. Tessera Atlas will keep trying to reconnect.`
+      * `The server did not respond in time. Atlas Wiki will keep trying to reconnect.`
       */
     ["com.affine.realtime.connection-error.timeout"](): string;
     /**
@@ -10671,7 +10671,7 @@ export function useAFFiNEI18N(): {
         requiredVersion: string;
     }>): string;
     /**
-      * `This Tessera Atlas server is too old for this client. Please upgrade the server to {{requiredVersion}}.`
+      * `This Atlas Wiki server is too old for this client. Please upgrade the server to {{requiredVersion}}.`
       */
     ["error.UNSUPPORTED_SERVER_VERSION"](options: {
         readonly requiredVersion: string;
@@ -10760,7 +10760,7 @@ function createComponent(i18nKey: string) {
 }
 export const TypedTrans: {
     /**
-      * `Go to <a>{{link}}</a> for learn more details about Tessera Atlas AI.`
+      * `Go to <a>{{link}}</a> for learn more details about Atlas Wiki AI.`
       */
     ["com.affine.ai-onboarding.general.5.description"]: ComponentType<TypedTransProps<{
         readonly link: string;
@@ -10774,13 +10774,13 @@ export const TypedTrans: {
         a: JSX.Element;
     }>>;
     /**
-      * `Opening <1>Tessera Atlas</1> app now`
+      * `Opening <1>Atlas Wiki</1> app now`
       */
     ["com.affine.auth.open.affine.prompt"]: ComponentType<TypedTransProps<Readonly<{}>, {
         ["1"]: JSX.Element;
     }>>;
     /**
-      * `This doc is now opened in <1>Tessera Atlas</1> app`
+      * `This doc is now opened in <1>Atlas Wiki</1> app`
       */
     ["com.affine.auth.open.affine.open-doc-prompt"]: ComponentType<TypedTransProps<Readonly<{}>, {
         ["1"]: JSX.Element;
@@ -10800,20 +10800,20 @@ export const TypedTrans: {
         ["1"]: JSX.Element;
     }>>;
     /**
-      * `This is an Tessera Atlas server hosted by you or your team. After signing in, workspace data is saved to the Tessera Atlas server you enter, not to Tessera Atlas Cloud. <1>Learn more about self-hosting.</1>`
+      * `This is an Atlas Wiki server hosted by you or your team. After signing in, workspace data is saved to the Atlas Wiki server you enter, not to Atlas Wiki Cloud. <1>Learn more about self-hosting.</1>`
       */
     ["com.affine.auth.sign.add-selfhosted.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
         ["1"]: JSX.Element;
     }>>;
     /**
-      * `By clicking “Continue with Google/Email” above, you acknowledge that you agree to Tessera Atlas's <1>Terms of Conditions</1> and <3>Privacy Policy</3>.`
+      * `By clicking “Continue with Google/Email” above, you acknowledge that you agree to Atlas Wiki's <1>Terms of Conditions</1> and <3>Privacy Policy</3>.`
       */
     ["com.affine.auth.sign.message"]: ComponentType<TypedTransProps<Readonly<{}>, {
         ["1"]: JSX.Element;
         ["3"]: JSX.Element;
     }>>;
     /**
-      * `This demo is limited. <1>Download the Tessera Atlas Client</1> for the latest features and Performance.`
+      * `This demo is limited. <1>Download the Atlas Wiki Client</1> for the latest features and Performance.`
       */
     ["com.affine.banner.content"]: ComponentType<TypedTransProps<Readonly<{}>, {
         ["1"]: JSX.Element;
@@ -11042,13 +11042,13 @@ export const TypedTrans: {
         ["1"]: JSX.Element;
     }>>;
     /**
-      * `This action deletes the old Favorites section. <b>Your documents are safe</b>, ensure you've moved your frequently accessed documents to the new personal Favorites section.`
+      * `This action deletes the old Favourites section. <b>Your documents are safe</b>, ensure you've moved your frequently accessed documents to the new personal Favourites section.`
       */
     ["com.affine.rootAppSidebar.migration-data.clean-all.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
         b: JSX.Element;
     }>>;
     /**
-      * `<b>Your documents are safe</b>, but you'll need to re-pin your most-used ones. "Favorites" are now personal. Move items from the old shared section to your new personal section or remove the old one by clicking "Empty the old favorites" now.`
+      * `<b>Your documents are safe</b>, but you'll need to re-pin your most-used ones. "Favourites" are now personal. Move items from the old shared section to your new personal section or remove the old one by clicking "Empty the old favourites" now.`
       */
     ["com.affine.rootAppSidebar.migration-data.help.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
         b: JSX.Element;
@@ -11118,7 +11118,7 @@ export const TypedTrans: {
         li: JSX.Element;
     }>>;
     /**
-      * `Utilize the meeting notes and AI summarization features provided by Tessera Atlas. <1>Discuss more in the community</1>.`
+      * `Utilize the meeting notes and AI summarization features provided by Atlas Wiki. <1>Discuss more in the community</1>.`
       */
     ["com.affine.settings.meetings.enable.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
         ["1"]: JSX.Element;
@@ -11363,7 +11363,7 @@ export const TypedTrans: {
         ["3"]: JSX.Element;
     }>>;
     /**
-      * `Import your Readwise highlights to Tessera Atlas. Please visit Readwise, <br />click <a>"Get Access Token"</a>, and paste the token below.`
+      * `Import your Readwise highlights to Atlas Wiki. Please visit Readwise, <br />click <a>"Get Access Token"</a>, and paste the token below.`
       */
     ["com.affine.integration.readwise.connect.desc"]: ComponentType<TypedTransProps<Readonly<{}>, {
         br: JSX.Element;

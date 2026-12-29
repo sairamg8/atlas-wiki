@@ -70,6 +70,7 @@ case "$1" in
     run_row SH3 sweep-navigation
     run_row SH1 sweep-start
     run_row SH38 sweep-low-window
+    run_row SH12 sweep-sidebar
     ;;
   screens)
     run_row HA9 sweep-screens
