@@ -23,6 +23,9 @@ export const container = style({
     cursor: 'pointer',
     background: cssVar('hoverColor'),
   },
+  ':focus-visible': {
+    boxShadow: `inset 0 0 0 2px ${cssVarV2('button/primary')}`,
+  },
 });
 export const infoContainer = style({
   width: 0,

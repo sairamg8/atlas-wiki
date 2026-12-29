@@ -4,7 +4,9 @@ import {
   createContext,
   useCallback,
   useContext,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
@@ -69,9 +71,26 @@ export const ConfirmModal = ({
     }
     onCancel?.();
   }, [onCancel]);
+  // Without a trigger the dialog does not know where the keyboard focus was.
+  const opener = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    if (props.open) opener.current = document.activeElement;
+  }, [props.open]);
   return (
     <Modal
       contentOptions={{
+        onCloseAutoFocus: event => {
+          const last = opener.current;
+          // Not the editor, which looks after its own cursor.
+          if (
+            last instanceof HTMLElement &&
+            last.isConnected &&
+            !last.isContentEditable
+          ) {
+            event.preventDefault();
+            last.focus();
+          }
+        },
         ...contentOptions,
         className: clsx(styles.container, contentOptions?.className),
         onPointerDownOutside: e => {

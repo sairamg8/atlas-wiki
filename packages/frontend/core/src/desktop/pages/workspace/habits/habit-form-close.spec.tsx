@@ -67,3 +67,12 @@ test('the close button of a changed form asks too, and Discard closes it', () =>
   expect(onClose).toHaveBeenCalledOnce();
   expect(onSave).not.toHaveBeenCalled();
 });
+
+test('after "Keep editing" the cursor is back in the text field', async () => {
+  name().focus();
+  type();
+  escape();
+  expect(document.activeElement).not.toBe(name());
+  fireEvent.click(screen.getByText('Keep editing'));
+  await vi.waitFor(() => expect(document.activeElement).toBe(name()));
+});
