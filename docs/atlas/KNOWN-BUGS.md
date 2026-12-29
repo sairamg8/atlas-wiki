@@ -6,7 +6,9 @@ How to use it: fix a bug with a test that fails on the old code, then delete its
 
 ## Open bugs
 
-No confirmed open bugs from the completed checks. See the [sweep handoff](sweep/HANDOFF.md) for remaining work.
+- **TO29 Keys** (low): the todos in the Constellation are painted on a canvas, so Tab does not reach them. The list, the Desk and Ctrl+K open the same todos by keyboard. A fix is a new feature, so it waits for a decision.
+
+See the [sweep handoff](sweep/HANDOFF.md) for remaining work.
 
 ## Suspicions of the sweep, not checked yet
 

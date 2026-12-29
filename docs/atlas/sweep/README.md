@@ -10,13 +10,13 @@ Made on 25 December 2026 from the code of branch `atlas-wiki` at `7b2b5e7ac5` an
 | [2 · Docs, lists, journals, import, export](02-docs.md) | 45      | 257                      |
 | [3 · Text editor and blocks](03-editor.md)              | 36      | 315                      |
 | [4 · Canvas](04-canvas.md)                              | 33      | 292                      |
-| [5 · Todos and focus](05-todos.md)                      | 42      | 349                      |
+| [5 · Todos and focus](05-todos.md)                      | 42      | 348                      |
 | [6 · Habits](06-habits.md)                              | 22      | 98                       |
 | [7 · Google Drive, files, backup](07-sync.md)           | 38      | 92                       |
 | [8 · Linux desktop app](08-desktop.md)                  | 43      | 43                       |
 | [9 · Android app](09-android.md)                        | 36      | 36                       |
 | [10 · Whole days of use](10-days.md)                    | 10      | 10                       |
-| **All**                                                 | **350** | **1812**, of these 258 ◐ |
+| **All**                                                 | **350** | **1811**, of these 258 ◐ |
 
 ## Marks
 

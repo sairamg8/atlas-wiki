@@ -1,3 +1,21 @@
+# Sweep checkpoint · December 29, 2026 · branch `sweep/dec29`
+
+858/1,811 checks complete. The work goes on in `sairamg8/atlas-wiki`. `main` holds everything up to `47d05e92f2`, `sweep/dec29` starts there and is not merged yet. [Atlas tests 52457460761](https://github.com/sairamg8/atlas-wiki/actions/runs/52457460761) passed at `7813938`.
+
+- **Todos (part 5)** is complete except TO29 Keys: the Constellation is a canvas that Tab does not reach. That needs a decision, see [KNOWN-BUGS](../KNOWN-BUGS.md).
+- **Habits (part 6)** is complete except HA21, which needs a real account.
+- **Sync (part 7)**: all web rows are complete. SY4 to SY6, SY20, SY25 and SY34 to SY38 need the desktop app, SY33 a real account.
+- The window of TO35 never opens, because the app always merges by itself. Its Dark box is "–".
+- "Many" ran with 500 todos, 500 focus sessions, 30 groups and 25 boards. Nothing blocks longer than 240 ms.
+
+The fixes are in KNOWN-BUGS under "Fixed in the sweep of 29 December". Each has a line there.
+
+**Before the next export:** the local `atlas` branch does not have the commits after `47d05e92f2`. Take them over first (`git log --oneline 47d05e92f2..sweep/dec29`), else `tools/atlas/export-public.sh` overwrites them.
+
+Next: the desktop rows of part 7, then `cat docs/atlas/sweep/01-shell.md`.
+
+---
+
 # Native dependency removal · December 27, 2026 · 45cd2f5ef3
 
 Pushed to private `sweep/atlas-dec26`. The default `atlas` branch is unchanged.
