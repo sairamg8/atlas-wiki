@@ -48,3 +48,8 @@ it('on the PC it is shown, and the browser downloads it', () => {
   expect(document.querySelector('iframe')).not.toBeNull();
   expect(download().getAttribute('download')).toBe('plan.pdf');
 });
+
+it('TO34 the keyboard is in the window, not in the editor behind it', () => {
+  render(<AttachmentPreviewModal attachment={pdf} onClose={vi.fn()} />);
+  expect(document.activeElement).toBe(screen.getByText('Close'));
+});

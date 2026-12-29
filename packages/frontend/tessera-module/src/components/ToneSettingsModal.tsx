@@ -185,7 +185,12 @@ export function ToneSettingsModal({
           }}
         >
           <span
-            style={{ fontSize: 'var(--text-meta)', color: 'var(--text-muted)' }}
+            style={{
+              fontSize: 'var(--text-meta)',
+              color: 'var(--text-muted)',
+              minWidth: 0,
+              overflowWrap: 'anywhere',
+            }}
           >
             Custom audio:{' '}
             <strong>{settings.customName || 'None selected'}</strong>

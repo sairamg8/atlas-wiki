@@ -93,8 +93,9 @@ export function AppToasts({
               type="button"
               className="toast-undo-btn"
               onClick={() => {
-                toast.onAction?.();
+                // First, as the action may show a message of its own.
                 dismissToast();
+                toast.onAction?.();
               }}
             >
               {toast.actionLabel}

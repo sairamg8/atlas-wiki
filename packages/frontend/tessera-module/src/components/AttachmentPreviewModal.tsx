@@ -171,7 +171,12 @@ export function AttachmentPreviewModal({
             >
               {attachment.name}
             </h3>
-            <button type="button" className="pill-btn" onClick={onClose}>
+            <button
+              type="button"
+              autoFocus
+              className="pill-btn"
+              onClick={onClose}
+            >
               Close
             </button>
           </div>

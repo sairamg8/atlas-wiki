@@ -179,7 +179,13 @@ export function FocusToneSettings({
       </p>
 
       <div style={rowStyle}>
-        <span style={{ color: 'var(--text-secondary)' }}>
+        <span
+          style={{
+            color: 'var(--text-secondary)',
+            minWidth: 0,
+            overflowWrap: 'anywhere',
+          }}
+        >
           Custom audio:{' '}
           <strong>{toneSettings.customName || 'None selected'}</strong>
         </span>
