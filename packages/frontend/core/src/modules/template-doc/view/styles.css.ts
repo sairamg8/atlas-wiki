@@ -23,7 +23,6 @@ export const empty = style({
   pointerEvents: 'none',
   display: 'flex',
   gap: 8,
-  justifyContent: 'space-between',
   alignItems: 'center',
   lineHeight: '20px',
   padding: 4,

@@ -100,11 +100,11 @@ export function useAFFiNEI18N(): {
       */
     Colors(): string;
     /**
-      * `Invalid database file`
+      * `This file is damaged or not a backup of Atlas Wiki`
       */
     DB_FILE_INVALID(): string;
     /**
-      * `Database file path invalid`
+      * `This file cannot be used. Choose another one`
       */
     DB_FILE_PATH_INVALID(): string;
     /**
@@ -2274,7 +2274,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.resetSyncStatus.button"](): string;
     /**
-      * `This operation may fix some synchronization issues.`
+      * `Compares everything with Google Drive again, if something is missing on a device. Nothing is deleted.`
       */
     ["com.affine.resetSyncStatus.description"](): string;
     /**

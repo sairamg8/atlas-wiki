@@ -167,7 +167,12 @@ export class Unzip {
     let index = 0;
     while (keys.length) {
       const path = keys.shift()!;
-      if (path.includes('__MACOSX') || path.includes('DS_Store')) {
+      // A folder is an entry too, without content.
+      if (
+        path.endsWith('/') ||
+        path.includes('__MACOSX') ||
+        path.includes('DS_Store')
+      ) {
         continue;
       }
       const lastSplitIndex = path.lastIndexOf('/');

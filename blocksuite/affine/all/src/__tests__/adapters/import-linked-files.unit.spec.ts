@@ -137,3 +137,11 @@ test('Bear: a file in a note is an attachment', async () => {
     'attachment: Plan 2.pdf (application/pdf, 3)'
   );
 });
+
+test('a folder in the archive is not a file', async () => {
+  const { batch } = await MarkdownTransformer.planMarkdownZip({
+    ...setup(),
+    imported: archive({ 'files/': '', 'Note.md': 'Hi' }),
+  });
+  expect(batch.blobs).toEqual([]);
+});
