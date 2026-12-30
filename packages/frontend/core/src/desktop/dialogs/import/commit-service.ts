@@ -15,6 +15,8 @@ import type {
   ImportIconData,
 } from '@blocksuite/affine/widgets/linked-doc';
 
+import { trimCodeEnd } from './trim-code-end';
+
 type Logger = {
   warn: (message: string, ...args: unknown[]) => void;
 };
@@ -83,6 +85,7 @@ export class ImportCommitService {
     for (const doc of batch.docs) {
       let store: Awaited<ReturnType<Transformer['snapshotToDoc']>>;
       try {
+        trimCodeEnd(doc.snapshot.blocks);
         store = await transformer.snapshotToDoc(doc.snapshot, {
           replaceExisting: true,
         });
