@@ -9,7 +9,7 @@ import {
 import { Calendar, ChevronDown, Layers } from 'lucide-react';
 import { useEscapeCloses } from '../hooks/useEscapeCloses';
 import { useLocalDayKey } from '../hooks/useLocalDayKey';
-import { WorkspaceSwitchMenu } from './WorkspaceSwitchMenu';
+import { type TodoGroupMenu, WorkspaceSwitchMenu } from './WorkspaceSwitchMenu';
 
 interface WorkspaceTabsProps {
   workspaces: Workspace[];
@@ -24,7 +24,7 @@ interface WorkspaceTabsProps {
   onToggleSingleWip: () => void;
   onSelectWorkspace: (id: string) => void;
   onCreateWorkspace: () => void;
-  onCreateGroup: () => void;
+  groups: TodoGroupMenu;
   onSelectTimeFilter: (tf: TimeFilter) => void;
   onClearDateFilter?: () => void;
 }
@@ -51,7 +51,7 @@ export function WorkspaceTabs({
   onToggleSingleWip,
   onSelectWorkspace,
   onCreateWorkspace,
-  onCreateGroup,
+  groups,
   onSelectTimeFilter,
   onClearDateFilter,
 }: WorkspaceTabsProps) {
@@ -159,7 +159,7 @@ export function WorkspaceTabs({
               onSelectWorkspace={onSelectWorkspace}
               onToggleSingleWip={onToggleSingleWip}
               onCreateWorkspace={onCreateWorkspace}
-              onCreateGroup={onCreateGroup}
+              groups={groups}
               onClose={closeMenu}
             />
           )}

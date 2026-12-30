@@ -1,6 +1,14 @@
 import type { TesseraItem, Workspace } from '@tessera/core';
 import { ALL_WORKSPACES_ID } from '@tessera/core';
 
+import { isTodoGroup } from '../hooks/todoGroups';
+
+export interface TodoGroupMenu {
+  create: () => void;
+  rename: (id: string) => void;
+  remove: (id: string) => void;
+}
+
 /**
  * The workspace switcher popover of WorkspaceTabs: all workspaces, each
  * workspace with its note count, the WIP mode toggle and create actions.
@@ -14,7 +22,7 @@ export function WorkspaceSwitchMenu({
   onSelectWorkspace,
   onToggleSingleWip,
   onCreateWorkspace,
-  onCreateGroup,
+  groups,
   onClose,
 }: {
   activeWorkspaceId: string;
@@ -24,7 +32,7 @@ export function WorkspaceSwitchMenu({
   onSelectWorkspace: (id: string) => void;
   onToggleSingleWip: () => void;
   onCreateWorkspace: () => void;
-  onCreateGroup: () => void;
+  groups: TodoGroupMenu;
   onClose: () => void;
 }) {
   return (
@@ -101,11 +109,34 @@ export function WorkspaceSwitchMenu({
         type="button"
         onClick={() => {
           onClose();
-          onCreateGroup();
+          groups.create();
         }}
       >
         + New todo group
       </button>
+      {isTodoGroup(activeWorkspaceId) &&
+        sortedWorkspaces.some(ws => ws.id === activeWorkspaceId) && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                groups.rename(activeWorkspaceId);
+              }}
+            >
+              Rename this group
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                groups.remove(activeWorkspaceId);
+              }}
+            >
+              Delete this group
+            </button>
+          </>
+        )}
     </div>
   );
 }

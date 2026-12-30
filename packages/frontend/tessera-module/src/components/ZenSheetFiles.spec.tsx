@@ -100,3 +100,12 @@ it('closing asks while a file is read, and Discard drops the waiting save', asyn
   expect(files()).toEqual([]);
   expect(stored.updatedAt).toBe(1);
 });
+
+it('"+ Add File" opens the files at once on a computer, which has no camera', () => {
+  render(<App item={todo} />);
+  const opened = vi.fn();
+  screen.getByLabelText('Attach files').addEventListener('click', opened);
+  fireEvent.click(screen.getByText('+ Add File'));
+  expect(opened).toHaveBeenCalledOnce();
+  expect(screen.queryByText('Take Photo')).toBeNull();
+});

@@ -82,7 +82,7 @@ export function SettingsView({
   >('focus');
   const sections: Array<{ id: typeof section; label: string }> = [
     { id: 'focus', label: 'Focus & Alerts' },
-    { id: 'media', label: 'Media' },
+    ...(android ? [{ id: 'media' as const, label: 'Media' }] : []),
     { id: 'layout', label: 'Layout' },
     { id: 'backup', label: 'Backup' },
   ];

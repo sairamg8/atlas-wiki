@@ -116,6 +116,16 @@ export function WorkflowLayoutSettings({
         />
         <span>Auto-start new tasks when focus is idle</span>
       </label>
+      <p
+        style={{
+          margin: '-8px 0 0 26px',
+          fontSize: 'var(--text-meta)',
+          color: 'var(--text-secondary)',
+        }}
+      >
+        Default when adding a task while no focus session is active (can also be
+        toggled per task while creating).
+      </p>
       <div
         style={{
           display: 'flex',
@@ -176,16 +186,6 @@ export function WorkflowLayoutSettings({
           </label>
         )}
       </div>
-      <p
-        style={{
-          margin: '-8px 0 0 26px',
-          fontSize: 'var(--text-meta)',
-          color: 'var(--text-secondary)',
-        }}
-      >
-        Default when adding a task while no focus session is active (can also be
-        toggled per task while creating).
-      </p>
       <label
         style={{
           display: 'flex',

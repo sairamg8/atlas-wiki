@@ -43,6 +43,8 @@ export function ZenAttachmentsSection({
   const videoInputRef = useRef<HTMLInputElement>(null);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const android = isAndroidNative();
+  // A computer has no camera window: there it is a plain file.
+  const camera = android && mediaSettings.enableCameraCapture;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -66,12 +68,10 @@ export function ZenAttachmentsSection({
         <button
           type="button"
           className="pill-btn zen-attach-add-btn"
-          aria-expanded={
-            mediaSettings.enableCameraCapture ? attachMenuOpen : undefined
-          }
+          aria-expanded={camera ? attachMenuOpen : undefined}
           disabled={mediaBusy}
           onClick={() => {
-            if (mediaSettings.enableCameraCapture) {
+            if (camera) {
               setAttachMenuOpen(open => !open);
             } else {
               onPickFiles(fileInputRef.current);
@@ -142,7 +142,7 @@ export function ZenAttachmentsSection({
         />
       </div>
 
-      {mediaSettings.enableCameraCapture && attachMenuOpen && (
+      {camera && attachMenuOpen && (
         <div
           className="zen-attach-menu"
           role="group"
@@ -200,7 +200,7 @@ export function ZenAttachmentsSection({
         <div
           style={{ fontSize: 'var(--text-meta)', color: 'var(--text-muted)' }}
         >
-          {mediaSettings.enableCameraCapture
+          {camera
             ? 'No files attached yet — tap + Add File to take a photo, record video, or attach docs.'
             : 'No files attached yet — tap + Add File to attach images, PDFs, or docs.'}
         </div>

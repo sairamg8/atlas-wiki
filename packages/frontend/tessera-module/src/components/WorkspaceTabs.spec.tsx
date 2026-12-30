@@ -23,7 +23,7 @@ it('Escape closes the open menu and leaves the editor behind it alone', () => {
       onToggleSingleWip={none}
       onSelectWorkspace={none}
       onCreateWorkspace={none}
-      onCreateGroup={none}
+      groups={{ create: none, rename: none, remove: none }}
       onSelectTimeFilter={none}
     />
   );

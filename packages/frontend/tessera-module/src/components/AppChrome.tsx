@@ -22,7 +22,7 @@ import {
   Waves,
 } from 'lucide-react';
 import { WorkspaceTabs } from './WorkspaceTabs';
-import { createLocalId } from '../services/createLocalId';
+import { todoGroupActions } from '../hooks/todoGroups';
 import type { DialogConfig, DialogResult } from './modalTypes';
 
 interface AppChromeProps {
@@ -68,6 +68,13 @@ export function AppChrome({
       prefs.view === 'river' ||
       prefs.view === 'whiteboard');
   if (hideAndroidStrip) return null;
+  const groups = todoGroupActions({
+    workspaces,
+    askDialog,
+    setSnapshot,
+    setPrefs,
+    showToast,
+  });
   const lenses: Array<{ key: ViewLens; label: string; icon: ReactNode }> = [
     { key: 'tasks', label: 'Tasks', icon: <CheckSquare size={14} /> },
     ...(prefs.expandedPlanning === true
@@ -184,41 +191,7 @@ export function AppChrome({
               }))
             }
             onCreateWorkspace={createWorkspace}
-            onCreateGroup={async () => {
-              const res = await askDialog({
-                title: 'Create a todo group',
-                hasInput: true,
-                placeholder: 'e.g. Research, Client Work, Side Project…',
-                confirmText: 'Create group',
-              });
-              if (!res?.value.trim()) return;
-              const now = Date.now();
-              const wsId = createLocalId('ws');
-              setSnapshot(prev => ({
-                ...prev,
-                updatedAt: now,
-                workspaces: [
-                  ...prev.workspaces,
-                  {
-                    id: wsId,
-                    name: res.value.trim(),
-                    icon: '📁',
-                    colorHex: '#4f46e5',
-                    isDefault: false,
-                    sortOrder: prev.workspaces.length,
-                    createdAt: now,
-                    updatedAt: now,
-                  },
-                ],
-              }));
-              setPrefs(p => ({
-                ...p,
-                activeWorkspaceId: wsId,
-                clusterFilter: 'all',
-                activeDeskTabId: 'desk_all',
-              }));
-              showToast(`Created group "${res.value.trim()}"`);
-            }}
+            groups={groups}
             onSelectTimeFilter={(tf: TimeFilter) =>
               setPrefs(p => ({ ...p, timeFilter: tf, selectedDateIso: null }))
             }

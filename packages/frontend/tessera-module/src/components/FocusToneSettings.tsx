@@ -218,7 +218,7 @@ export function FocusToneSettings({
       </div>
 
       <div style={rowStyle}>
-        <span>Completion Alarm Duration (Android)</span>
+        <span>Completion Alarm Duration</span>
         <AtlasSelect
           ariaLabel="Completion Alarm Duration"
           align="right"

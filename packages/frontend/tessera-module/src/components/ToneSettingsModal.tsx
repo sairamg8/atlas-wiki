@@ -250,7 +250,7 @@ export function ToneSettingsModal({
             fontSize: 'var(--text-meta)',
           }}
         >
-          <span>Completion Alarm Duration (Android):</span>
+          <span>Completion Alarm Duration:</span>
           <select
             className="select-pill"
             value={settings.alarmDurationSec ?? 45}
