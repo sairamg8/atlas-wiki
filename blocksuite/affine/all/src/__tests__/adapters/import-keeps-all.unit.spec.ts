@@ -1,6 +1,7 @@
 import {
   MarkdownTransformer,
   NotionHtmlTransformer,
+  ObsidianTransformer,
 } from '@blocksuite/affine-widget-linked-doc';
 import { type BlockSnapshot, Schema } from '@blocksuite/store';
 import { TestWorkspace } from '@blocksuite/store/test';
@@ -96,6 +97,37 @@ test('Notion: the spaces around bold words and links stay', async () => {
     ' ',
     '\nend',
   ]);
+});
+
+test('Notion: a table keeps its headers, on top and at the side', async () => {
+  const { trip } = await importTrip(
+    '<table id="b" class="simple-table"><thead><tr id="c"><th>Name</th><th>Count</th></tr></thead><tbody><tr id="d"><th>Ada</th><td>3</td></tr></tbody></table>'
+  );
+  expect(trip?.blocks.map(({ flavour }) => flavour)).toEqual(['affine:table']);
+  const cells = trip?.blocks[0].props.cells as Record<
+    string,
+    { text: { delta: { insert: string }[] } }
+  >;
+  expect(Object.values(cells).map(({ text }) => text.delta[0].insert)).toEqual([
+    'Name',
+    'Count',
+    'Ada',
+    '3',
+  ]);
+});
+
+test('Obsidian: a note has its title in the lists and in the note', async () => {
+  const file = new File(['Text'], 'Home.md');
+  Object.defineProperty(file, 'webkitRelativePath', { value: 'vault/Home.md' });
+  const { batch } = await ObsidianTransformer.planObsidianVault({
+    ...options({}),
+    importedFiles: [file],
+  });
+  const [{ meta, snapshot }] = batch.docs;
+  expect(meta?.title).toBe('Home');
+  expect(snapshot.blocks.props.title).toMatchObject({
+    delta: [{ insert: 'Home' }],
+  });
 });
 
 test('Notion: a code block keeps its language', async () => {

@@ -279,6 +279,12 @@ const isParagraphLike = (node: Element): boolean => {
   );
 };
 
+/** A table that is only a table: Notion exports its databases as tables too. */
+const isNotionSimpleTable = (node: Element) =>
+  node.tagName === 'table' &&
+  Array.isArray(node.properties.className) &&
+  node.properties.className.includes('simple-table');
+
 export const HastUtils = {
   isElement,
   getTextContent,
@@ -292,4 +298,5 @@ export const HastUtils = {
   isTagBlock,
   isTagInline,
   isElementInline,
+  isNotionSimpleTable,
 };

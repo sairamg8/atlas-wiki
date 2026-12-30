@@ -48,7 +48,9 @@ export const databaseBlockNotionHtmlAdapterMatcher: BlockNotionHtmlAdapterMatche
   {
     flavour: DatabaseBlockSchema.model.flavour,
     toMatch: o =>
-      HastUtils.isElement(o.node) && DATABASE_NODE_TYPES.has(o.node.tagName),
+      HastUtils.isElement(o.node) &&
+      DATABASE_NODE_TYPES.has(o.node.tagName) &&
+      !HastUtils.isNotionSimpleTable(o.node),
     fromMatch: () => false,
     toBlockSnapshot: {
       enter: (o, context) => {

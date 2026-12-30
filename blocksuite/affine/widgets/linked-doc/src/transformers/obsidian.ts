@@ -38,7 +38,7 @@ import type {
   MarkdownFileImportEntry,
   PathBlobIdMap,
 } from './type.js';
-import { readInTurn } from './utils.js';
+import { applySnapshotTitle, readInTurn } from './utils.js';
 
 const CALLOUT_TYPE_MAP: Record<string, string> = {
   note: '💡',
@@ -969,6 +969,7 @@ export async function planObsidianVault({
 
     if (snapshot) {
       snapshot.meta.id = predefinedId;
+      applySnapshotTitle(snapshot, preferredTitle);
       docs.push({
         id: predefinedId,
         snapshot,

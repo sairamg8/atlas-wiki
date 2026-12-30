@@ -7,12 +7,7 @@ import {
 } from '@blocksuite/affine-shared/adapters';
 import { Container } from '@blocksuite/global/di';
 import { sha } from '@blocksuite/global/utils';
-import type {
-  DocSnapshot,
-  ExtensionType,
-  Schema,
-  Workspace,
-} from '@blocksuite/store';
+import type { ExtensionType, Schema, Workspace } from '@blocksuite/store';
 import { extMimeMap, Transformer } from '@blocksuite/store';
 import JSZip from 'jszip';
 
@@ -25,6 +20,7 @@ import {
   type ImportWarning,
 } from './import-batch.js';
 import { createCollectionDocCRUD } from './markdown.js';
+import { applySnapshotTitle } from './utils.js';
 
 /** Recursive tree node representing a tag-based folder hierarchy. */
 export type BearFolderHierarchy = {
@@ -380,14 +376,6 @@ function extractTitle(markdown: string, bundleName: string): string {
     }
   }
   return bundleName.replace(/\.textbundle$/i, '') || 'Untitled';
-}
-
-function applySnapshotTitle(snapshot: DocSnapshot, title: string) {
-  snapshot.meta.title = title;
-  snapshot.blocks.props.title = {
-    '$blocksuite:internal:text$': true,
-    delta: [{ insert: title }],
-  };
 }
 
 /**

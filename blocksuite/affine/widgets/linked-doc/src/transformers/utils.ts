@@ -1,9 +1,9 @@
-import { extMimeMap, getAssetName } from '@blocksuite/store';
+import { type DocSnapshot, extMimeMap, getAssetName } from '@blocksuite/store';
 import * as fflate from 'fflate';
 import { FAILSAFE_SCHEMA, load as loadYaml } from 'js-yaml';
 
 export class Zip {
-  private compressed = new Uint8Array();
+  private readonly chunks: Uint8Array<ArrayBuffer>[] = [];
 
   private finalize?: () => void;
 
@@ -11,10 +11,7 @@ export class Zip {
 
   private readonly zip = new fflate.Zip((err, chunk, final) => {
     if (!err) {
-      const temp = new Uint8Array(this.compressed.length + chunk.length);
-      temp.set(this.compressed);
-      temp.set(chunk, this.compressed.length);
-      this.compressed = temp;
+      this.chunks.push(chunk);
     }
     if (final) {
       this.finalized = true;
@@ -50,10 +47,10 @@ export class Zip {
     this.zip.end();
     return new Promise<Blob>(resolve => {
       if (this.finalized) {
-        resolve(new Blob([this.compressed], { type: 'application/zip' }));
+        resolve(new Blob(this.chunks, { type: 'application/zip' }));
       } else {
         this.finalize = () =>
-          resolve(new Blob([this.compressed], { type: 'application/zip' }));
+          resolve(new Blob(this.chunks, { type: 'application/zip' }));
       }
     });
   }
@@ -244,6 +241,15 @@ export async function readInTurn<T>(
     }
     await read(file);
   }
+}
+
+/** The title in the lists and the one in the doc itself. */
+export function applySnapshotTitle(snapshot: DocSnapshot, title: string) {
+  snapshot.meta.title = title;
+  snapshot.blocks.props.title = {
+    '$blocksuite:internal:text$': true,
+    delta: [{ insert: title }],
+  };
 }
 
 /** Notion adds the ID of a page to the names of its files and folders. */

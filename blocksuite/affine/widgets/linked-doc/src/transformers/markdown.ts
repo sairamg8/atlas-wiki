@@ -16,7 +16,6 @@ import { BlockSuiteError, ErrorCode } from '@blocksuite/global/exceptions';
 import { sha } from '@blocksuite/global/utils';
 import type {
   DocMeta,
-  DocSnapshot,
   ExtensionType,
   Schema,
   Store,
@@ -32,6 +31,7 @@ import {
 } from './import-batch.js';
 import type { AssetMap, ImportedFileEntry, PathBlobIdMap } from './type.js';
 import {
+  applySnapshotTitle,
   createAssetsArchive,
   download,
   parseMatter,
@@ -440,14 +440,6 @@ function prepareNotionMarkdownFile({
       title: preferredTitle,
     },
     preferredTitle,
-  };
-}
-
-function applySnapshotTitle(snapshot: DocSnapshot, title: string) {
-  snapshot.meta.title = title;
-  snapshot.blocks.props.title = {
-    '$blocksuite:internal:text$': true,
-    delta: [{ insert: title }],
   };
 }
 

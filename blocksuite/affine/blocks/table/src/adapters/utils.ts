@@ -176,16 +176,16 @@ export const parseTableFromHtml = (
   element: Element,
   astToDelta: (ast: HtmlAST) => RichTextType
 ): TableBlockPropsSerialized => {
-  const headerRows = getAllTag(element, 'thead').flatMap(node =>
-    getAllTag(node, 'tr').map(tr => getAllTag(tr, 'th'))
-  );
-  const bodyRows = getAllTag(element, 'tbody').flatMap(node =>
-    getAllTag(node, 'tr').map(tr => getAllTag(tr, 'td'))
-  );
-  const footerRows = getAllTag(element, 'tfoot').flatMap(node =>
-    getAllTag(node, 'tr').map(tr => getAllTag(tr, 'td'))
-  );
-  const allRows = [...headerRows, ...bodyRows, ...footerRows];
+  // A header can be a cell of any row: the first one of each, for example.
+  const allRows = ['thead', 'tbody', 'tfoot']
+    .flatMap(tag => getAllTag(element, tag))
+    .flatMap(part => getAllTag(part, 'tr'))
+    .map(row =>
+      row.children.filter(
+        (cell): cell is Element =>
+          HastUtils.isElement(cell) && ['th', 'td'].includes(cell.tagName)
+      )
+    );
   const rowTextLists: RichTextType[][] = [];
   allRows.forEach(cells => {
     const row: RichTextType[] = [];
