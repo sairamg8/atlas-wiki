@@ -18,6 +18,7 @@ import type { FeatureFlagService } from '../../feature-flag';
 import type { WorkspaceService } from '../../workspace';
 import type { QuickSearchSession } from '../providers/quick-search-provider';
 import type { QuickSearchItem } from '../types/item';
+import { titleScore } from '../utils/title-score';
 
 interface DocsPayload {
   docId: string;
@@ -172,7 +173,7 @@ export class DocsQuickSearchSession
                     title: title,
                     subTitle: doc.blockContent,
                   },
-                  score: doc.score,
+                  score: doc.score + titleScore(title, query),
                   icon,
                   timestamp: updatedDate,
                   payload: doc,
