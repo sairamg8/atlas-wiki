@@ -7,6 +7,8 @@ import { type Browser, chromium } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
+import { typstPreviewStyles } from '../../blocksuite/view-extensions/code-block-preview/typst-preview-styles';
+
 const typstDemo = String.raw`#set page(paper: "a5")
 #set heading(numbering: "1.")
 
@@ -123,6 +125,31 @@ describe('typst preview integration', () => {
       expect(result.sanitized).toContain('typst-text');
       expect(result.sanitized).toContain('#0074d9');
       expect(result.sanitized).not.toContain('<script');
+    } finally {
+      await page.close();
+    }
+  }, 30_000);
+
+  test('a page keeps its proportions and is white in the dark theme', async () => {
+    const page = await browser.newPage();
+
+    try {
+      await page.setContent(`<body style="background: black">
+        <div class="typst-preview-svg" style="width: 300px"><div>
+          <svg viewBox="0 0 600 840" width="600pt" height="840pt"></svg>
+        </div></div></body>`);
+      await page.addStyleTag({ content: String(typstPreviewStyles) });
+
+      const sheet = await page.evaluate(() => {
+        const svg = document.querySelector('svg') as SVGElement;
+        const { width, height } = svg.getBoundingClientRect();
+        return { width, height, paper: getComputedStyle(svg).backgroundColor };
+      });
+      expect(sheet).toEqual({
+        width: 300,
+        height: 420,
+        paper: 'rgb(255, 255, 255)',
+      });
     } finally {
       await page.close();
     }
