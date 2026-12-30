@@ -156,7 +156,11 @@ export class LatexEditorMenu extends SignalWatcher(
     );
 
     this.disposables.addFromEvent(this, 'keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      // What is typed is in the doc already: Escape only closes, like a click beside it.
+      if (
+        (e.key === 'Enter' && !e.shiftKey) ||
+        (e.key === 'Escape' && !e.isComposing)
+      ) {
         e.preventDefault();
         e.stopPropagation();
         this._confirm();

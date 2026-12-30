@@ -115,6 +115,7 @@ export class EmbedIframeLinkInputBase extends WithDisposable(LitElement) {
     if (e.key === 'Enter' && !e.isComposing) {
       await this.onConfirm();
     }
+    if (e.key === 'Escape' && !e.isComposing) this.abortController?.abort();
   };
 
   override connectedCallback() {

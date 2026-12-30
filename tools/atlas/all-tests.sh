@@ -29,6 +29,7 @@ case ${1:-all} in
       src/__tests__/edgeless \
       src/__tests__/utils/resource-arrives.unit.spec.ts \
       src/__tests__/utils/typed-link.unit.spec.ts \
+      src/__tests__/utils/escape-closes.unit.spec.ts \
       src/__tests__/utils/linked-query.unit.spec.ts
     ;;
   # The previews of Typst and Mermaid need a browser, see atlas-test.yml.
