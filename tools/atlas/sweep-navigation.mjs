@@ -35,7 +35,7 @@ async function missingPages(p, ws, restart) {
 
   const missing = p.getByTestId('not-found');
   const hint = missing.getByText(
-    /content does not exist|document is unavailable offline/i
+    /page does not exist|document is unavailable offline/i
   );
   for (const path of [
     '/404',
@@ -52,7 +52,7 @@ async function missingPages(p, ws, restart) {
       await p.reload({ waitUntil: 'domcontentloaded' });
       await hint.waitFor();
     }
-    await missing.getByRole('button', { name: /back to my content/i }).click();
+    await missing.getByRole('button', { name: /go to all docs/i }).click();
     await missing.waitFor({ state: 'hidden' });
     await p.getByTestId('sidebar-new-page-button').waitFor();
     assert.equal(wsPath(p), ws);

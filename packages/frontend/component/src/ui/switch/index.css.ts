@@ -28,7 +28,7 @@ export const switchStyle = style({
   width: switchWidthVar,
   background: cssVar('toggleDisableBackgroundColor'),
   borderRadius: '37px',
-  transition: '200ms all',
+  transition: 'background-color 200ms',
   selectors: {
     // Atlas: the input that has the focus cannot be seen.
     [`${inputStyle}:focus-visible + &`]: {

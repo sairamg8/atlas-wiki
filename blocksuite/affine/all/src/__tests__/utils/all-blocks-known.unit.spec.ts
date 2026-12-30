@@ -3,7 +3,7 @@ import { ZipTransformer } from '@blocksuite/affine/widgets/linked-doc';
 import { Container } from '@blocksuite/global/di';
 import { BlockSchemaIdentifier, Schema } from '@blocksuite/store';
 import { TestWorkspace } from '@blocksuite/store/test';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 
 import { testStoreExtensions } from './store.js';
 
@@ -18,7 +18,9 @@ test('every kind of block of the editor can be exported and duplicated', () => {
   expect(kinds.filter(kind => !known.has(kind))).toEqual([]);
 });
 
-test('a snapshot export without the content of a doc fails, and does not say it worked', async () => {
+test('a snapshot export without the content of a doc fails, and does not say it worked', async ({ onTestFinished }) => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  onTestFinished(() => error.mockRestore());
   const workspace = new TestWorkspace({ id: 'test' });
   workspace.storeExtensions = testStoreExtensions;
   workspace.meta.initialize();
@@ -27,4 +29,12 @@ test('a snapshot export without the content of a doc fails, and does not say it 
   await expect(
     ZipTransformer.exportDocs(workspace, new Schema(), [store])
   ).rejects.toThrow('cannot be exported');
+  expect(error.mock.calls).toEqual([
+    ['Error when transforming block to snapshot:'],
+    [
+      expect.objectContaining({
+        message: 'Flavour schema not found for affine:page',
+      }),
+    ],
+  ]);
 });
