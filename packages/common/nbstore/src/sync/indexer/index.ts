@@ -37,6 +37,7 @@ import { takeUntilAbort } from '../../utils/take-until-abort';
 import { MANUALLY_STOP, throwIfAborted } from '../../utils/throw-if-aborted';
 import type { PeerStorageOptions } from '../types';
 import { crawlingDocData } from './crawler';
+import { previewOf } from './preview';
 
 export type IndexerPreferOptions = 'local' | 'remote';
 
@@ -607,7 +608,7 @@ export class IndexerSyncImpl implements IndexerSync {
               additional: block.additional,
             })
           ),
-          summary: result.summary,
+          summary: previewOf(result.blocks),
         };
       }
       return null;

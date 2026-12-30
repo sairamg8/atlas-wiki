@@ -2,6 +2,7 @@ import { readAllBlocksFromDoc } from '@affine/reader';
 import { type Doc as YDoc } from 'yjs';
 
 import { IndexerDocument } from '../../storage';
+import { previewOf } from './preview';
 
 export async function crawlingDocData({
   ydoc,
@@ -49,7 +50,7 @@ export async function crawlingDocData({
         markdownPreview: block.markdownPreview,
       })
     ),
-    preview: result.summary,
+    preview: previewOf(result.blocks),
     title: result.title,
   };
 }
