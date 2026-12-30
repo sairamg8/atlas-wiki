@@ -269,7 +269,7 @@ function buildLookupKeys(
   return Array.from(keys).map(normalizeLookupKey);
 }
 
-function registerPageLookup(
+export function registerPageLookup(
   pageLookupMap: Map<string, string>,
   key: string,
   pageId: string

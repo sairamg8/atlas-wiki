@@ -1,4 +1,5 @@
 import {
+  BearTransformer,
   MarkdownTransformer,
   NotionHtmlTransformer,
   ObsidianTransformer,
@@ -173,6 +174,33 @@ test('Markdown: an image keeps the caption that our export wrote', async () => {
     ({ flavour }) => flavour === 'affine:image'
   );
   expect(image?.props.caption).toBe('A caption');
+});
+
+test('Bear: tags below the title, two on a line, and links between notes', async () => {
+  const { batch } = await BearTransformer.planBearBackup(
+    options({
+      'One.textbundle/text.md':
+        '# One\n#work/plans #idea\n#two words#\n\nSee [[Two]] and [[No such]].',
+      'Two.textbundle/text.md': '# Two\n\nText',
+    })
+  );
+  const [one, two] = batch.docs;
+  expect(batch.tags).toEqual(
+    ['work/plans', 'idea', 'two words'].map(name =>
+      expect.objectContaining({ name, docIds: [one.id] })
+    )
+  );
+  const line = blocksOf(one.snapshot).at(-1)?.props.text as {
+    delta: { insert: string; attributes?: { reference?: unknown } }[];
+  };
+  expect(line.delta.map(({ insert }) => insert).join('')).toBe(
+    'See   and [[No such]].'
+  );
+  expect(line.delta[1].attributes?.reference).toEqual({
+    type: 'LinkedPage',
+    pageId: two.id,
+  });
+  expect(blocksOf(one.snapshot)).toHaveLength(2);
 });
 
 test('the app can draw while it reads a long import', async () => {

@@ -20,6 +20,10 @@ import {
   type ImportWarning,
 } from './import-batch.js';
 import { createCollectionDocCRUD } from './markdown.js';
+import {
+  obsidianWikilinkToDeltaMatcher,
+  registerPageLookup,
+} from './obsidian.js';
 import { applySnapshotTitle } from './utils.js';
 
 /** Recursive tree node representing a tag-based folder hierarchy. */
@@ -62,9 +66,9 @@ function getProvider(extensions: ExtensionType[]) {
 }
 
 /**
- * Extract Bear tags from the trailing footer of a markdown document.
- * Bear places tags (e.g. `#tag`, `#multi word tag#`, `#nested/tag`) at the end
- * of notes. This scans from the bottom up, collecting tag-only lines (up to 5)
+ * Extract Bear tags from the end of a markdown document, or from below its
+ * title: Bear lets you choose where it places them (e.g. `#tag`,
+ * `#multi word tag#`, `#nested/tag`). This collects tag-only lines (up to 5)
  * and returns the deduplicated tags plus the content with those lines removed.
  */
 function parseBearTags(markdown: string): {
@@ -85,23 +89,23 @@ function parseBearTags(markdown: string): {
   const tags: string[] = [];
   const tagLineIndices = new Set<number>();
 
-  for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i].trim();
-    if (!line) continue;
-    if (codeFenceState[i]) break;
+  const takeTagLines = (order: number[]) => {
+    let taken = 0;
+    for (const i of order) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      if (codeFenceState[i]) break;
 
-    const lineTags = extractTagsFromLine(line);
-    if (lineTags.length > 0) {
-      for (const tag of lineTags) {
-        tags.push(tag);
-      }
+      const lineTags = extractTagsFromLine(line);
+      if (!lineTags.length) break;
+      tags.push(...lineTags);
       tagLineIndices.add(i);
-    } else {
-      break;
+      if (++taken >= 5) break;
     }
-
-    if (tagLineIndices.size >= 5) break;
-  }
+  };
+  const order = lines.map((_, i) => i).filter(i => lines[i].trim());
+  takeTagLines(order.toReversed());
+  takeTagLines(/^#\s/.test(lines[order[0]] ?? '') ? order.slice(1) : order);
 
   const filteredLines = lines.filter((_, i) => !tagLineIndices.has(i));
   while (
@@ -136,7 +140,8 @@ function extractTagsFromLine(line: string): string[] {
       if (remaining.length > 1 && remaining[1] === ' ') return [];
       if (remaining.length > 2 && remaining[1] === '#') return [];
 
-      const closedMatch = remaining.match(/^#([^#\n]+)#/);
+      // Not `#one #two`: these are two open tags.
+      const closedMatch = remaining.match(/^#([^#\n]*[^#\s])#(?=\s|$)/);
       if (closedMatch) {
         const tagValue = closedMatch[1].trim();
         if (tagValue) {
@@ -388,7 +393,7 @@ async function planBearBackup({
   imported,
   extensions,
 }: BearImportOptions): Promise<PlanBearBackupResult> {
-  const provider = getProvider(extensions);
+  const provider = getProvider([obsidianWikilinkToDeltaMatcher, ...extensions]);
 
   // JSZip reads the zip directory without decompressing all entries
   const zip = await JSZip.loadAsync(imported);
@@ -467,21 +472,35 @@ async function planBearBackup({
   const warnings: ImportWarning[] = [];
   const tagDocMap = new Map<string, string[]>();
 
+  // All titles first: a note can link to any other one.
+  const pageLookupMap = new Map<string, string>();
+  const notes: Array<
+    (typeof validBundles)[0] & {
+      docId: string;
+      title: string;
+      tags: string[];
+      content: string;
+    }
+  > = [];
+  for (const { entry, bearMeta } of validBundles) {
+    const markdown = await zip.file(entry.markdownPath!)!.async('string');
+    if (!markdown.trim()) continue;
+    const { tags, content } = parseBearTags(markdown);
+    const bundleDirName =
+      entry.bundlePath.split('/').findLast(Boolean) ?? 'Untitled';
+    const title = extractTitle(content, bundleDirName);
+    const docId = collection.idGenerator();
+    registerPageLookup(pageLookupMap, title, docId);
+    notes.push({ entry, bearMeta, docId, title, tags, content });
+  }
+
   // Process bundles sequentially to limit memory.
   // Each bundle is wrapped in try/catch so one bad note does not abort the
   // entire import after earlier notes have already been written.
-  for (const { entry, bearMeta } of validBundles) {
+  for (const { entry, bearMeta, docId, title, tags, content } of notes) {
     try {
-      // Read markdown (decompress on demand)
-      const rawMarkdown = await zip.file(entry.markdownPath!)!.async('string');
-      if (!rawMarkdown.trim()) continue;
-
-      const { tags, content: cleanedMarkdown } = parseBearTags(rawMarkdown);
-      const bundleDirName =
-        entry.bundlePath.split('/').findLast(Boolean) ?? 'Untitled';
-      const title = extractTitle(cleanedMarkdown, bundleDirName);
       const markdown = convertHighlights(
-        convertGfmCallouts(stripBearMetadataComments(cleanedMarkdown))
+        convertGfmCallouts(stripBearMetadataComments(content))
       );
 
       // Read assets on demand (decompress only this bundle's assets)
@@ -540,13 +559,16 @@ async function planBearBackup({
         assets.set(key, file);
       }
 
+      for (const [key, id] of pageLookupMap) {
+        job.adapterConfigs.set(`obsidian:pageId:${key}`, id);
+      }
+
       const mdAdapter = new MarkdownAdapter(job, provider);
       const snapshot = await mdAdapter.toDocSnapshot({
         file: markdown,
         assets: job.assetsManager,
       });
 
-      const docId = collection.idGenerator();
       snapshot.meta.id = docId;
       applySnapshotTitle(snapshot, title);
       const meta: ImportDoc['meta'] = { title };
