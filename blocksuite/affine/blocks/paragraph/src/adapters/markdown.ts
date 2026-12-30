@@ -25,6 +25,10 @@ const PARAGRAPH_MDAST_TYPE = new Set(['paragraph', 'heading', 'blockquote']);
 const isParagraphMDASTType = (node: MarkdownAST) =>
   PARAGRAPH_MDAST_TYPE.has(node.type);
 
+const hasImage = (node: MarkdownAST): boolean =>
+  node.type === 'image' ||
+  ('children' in node && (node.children as MarkdownAST[]).some(hasImage));
+
 const joinDeltaLines = (
   lines: DeltaInsert[][],
   prefix?: string
@@ -91,7 +95,22 @@ const flattenMarkdownBlockToDelta = (
     }
     case 'blockquote':
       return flattenBlockquoteToDelta(node as Blockquote, deltaConverter);
+    case 'tableRow':
+      return node.children.flatMap((cell, index) => [
+        ...(index ? [{ insert: ' | ' }] : []),
+        ...deltaConverter.astToDelta(cell),
+      ]);
     default:
+      // Code, a formula or HTML
+      if ('value' in node && typeof node.value === 'string') {
+        return joinDeltaLines(
+          node.value
+            .split('\n')
+            .map(insert =>
+              insert ? [{ insert, attributes: { code: true } }] : []
+            )
+        );
+      }
       return 'children' in node
         ? joinDeltaLines(
             (node.children as MarkdownAST[]).map(child =>
@@ -161,6 +180,13 @@ export const paragraphBlockMarkdownAdapterMatcher: BlockMarkdownAdapterMatcher =
         switch (o.node.type) {
           case 'paragraph': {
             walkerContext.setGlobalContext(IN_PARAGRAPH_NODE_CONTEXT_KEY, true);
+            const delta = deltaConverter.astToDelta(o.node);
+            // A picture alone in its line has no text above it.
+            const isEmpty = !delta.some(
+              // A link to a page is a space with attributes.
+              ({ insert, attributes }) => insert.trim() || attributes
+            );
+            if (isEmpty && hasImage(o.node)) break;
             walkerContext
               .openNode(
                 {
@@ -171,7 +197,7 @@ export const paragraphBlockMarkdownAdapterMatcher: BlockMarkdownAdapterMatcher =
                     type: 'text',
                     text: {
                       '$blocksuite:internal:text$': true,
-                      delta: deltaConverter.astToDelta(o.node),
+                      delta,
                     },
                   },
                   children: [],

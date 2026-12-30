@@ -16,16 +16,33 @@ import {
   isCalloutNode,
 } from '@blocksuite/affine-shared/adapters';
 import { IconType } from '@blocksuite/affine-shared/services';
-import { type DeltaInsert, nanoid } from '@blocksuite/store';
+import {
+  type BlockSnapshot,
+  type DeltaInsert,
+  nanoid,
+} from '@blocksuite/store';
 
-// Currently, the callout block children can only be paragraph block or list block
-// In mdast, the node types are `paragraph`, `list`, `heading`, `blockquote`
-const CALLOUT_BLOCK_CHILDREN_TYPES = new Set([
-  'paragraph',
-  'list',
-  'heading',
-  'blockquote',
-]);
+/**
+ * A callout only holds paragraphs and lists. Code, a picture or a table stands
+ * between two callouts then: nothing is lost and the order stays.
+ */
+function splitCallout(callout: BlockSnapshot): BlockSnapshot[] {
+  const parts: BlockSnapshot[] = [];
+  let part: BlockSnapshot | undefined;
+  for (const child of callout.children) {
+    if (!CalloutBlockSchema.model.children?.includes(child.flavour)) {
+      parts.push(child);
+      part = undefined;
+      continue;
+    }
+    if (!part) {
+      part = { ...callout, id: nanoid(), children: [] };
+      parts.push(part);
+    }
+    part.children.push(child);
+  }
+  return parts.length ? parts : [callout];
+}
 
 const ADMONITION_SYMBOL = ':::';
 const DEFAULT_OPTIONS: CalloutMarkdownExportOptions = {
@@ -60,12 +77,6 @@ export const calloutBlockMarkdownAdapterMatcher: BlockMarkdownAdapterMatcher = {
         return;
       }
 
-      // Currently, the callout block children can only be a paragraph or a list
-      // So we should filter out the other children
-      o.node.children = o.node.children.filter(child =>
-        CALLOUT_BLOCK_CHILDREN_TYPES.has(child.type)
-      );
-
       const { walkerContext } = context;
       const calloutEmoji = getCalloutEmoji(o.node);
       walkerContext.openNode(
@@ -87,6 +98,8 @@ export const calloutBlockMarkdownAdapterMatcher: BlockMarkdownAdapterMatcher = {
       const { walkerContext } = context;
       if (isCalloutNode(o.node)) {
         walkerContext.closeNode();
+        const { children } = walkerContext.currentNode();
+        children.push(...splitCallout(children.pop()!));
       }
     },
   },

@@ -44,6 +44,7 @@ import {
 import { remarkGfm } from './gfm';
 import { MarkdownPreprocessorManager } from './preprocessor';
 import { remarkCallout } from './remark-plugins/remark-callout';
+import { remarkMedia } from './remark-plugins/remark-media';
 import type { Markdown, MarkdownAST } from './type';
 
 type MarkdownToSliceSnapshotPayload = {
@@ -227,7 +228,8 @@ export class MarkdownAdapter extends BaseAdapter<Markdown> {
       .use(remarkParse)
       .use(remarkGfm)
       .use(remarkMath)
-      .use(remarkCallout);
+      .use(remarkCallout)
+      .use(remarkMedia);
     const ast = processor.parse(markdown);
     return processor.runSync(ast);
   }

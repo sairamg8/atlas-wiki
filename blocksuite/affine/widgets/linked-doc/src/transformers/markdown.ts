@@ -29,6 +29,7 @@ import {
   type ImportDoc,
   type ImportFolder,
 } from './import-batch.js';
+import { attachLinkedFiles } from './linked-files.js';
 import type { AssetMap, ImportedFileEntry, PathBlobIdMap } from './type.js';
 import {
   applySnapshotTitle,
@@ -822,6 +823,7 @@ async function planMarkdownZipInternal({
       assets: job.assetsManager,
     });
     snapshot.meta.id = pageId;
+    attachLinkedFiles(snapshot, job.assetsManager, fullPath);
     applySnapshotTitle(snapshot, preferredTitle);
     docs.push({
       id: pageId,

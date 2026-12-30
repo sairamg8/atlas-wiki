@@ -25,6 +25,7 @@ import {
   type ImportDoc,
   type ImportFolder,
 } from './import-batch.js';
+import { attachLinkedFiles } from './linked-files.js';
 import {
   bindImportedAssetsToJob,
   createMarkdownImportJob,
@@ -567,6 +568,24 @@ function preprocessObsidianEmbeds(
   });
 }
 
+/** `[[Plan.pdf]]` is a link to a file when no note has that name. */
+function linkObsidianFiles(
+  markdown: string,
+  filePath: string,
+  pageLookupMap: ReadonlyMap<string, string>,
+  assetLookup: ObsidianAssetLookup
+): string {
+  return replaceWikiLinks(markdown, false, ({ raw, rawTarget, rawAlias }) => {
+    const { path } = parseObsidianTarget(rawTarget);
+    if (!path || resolvePageIdFromLookup(pageLookupMap, rawTarget, filePath))
+      return raw;
+    const asset = assetLookup.resolve(path, filePath);
+    if (!asset) return raw;
+    const label = rawAlias?.trim() || basename(path);
+    return `[${escapeMarkdownLabel(label)}](${encodeMarkdownPath(`/${asset.path}`)})`;
+  });
+}
+
 function preprocessObsidianMarkdown(
   markdown: string,
   filePath: string,
@@ -575,8 +594,13 @@ function preprocessObsidianMarkdown(
 ): string {
   const { content: contentWithoutFootnotes, footnotes: extractedFootnotes } =
     extractObsidianFootnotes(markdown);
-  const content = preprocessObsidianEmbeds(
-    contentWithoutFootnotes,
+  const content = linkObsidianFiles(
+    preprocessObsidianEmbeds(
+      contentWithoutFootnotes,
+      filePath,
+      pageLookupMap,
+      assetLookup
+    ),
     filePath,
     pageLookupMap,
     assetLookup
@@ -930,6 +954,12 @@ export async function planObsidianVault({
 
     if (snapshot) {
       snapshot.meta.id = predefinedId;
+      attachLinkedFiles(
+        snapshot,
+        job.assetsManager,
+        fullPath,
+        path => assetLookup.resolve(path, fullPath)?.blobId
+      );
       applySnapshotTitle(snapshot, preferredTitle);
       docs.push({
         id: predefinedId,

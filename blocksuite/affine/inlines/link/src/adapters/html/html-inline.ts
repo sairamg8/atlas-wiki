@@ -56,7 +56,7 @@ export const htmlLinkElementToDeltaMatcher = HtmlASTToDeltaExtension({
     }
     return ast.children.flatMap(child =>
       context.toDelta(child, { trim: false }).map(delta => {
-        if (href.startsWith('http')) {
+        if (/^(https?|mailto|tel):/i.test(href)) {
           delta.attributes = {
             ...delta.attributes,
             link: href,

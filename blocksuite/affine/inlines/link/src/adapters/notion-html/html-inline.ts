@@ -38,7 +38,7 @@ export const notionHtmlLinkElementToDeltaMatcher =
               return delta;
             }
           }
-          if (href.startsWith('http')) {
+          if (/^(https?|mailto|tel):/i.test(href)) {
             delta.attributes = {
               ...delta.attributes,
               link: href,

@@ -1,5 +1,6 @@
 import {
   BearTransformer,
+  HtmlTransformer,
   MarkdownTransformer,
   NotionHtmlTransformer,
   ObsidianTransformer,
@@ -215,4 +216,67 @@ test('the app can draw while it reads a long import', async () => {
   );
   clearInterval(timer);
   expect(drawn).toBeGreaterThanOrEqual(4);
+});
+
+test('Markdown: a callout keeps the code, the table and the picture in it, in order', async () => {
+  const { batch } = await MarkdownTransformer.planMarkdownZip(
+    options({
+      'Note.md': [
+        '> [!WARNING]',
+        '> Run **this** [first](https://e.com):',
+        '> ```sh\n> ls\n> ```',
+        '> - and then',
+        '>',
+        '> | A |\n> |---|\n> | b |',
+        '>',
+        '> > [!TIP]\n> > Inner',
+        '>',
+        '> ![](pic.png)',
+        '>',
+        '> End',
+      ].join('\n'),
+      'pic.png': 'picture',
+    })
+  );
+  const textOf = ({ props }: BlockSnapshot) =>
+    ((props.text as { delta?: { insert: string }[] })?.delta ?? [])
+      .map(({ insert }) => insert)
+      .join('');
+  expect(
+    blocksOf(batch.docs[0].snapshot).map(block => [
+      block.flavour.slice('affine:'.length),
+      block.children.map(textOf).join(' | ') || textOf(block),
+    ])
+  ).toEqual([
+    ['callout', 'Run this first:'],
+    ['code', 'ls'],
+    ['callout', 'and then'],
+    ['table', ''],
+    ['callout', 'Inner'],
+    ['image', ''],
+    ['callout', 'End'],
+  ]);
+});
+
+test('Notion and HTML: a link to a mail address stays', async () => {
+  const mail = { insert: 'Ada', attributes: { link: 'mailto:ada@e.com' } };
+  const link = '<a href="mailto:ada@e.com">Ada</a>';
+
+  const { trip } = await importTrip(`<p id="b">Ask ${link}</p>`);
+  expect(trip?.blocks[0].props.text).toMatchObject({
+    delta: [{ insert: 'Ask ' }, mail],
+  });
+
+  const { collection, schema, extensions } = options({});
+  const id = await HtmlTransformer.importHTMLToDoc({
+    collection,
+    schema,
+    extensions,
+    html: `<html><body><p>Hi</p><p>Ask ${link}</p></body></html>`,
+  });
+  const store = collection.getDoc(id!)!.getStore({ id: id! });
+  const texts = store
+    .getBlocksByFlavour('affine:paragraph')
+    .map(({ model }) => model.text?.toDelta());
+  expect(texts).toContainEqual([{ insert: 'Ask ' }, mail]);
 });

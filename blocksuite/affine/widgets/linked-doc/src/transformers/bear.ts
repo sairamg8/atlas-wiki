@@ -19,6 +19,7 @@ import {
   type ImportTag,
   type ImportWarning,
 } from './import-batch.js';
+import { attachLinkedFiles } from './linked-files.js';
 import { createCollectionDocCRUD } from './markdown.js';
 import {
   obsidianWikilinkToDeltaMatcher,
@@ -570,6 +571,7 @@ async function planBearBackup({
       });
 
       snapshot.meta.id = docId;
+      attachLinkedFiles(snapshot, job.assetsManager, fullPath);
       applySnapshotTitle(snapshot, title);
       const meta: ImportDoc['meta'] = { title };
       if (bearMeta?.creationDate) {

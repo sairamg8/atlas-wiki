@@ -78,7 +78,11 @@ export const remarkCallout: Plugin<[], Root> = () => {
               // Otherwise keep remaining children with the callout pattern removed
               firstChild.children[0] = {
                 type: 'text',
-                value: currentText.trim(),
+                // The space before a link or a bold word stays.
+                value:
+                  firstChild.children.length > 1
+                    ? currentText.trimStart()
+                    : currentText.trim(),
               };
             }
           }
