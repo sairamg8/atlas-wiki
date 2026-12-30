@@ -25,5 +25,6 @@ export default defineConfig({
       throw new Error(log);
     },
     environment: 'happy-dom',
+    setupFiles: ['../../../../scripts/vitest-happy-dom.js'],
   },
 });
