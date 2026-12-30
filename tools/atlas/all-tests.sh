@@ -12,7 +12,10 @@ case ${1:-all} in
     ;;
   types) yarn tsc -b tsconfig.json ;;
   lint) yarn lint:ox ;;
-  desktop) yarn vitest --run --root packages/frontend/apps/electron ;;
+  desktop)
+    yarn workspace @affine/native test
+    yarn vitest --run --root packages/frontend/apps/electron
+    ;;
   todos)
     yarn workspace @tessera/core test
     yarn workspace @atlas/shared test
