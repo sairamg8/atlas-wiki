@@ -119,28 +119,23 @@ export function registerAffineNavigationCommands({
         },
       })
     );
-    unsubs.push(
-      registerAffineCommand({
-        id: 'atlas:goto-habits',
-        category: 'affine:navigation',
-        icon: <ArrowRightBigIcon />,
-        label: 'Go to Habits',
-        run() {
-          workbenchService.workbench.open('/habits');
-        },
-      })
-    );
-    unsubs.push(
-      registerAffineCommand({
-        id: 'atlas:goto-canvas',
-        category: 'affine:navigation',
-        icon: <ArrowRightBigIcon />,
-        label: 'Go to Canvas',
-        run() {
-          workbenchService.workbench.open('/canvas');
-        },
-      })
-    );
+    for (const [name, path] of [
+      ['Todos', '/todos'],
+      ['Habits', '/habits'],
+      ['Canvas', '/canvas'],
+      ['Journals', '/journals'],
+    ])
+      unsubs.push(
+        registerAffineCommand({
+          id: `atlas:goto${path}`,
+          category: 'affine:navigation',
+          icon: <ArrowRightBigIcon />,
+          label: `Go to ${name}`,
+          run() {
+            workbenchService.workbench.open(path);
+          },
+        })
+      );
   }
 
   unsubs.push(
