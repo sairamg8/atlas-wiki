@@ -8,6 +8,7 @@ import type { MenuSubProps } from '../menu.types';
 import * as styles from '../styles.css';
 import { useMenuItem } from '../use-menu-item';
 import { DesktopMenuContext } from './context';
+import { closingMenuItemProps } from './focus';
 
 const EMPTY_SUB_OPTIONS: NonNullable<MenuSubProps['subOptions']> = {};
 const EMPTY_SUB_CONTENT_OPTIONS: NonNullable<
@@ -46,7 +47,11 @@ export const DesktopMenuSub = ({
   if (type === 'context-menu') {
     return (
       <ContextMenu.Sub defaultOpen={defaultOpen} {...otherSubOptions}>
-        <ContextMenu.SubTrigger className={className} {...otherProps}>
+        <ContextMenu.SubTrigger
+          className={className}
+          {...closingMenuItemProps}
+          {...otherProps}
+        >
           {children}
         </ContextMenu.SubTrigger>
         <ContextMenu.Portal {...portalOptions}>
@@ -69,7 +74,11 @@ export const DesktopMenuSub = ({
 
   return (
     <DropdownMenu.Sub defaultOpen={defaultOpen} {...otherSubOptions}>
-      <DropdownMenu.SubTrigger className={className} {...otherProps}>
+      <DropdownMenu.SubTrigger
+        className={className}
+        {...closingMenuItemProps}
+        {...otherProps}
+      >
         {children}
       </DropdownMenu.SubTrigger>
       <DropdownMenu.Portal {...portalOptions}>

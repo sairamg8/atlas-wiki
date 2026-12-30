@@ -5,6 +5,7 @@ import { useContext } from 'react';
 import type { MenuItemProps } from '../menu.types';
 import { useMenuItem } from '../use-menu-item';
 import { DesktopMenuContext } from './context';
+import { closingMenuItemProps } from './focus';
 
 export const DesktopMenuItem = (props: MenuItemProps) => {
   const { type } = useContext(DesktopMenuContext);
@@ -15,6 +16,7 @@ export const DesktopMenuItem = (props: MenuItemProps) => {
       <DropdownMenu.Item
         disabled={props.disabled}
         className={className}
+        {...closingMenuItemProps}
         {...otherProps}
       >
         {children}
@@ -27,6 +29,7 @@ export const DesktopMenuItem = (props: MenuItemProps) => {
       <ContextMenu.Item
         disabled={props.disabled}
         className={className}
+        {...closingMenuItemProps}
         {...otherProps}
       >
         {children}
