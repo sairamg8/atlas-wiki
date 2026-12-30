@@ -15,30 +15,23 @@ export class SingletonLocker implements Locker {
       this.lockedResource.set(key, lock);
     }
 
-    await lock.acquire();
-
-    return lock;
+    return lock.acquire();
   }
 }
 
 export class Lock {
-  private inner: Promise<void> = Promise.resolve();
-  private release: () => void = () => {};
+  /** Ends when the last one in the queue lets go. */
+  private last: Promise<void> = Promise.resolve();
 
-  async acquire() {
-    // oxlint-disable-next-line typescript/no-non-null-assertion
-    let release: () => void = null!;
-    const nextLock = new Promise<void>(resolve => {
+  async acquire(): Promise<AsyncDisposable> {
+    const previous = this.last;
+    let release = () => {};
+    this.last = new Promise(resolve => {
       release = resolve;
     });
-
-    await this.inner;
-    this.inner = nextLock;
-    this.release = release;
-  }
-
-  [Symbol.asyncDispose]() {
-    this.release();
-    return Promise.resolve();
+    await previous;
+    return {
+      [Symbol.asyncDispose]: () => Promise.resolve(release()),
+    };
   }
 }
