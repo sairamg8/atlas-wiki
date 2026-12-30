@@ -41,6 +41,7 @@ export const StartPage = ({
 }) => {
   const [view, setView] = useState<View>('welcome');
   const api = useGDriveAccountApi();
+  const signedIn = useGDriveAccountStatus(api)?.state === 'signed-in';
   const globalDialogService = useService(GlobalDialogService);
 
   return (
@@ -84,9 +85,11 @@ export const StartPage = ({
             <h1 className={styles.title}>Welcome to Atlas Wiki</h1>
             <p className={styles.hint}>
               Create a workspace to start writing.
-              {api
-                ? ' Already use Atlas Wiki on another device? Sign in with Google in Settings and your workspaces come over.'
-                : ''}
+              {signedIn
+                ? ' You are signed in: workspaces in your Google Drive open here as soon as they are found.'
+                : api
+                  ? ' Already use Atlas Wiki on another device? Sign in with Google in Settings and your workspaces come over.'
+                  : ''}
             </p>
             {error ? (
               <p className={styles.error} role="alert">
@@ -97,7 +100,7 @@ export const StartPage = ({
               <Button variant="primary" onClick={() => setView('create')}>
                 Create workspace
               </Button>
-              {api ? (
+              {api && !signedIn ? (
                 <Button onClick={() => setView('settings')}>
                   Sign in with Google
                 </Button>
