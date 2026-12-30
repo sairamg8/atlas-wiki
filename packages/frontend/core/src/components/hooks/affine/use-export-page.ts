@@ -33,6 +33,7 @@ import { useSetAtom } from 'jotai';
 import { nanoid } from 'nanoid';
 
 import { useAsyncCallback } from '../affine-async-hooks';
+import { fileNameOf } from './file-name-of';
 
 type ExportType =
   | 'pdf'
@@ -64,7 +65,8 @@ interface AdapterConfig {
   identifier: AdapterFactoryIdentifier;
   fileExtension: string; // file extension need to be lower case with dot prefix, e.g. '.md', '.txt', '.html'
   contentType: string;
-  indexFileName: string;
+  /** Its name in a zip with the pictures and files; the title of the doc if left out. */
+  indexFileName?: string;
 }
 
 function createTransformer(doc: Store) {
@@ -110,7 +112,10 @@ async function exportDoc(
       throw new Error('No assets found');
     }
     const zip = await createAssetsArchive(transformer.assets, result.assetsIds);
-    await zip.file(config.indexFileName, contentBlob);
+    await zip.file(
+      config.indexFileName ?? `${fileNameOf(docTitle)}${config.fileExtension}`,
+      contentBlob
+    );
     downloadBlob = await zip.generate();
     name = `${docTitle}.zip`;
   } else {
@@ -145,7 +150,6 @@ async function exportToMarkdown(doc: Store, std?: BlockStdScope) {
       identifier: MarkdownAdapterFactoryIdentifier,
       fileExtension: '.md',
       contentType: 'text/plain',
-      indexFileName: 'index.md',
     });
   }
 }

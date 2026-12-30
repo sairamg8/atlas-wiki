@@ -1643,7 +1643,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.import.status.importing.title"](): string;
     /**
-      * `Your document has been imported successfully, thank you for choosing Atlas Wiki. Any questions please feel free to feedback to us`
+      * `Your files are in the workspace now. If something is missing, tell us on`
       */
     ["com.affine.import.status.success.message"](): string;
     /**
