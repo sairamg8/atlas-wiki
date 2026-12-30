@@ -59,6 +59,7 @@ export const CreatePropertyMenuItems = ({
       </div>
       <MenuSeparator />
       {Object.entries(WorkspacePropertyTypes).map(([type, info]) => {
+        if (!isSupportedWorkspacePropertyType(type)) return null;
         const name = t.t(info.name);
         const uniqueId = info.uniqueId;
         const isUniqueExist = properties.some(meta => meta.id === uniqueId);
@@ -71,7 +72,7 @@ export const CreatePropertyMenuItems = ({
             onClick={() => {
               onAddProperty({
                 name: name,
-                type: type as WorkspacePropertyType,
+                type,
               });
             }}
             data-testid="create-property-menu-item"
