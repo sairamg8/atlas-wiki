@@ -34,13 +34,6 @@ export const notionHtmlTextToDeltaMatcher = NotionHtmlASTToDeltaExtension({
     if (options.pre || ast.value === ' ') {
       return [{ insert: ast.value }];
     }
-    if (options.trim) {
-      const value = collapseWhiteSpace(ast.value, { trim: options.trim });
-      if (value) {
-        return [{ insert: value }];
-      }
-      return [];
-    }
     if (ast.value) {
       return [{ insert: collapseWhiteSpace(ast.value) }];
     }

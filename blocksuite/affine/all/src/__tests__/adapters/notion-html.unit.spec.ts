@@ -2013,7 +2013,7 @@ describe('notion html to snapshot', () => {
               '$blocksuite:internal:text$': true,
               delta: [
                 {
-                  insert: 'inline equation',
+                  insert: 'inline equation ',
                 },
                 {
                   insert: ' ',

@@ -21,6 +21,28 @@ const timeUnitCode = {
   year: 7,
 } satisfies Record<TimeUnit, number>;
 
+const relativeFormatters = new Map<string, Intl.RelativeTimeFormat>();
+
+/** One for all: making one costs more than all else that a date in a list does. */
+function relativeFormatter(
+  language: string,
+  numeric: Intl.RelativeTimeFormatNumeric
+) {
+  const key = `${language} ${numeric}`;
+  let formatter = relativeFormatters.get(key);
+  if (!formatter) {
+    const create = (style: Intl.RelativeTimeFormatStyle) =>
+      new Intl.RelativeTimeFormat(language, { style, numeric });
+    formatter = create('narrow');
+    // some languages render narrow time as a signed number, e.g. '-2 min' in French
+    if (/^[-\u2212]/.test(formatter.format(-1, 'minute'))) {
+      formatter = create('short');
+    }
+    relativeFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+
 /**
  * ```ts
  * // timestamp to string
@@ -109,15 +131,10 @@ export function i18nTime(
   if (relativeOption) {
     // show relative
 
-    const createFormatter = (style: Intl.RelativeTimeFormatStyle) =>
-      new Intl.RelativeTimeFormat(i18n.language, {
-        style,
-        numeric: relativeOption.yesterdayAndTomorrow ? 'auto' : 'always',
-      });
-    const narrowFormatter = createFormatter('narrow');
-    // some languages render narrow time as a signed number, e.g. '-2 min' in French
-    const isSigned = /^[-\u2212]/.test(narrowFormatter.format(-1, 'minute'));
-    const formatter = isSigned ? createFormatter('short') : narrowFormatter;
+    const formatter = relativeFormatter(
+      i18n.language,
+      relativeOption.yesterdayAndTomorrow ? 'auto' : 'always'
+    );
 
     const timeUnitProcessor = {
       second: () => {

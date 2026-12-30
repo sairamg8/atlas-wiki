@@ -20,7 +20,7 @@ import {
   type ImportIconData,
   type ImportWarning,
 } from './import-batch.js';
-import { Unzip } from './utils.js';
+import { readInTurn, stripNotionHash, Unzip } from './utils.js';
 
 type ImportNotionZipOptions = {
   collection: Workspace;
@@ -132,7 +132,8 @@ function extractPageIcon(doc: Document): PageIcon | undefined {
   const pageTitle = doc.querySelector('.page-title, h1');
   if (pageTitle && pageTitle.textContent) {
     const text = pageTitle.textContent.trim();
-    const emojiMatch = text.match(/^(\p{Emoji}+)/u);
+    // Not \p{Emoji}: digits are in there, and "2026 plans" has no icon.
+    const emojiMatch = text.match(/^(\p{Extended_Pictographic}+)/u);
     if (emojiMatch) {
       return {
         type: 'emoji',
@@ -218,7 +219,7 @@ function flattenFolderHierarchy(root: FolderHierarchy): ImportFolder[] {
     if (node.name) {
       folders.push({
         path: node.path,
-        name: node.name,
+        name: stripNotionHash(node.name),
         parentPath: node.parentPath,
         pageId: node.pageId,
         icon: toImportIconData(node.icon),
@@ -285,14 +286,17 @@ async function planNotionHtmlZip({
           continue;
         }
 
-        let pageIcon: PageIcon | undefined;
-        if (lastSplitIndex !== -1) {
-          const text = await content.text();
-          const doc = new DOMParser().parseFromString(text, 'text/html');
-          const pageBody = doc.querySelector('.page-body');
-          if (pageBody && pageBody.children.length === 0) continue;
-          pageIcon = extractPageIcon(doc);
+        const text = await content.text();
+        const doc = new DOMParser().parseFromString(text, 'text/html');
+        const pageBody = doc.querySelector('.page-body');
+        if (
+          lastSplitIndex !== -1 &&
+          pageBody &&
+          pageBody.children.length === 0
+        ) {
+          continue;
         }
+        const pageIcon = extractPageIcon(doc);
 
         const id = collection.idGenerator();
         const splitPath = path.split('/');
@@ -334,7 +338,7 @@ async function planNotionHtmlZip({
       }
       pendingAssets.set(key, new File([blob], fileName, { type: mime }));
     }
-    const pagePromises = Array.from(pagePaths).map(async path => {
+    const readPages = readInTurn(pagePaths, async path => {
       const job = new Transformer({
         schema,
         blobCRUD: collection.blobSync,
@@ -370,7 +374,7 @@ async function planNotionHtmlZip({
       });
       pageIds.push(snapshot.meta.id);
     });
-    promises.push(...pagePromises);
+    promises.push(readPages);
     promises.push(
       blobsFromAssets(pendingAssets, pendingPathBlobIdMap).then(importBlobs => {
         for (const blob of importBlobs) {

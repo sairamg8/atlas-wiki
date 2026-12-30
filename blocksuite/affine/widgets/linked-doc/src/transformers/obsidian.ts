@@ -38,6 +38,7 @@ import type {
   MarkdownFileImportEntry,
   PathBlobIdMap,
 } from './type.js';
+import { readInTurn } from './utils.js';
 
 const CALLOUT_TYPE_MAP: Record<string, string> = {
   note: '💡',
@@ -926,58 +927,56 @@ export async function planObsidianVault({
     }
   }
 
-  await Promise.all(
-    markdownBlobs.map(async markdownFile => {
-      const {
-        fullPath,
-        pageId: predefinedId,
-        preferredTitle,
-        content,
-        meta,
-      } = markdownFile;
+  await readInTurn(markdownBlobs, async markdownFile => {
+    const {
+      fullPath,
+      pageId: predefinedId,
+      preferredTitle,
+      content,
+      meta,
+    } = markdownFile;
 
-      const job = createMarkdownImportJob({
-        collection,
-        schema,
-        preferredTitle,
-        fullPath,
+    const job = createMarkdownImportJob({
+      collection,
+      schema,
+      preferredTitle,
+      fullPath,
+    });
+
+    for (const [lookupKey, id] of pageLookupMap.entries()) {
+      if (id === AMBIGUOUS_PAGE_LOOKUP) {
+        continue;
+      }
+      job.adapterConfigs.set(`obsidian:pageId:${lookupKey}`, id);
+    }
+    for (const [id, emoji] of docEmojis.entries()) {
+      job.adapterConfigs.set('obsidian:pageEmoji:' + id, emoji);
+    }
+
+    bindImportedAssetsToJob(job, pendingAssets, pendingPathBlobIdMap);
+
+    const preprocessedMarkdown = preprocessObsidianMarkdown(
+      content,
+      fullPath,
+      pageLookupMap,
+      assetLookup
+    );
+    const mdAdapter = new MarkdownAdapter(job, provider);
+    const snapshot = await mdAdapter.toDocSnapshot({
+      file: preprocessedMarkdown,
+      assets: job.assetsManager,
+    });
+
+    if (snapshot) {
+      snapshot.meta.id = predefinedId;
+      docs.push({
+        id: predefinedId,
+        snapshot,
+        meta: { ...meta, title: preferredTitle, trash: false },
       });
-
-      for (const [lookupKey, id] of pageLookupMap.entries()) {
-        if (id === AMBIGUOUS_PAGE_LOOKUP) {
-          continue;
-        }
-        job.adapterConfigs.set(`obsidian:pageId:${lookupKey}`, id);
-      }
-      for (const [id, emoji] of docEmojis.entries()) {
-        job.adapterConfigs.set('obsidian:pageEmoji:' + id, emoji);
-      }
-
-      bindImportedAssetsToJob(job, pendingAssets, pendingPathBlobIdMap);
-
-      const preprocessedMarkdown = preprocessObsidianMarkdown(
-        content,
-        fullPath,
-        pageLookupMap,
-        assetLookup
-      );
-      const mdAdapter = new MarkdownAdapter(job, provider);
-      const snapshot = await mdAdapter.toDocSnapshot({
-        file: preprocessedMarkdown,
-        assets: job.assetsManager,
-      });
-
-      if (snapshot) {
-        snapshot.meta.id = predefinedId;
-        docs.push({
-          id: predefinedId,
-          snapshot,
-          meta: { ...meta, title: preferredTitle, trash: false },
-        });
-        docIds.push(predefinedId);
-      }
-    })
-  );
+      docIds.push(predefinedId);
+    }
+  });
 
   return {
     docIds,

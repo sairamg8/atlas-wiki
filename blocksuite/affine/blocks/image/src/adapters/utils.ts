@@ -17,7 +17,8 @@ export async function processImageNodeToBlock(
   imageURL: string,
   walkerContext: ASTWalkerContext<BlockSnapshot>,
   assets: AssetsManager,
-  configs: Map<string, string>
+  configs: Map<string, string>,
+  caption?: string | null
 ) {
   let blobId = '';
   if (!FetchUtils.fetchable(imageURL)) {
@@ -79,6 +80,7 @@ export async function processImageNodeToBlock(
         flavour: ImageBlockSchema.model.flavour,
         props: {
           sourceId: blobId,
+          ...(caption ? { caption } : {}),
         },
         children: [],
       },

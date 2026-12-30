@@ -1,4 +1,5 @@
 import { getStoreManager } from '@affine/core/blocksuite/manager/store';
+import { commitInSteps } from '@affine/core/desktop/dialogs/import/commit-in-steps';
 import { ImportCommitService } from '@affine/core/desktop/dialogs/import/commit-service';
 import { snapshotReadableFiles } from '@affine/core/desktop/dialogs/import/file-import';
 import { commitNativeImport } from '@affine/core/desktop/dialogs/import/native-backend';
@@ -25,6 +26,18 @@ import { getAFFiNEWorkspaceSchema } from '../../workspace';
 
 const logger = new DebugLogger('import');
 
+/**
+ * The desktop app reads larger imports in pieces with the native reader, which
+ * never holds all of it. That one keeps less: no formulas and callouts, and of
+ * a Notion HTML export the bare text only.
+ */
+const NATIVE_FROM_BYTES = 256 * 1024 * 1024;
+
+function needsNativeReader(files: File[]) {
+  const bytes = files.reduce((sum, file) => sum + file.size, 0);
+  return BUILD_CONFIG.isElectron && bytes > NATIVE_FROM_BYTES;
+}
+
 export type ImportRunContext = {
   signal?: AbortSignal;
   onProgress?: (progress: { completed: number; total: number }) => void;
@@ -43,11 +56,11 @@ export class ImportService extends Service {
   async importMarkdownZip(file: File, context?: ImportRunContext) {
     const collection = this.workspaceService.workspace.docCollection;
     const commitService = this.createCommitService({ organize: true });
-    if (BUILD_CONFIG.isElectron) {
+    if (needsNativeReader([file])) {
       return commitNativeImport('markdownZip', file, commitService, context);
     }
 
-    await preflightWebZipImport(file);
+    if (!BUILD_CONFIG.isElectron) await preflightWebZipImport(file);
     const snapshot = await snapshotFile(file);
     const { batch } = await MarkdownTransformer.planMarkdownZip({
       collection,
@@ -55,7 +68,7 @@ export class ImportService extends Service {
       imported: snapshot,
       extensions: getStoreManager().config.init().value.get('store'),
     });
-    return commitService.commitBatch(batch);
+    return commitInSteps(batch, commitService, context);
   }
 
   async importNotionZip(file: File, context?: ImportRunContext) {
@@ -64,11 +77,11 @@ export class ImportService extends Service {
       organize: true,
       explorerIcon: true,
     });
-    if (BUILD_CONFIG.isElectron) {
+    if (needsNativeReader([file])) {
       return commitNativeImport('notionZip', file, commitService, context);
     }
 
-    await preflightWebZipImport(file);
+    if (!BUILD_CONFIG.isElectron) await preflightWebZipImport(file);
     const snapshot = await snapshotFile(file);
     const format = await detectNotionZipFormat(snapshot);
     if (format === 'markdown') {
@@ -78,7 +91,7 @@ export class ImportService extends Service {
         imported: snapshot,
         extensions: getStoreManager().config.init().value.get('store'),
       });
-      return commitService.commitBatch(batch);
+      return commitInSteps(batch, commitService, context);
     }
     const { batch } = await NotionHtmlTransformer.planNotionHtmlZip({
       collection,
@@ -86,7 +99,7 @@ export class ImportService extends Service {
       imported: snapshot,
       extensions: getStoreManager().config.init().value.get('store'),
     });
-    return commitService.commitBatch(batch);
+    return commitInSteps(batch, commitService, context);
   }
 
   async importObsidianVault(files: File[], context?: ImportRunContext) {
@@ -95,11 +108,11 @@ export class ImportService extends Service {
       organize: true,
       explorerIcon: true,
     });
+    if (needsNativeReader(files)) {
+      return commitNativeImport('obsidian', files, commitService, context);
+    }
     if (!BUILD_CONFIG.isElectron) {
       await preflightWebFilesImport(files);
-    }
-    if (BUILD_CONFIG.isElectron) {
-      return commitNativeImport('obsidian', files, commitService, context);
     }
     const { files: snapshots, warnings } = await snapshotReadableFiles(files);
     if (!snapshots.length) {
@@ -113,7 +126,7 @@ export class ImportService extends Service {
       extensions: getStoreManager().config.init().value.get('store'),
     });
     batch.warnings = [...(batch.warnings ?? []), ...warnings];
-    return commitService.commitBatch(batch);
+    return commitInSteps(batch, commitService, context);
   }
 
   async importBearBackup(file: File, context?: ImportRunContext) {
@@ -122,11 +135,11 @@ export class ImportService extends Service {
       organize: true,
       tag: true,
     });
-    if (BUILD_CONFIG.isElectron) {
+    if (needsNativeReader([file])) {
       return commitNativeImport('bearZip', file, commitService, context);
     }
 
-    await preflightWebZipImport(file);
+    if (!BUILD_CONFIG.isElectron) await preflightWebZipImport(file);
     const snapshot = await snapshotFile(file);
     const { batch } = await BearTransformer.planBearBackup({
       collection,
@@ -134,7 +147,7 @@ export class ImportService extends Service {
       imported: snapshot,
       extensions: getStoreManager().config.init().value.get('store'),
     });
-    return commitService.commitBatch(batch);
+    return commitInSteps(batch, commitService, context);
   }
 
   async importOneNote(file: File, context?: ImportRunContext) {
@@ -167,16 +180,29 @@ export class ImportService extends Service {
 }
 
 async function detectNotionZipFormat(file: File): Promise<'markdown' | 'html'> {
-  const unzip = new Unzip();
-  await unzip.load(file);
-  let hasHtml = false;
-  for (const entry of unzip) {
-    const lower = entry.path.toLowerCase();
-    if (lower.endsWith('.md')) return 'markdown';
-    if (lower.endsWith('.html') && !lower.endsWith('/index.html')) {
-      hasHtml = true;
-    }
-  }
-  if (hasHtml) return 'html';
+  const format = await findNotionFormat(file);
+  if (format) return format;
   throw new Error('No Notion Markdown or HTML pages found in the archive');
+}
+
+async function findNotionFormat(
+  archive: Blob
+): Promise<'markdown' | 'html' | undefined> {
+  const unzip = new Unzip();
+  await unzip.load(archive);
+  let format: 'markdown' | 'html' | undefined;
+  for (const { path, content } of unzip) {
+    const lower = path.toLowerCase();
+    // Notion packs an export into parts: archives within the archive.
+    const found = lower.endsWith('.zip')
+      ? await findNotionFormat(content)
+      : lower.endsWith('.md')
+        ? 'markdown'
+        : lower.endsWith('.html') && !lower.endsWith('/index.html')
+          ? 'html'
+          : undefined;
+    if (found === 'markdown') return found;
+    format ??= found;
+  }
+  return format;
 }

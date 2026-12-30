@@ -31,7 +31,14 @@ import {
   type ImportFolder,
 } from './import-batch.js';
 import type { AssetMap, ImportedFileEntry, PathBlobIdMap } from './type.js';
-import { createAssetsArchive, download, parseMatter, Unzip } from './utils.js';
+import {
+  createAssetsArchive,
+  download,
+  parseMatter,
+  readInTurn,
+  stripNotionHash,
+  Unzip,
+} from './utils.js';
 
 export type ParsedFrontmatterMeta = Partial<
   Pick<
@@ -380,15 +387,6 @@ type ImportMarkdownZipInternalOptions = ImportMarkdownZipOptions & {
 
 function getFileNameWithoutExtension(filename: string) {
   return filename.replace(/\.[^/.]+$/, '');
-}
-
-function stripNotionHash(name: string) {
-  return name
-    .replace(
-      /\s+[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-      ''
-    )
-    .replace(/\s+[0-9a-f]{32}$/i, '');
 }
 
 function parseNotionMarkdownTitle(markdown: string):
@@ -810,43 +808,41 @@ async function planMarkdownZipInternal({
 
   await collectZipEntries(imported);
 
-  await Promise.all(
-    markdownBlobs.map(async markdownFile => {
-      const { filename, contentBlob, fullPath, pageId } = markdownFile;
-      const markdown = await contentBlob.text();
-      const { content, meta, preferredTitle } = prepareMarkdownFile({
-        filename,
-        markdown,
-      });
-      const job = createMarkdownImportJob({
-        collection,
-        schema,
-        preferredTitle,
-        fullPath,
-      });
-      bindImportedAssetsToJob(job, pendingAssets, pendingPathBlobIdMap);
-      bindImportedMarkdownPagesToJob(job, pendingPagePathIdMap);
+  await readInTurn(markdownBlobs, async markdownFile => {
+    const { filename, contentBlob, fullPath, pageId } = markdownFile;
+    const markdown = await contentBlob.text();
+    const { content, meta, preferredTitle } = prepareMarkdownFile({
+      filename,
+      markdown,
+    });
+    const job = createMarkdownImportJob({
+      collection,
+      schema,
+      preferredTitle,
+      fullPath,
+    });
+    bindImportedAssetsToJob(job, pendingAssets, pendingPathBlobIdMap);
+    bindImportedMarkdownPagesToJob(job, pendingPagePathIdMap);
 
-      const mdAdapter = new MarkdownAdapter(job, provider);
-      const snapshot = await mdAdapter.toDocSnapshot({
-        file: content,
-        assets: job.assetsManager,
-      });
-      snapshot.meta.id = pageId;
-      applySnapshotTitle(snapshot, preferredTitle);
-      docs.push({
-        id: pageId,
-        sourcePath: fullPath,
-        snapshot,
-        meta: {
-          ...meta,
-          title: preferredTitle,
-        },
-      });
-      docIds.push(pageId);
-      docPathMap.push({ fullPath, docId: pageId });
-    })
-  );
+    const mdAdapter = new MarkdownAdapter(job, provider);
+    const snapshot = await mdAdapter.toDocSnapshot({
+      file: content,
+      assets: job.assetsManager,
+    });
+    snapshot.meta.id = pageId;
+    applySnapshotTitle(snapshot, preferredTitle);
+    docs.push({
+      id: pageId,
+      sourcePath: fullPath,
+      snapshot,
+      meta: {
+        ...meta,
+        title: preferredTitle,
+      },
+    });
+    docIds.push(pageId);
+    docPathMap.push({ fullPath, docId: pageId });
+  });
 
   const folderHierarchy = buildMarkdownZipFolderHierarchy(
     docPathMap,

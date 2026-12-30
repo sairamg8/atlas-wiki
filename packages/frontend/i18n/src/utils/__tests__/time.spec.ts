@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { getOrCreateI18n, I18n } from '../../';
 import { i18nTime } from '../time';
@@ -413,6 +413,19 @@ describe('humanTime', () => {
       );
     expect(relative('2024-10-10 13:28:30')).toBe(past);
     expect(relative('2024-10-10 13:32:30')).toBe(future);
+  });
+
+  test('a long list of dates makes its formatter once', async () => {
+    getOrCreateI18n();
+    await I18n.changeLanguage('en');
+    const create = vi.spyOn(Intl, 'RelativeTimeFormat');
+    for (let i = 0; i < 100; i++) {
+      i18nTime('2024-10-10 13:28:30', {
+        now: '2024-10-10 13:30:30',
+        relative: true,
+      });
+    }
+    expect(create.mock.calls.length).toBeLessThan(2);
   });
 
   test('invalid time', () => {

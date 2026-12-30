@@ -229,3 +229,29 @@ export const parseMatter = (contents: string) => {
   const body = contents.replace(bodyMatcher, '');
   return { matter: matterMatch[0], body, metadata };
 };
+
+const FILES_PER_STEP = 20;
+
+/** Reads the files of an import in turn; the app can draw in between. */
+export async function readInTurn<T>(
+  files: Iterable<T>,
+  read: (file: T) => Promise<void>
+) {
+  let count = 0;
+  for (const file of files) {
+    if (++count % FILES_PER_STEP === 0) {
+      await new Promise(resolve => setTimeout(resolve));
+    }
+    await read(file);
+  }
+}
+
+/** Notion adds the ID of a page to the names of its files and folders. */
+export function stripNotionHash(name: string) {
+  return name
+    .replace(
+      /\s+[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+      ''
+    )
+    .replace(/\s+[0-9a-f]{32}$/i, '');
+}

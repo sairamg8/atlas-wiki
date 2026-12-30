@@ -22,6 +22,14 @@ export const codeBlockNotionHtmlAdapterMatcher: BlockNotionHtmlAdapterMatcher =
           return;
         }
         const { walkerContext, deltaConverter, configs } = context;
+        const classes = code.properties?.className;
+        const language = Array.isArray(classes)
+          ? classes
+              .map(String)
+              .find(name => name.startsWith('language-'))
+              ?.slice('language-'.length)
+              .toLowerCase()
+          : undefined;
         const wrap = configs.get(CODE_BLOCK_WRAP_KEY) === 'true';
         const codeText =
           code.children.length === 1 && code.children[0].type === 'text'
@@ -34,7 +42,8 @@ export const codeBlockNotionHtmlAdapterMatcher: BlockNotionHtmlAdapterMatcher =
               id: nanoid(),
               flavour: CodeBlockSchema.model.flavour,
               props: {
-                language: 'Plain Text',
+                language:
+                  language && language !== 'plain' ? language : 'Plain Text',
                 wrap,
                 text: {
                   '$blocksuite:internal:text$': true,

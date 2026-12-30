@@ -18,6 +18,7 @@ const paragraphBlockMatchTags = new Set([
   'div',
   'span',
   'figure',
+  'a',
 ]);
 
 const NotionDatabaseTitleToken = '.collection-title';
@@ -86,6 +87,48 @@ export const paragraphBlockNotionHtmlAdapterMatcher: BlockNotionHtmlAdapterMatch
               },
               'children'
             );
+            break;
+          }
+          case 'a': {
+            // A page within this page is a bare link between the blocks.
+            const { href } = o.node.properties;
+            if (
+              o.parent?.node.type !== 'element' ||
+              !['div', 'details'].includes(o.parent.node.tagName) ||
+              typeof href !== 'string' ||
+              !pageMap?.has(decodeURIComponent(href))
+            ) {
+              break;
+            }
+            walkerContext
+              .openNode(
+                {
+                  type: 'block',
+                  id: nanoid(),
+                  flavour: 'affine:paragraph',
+                  props: {
+                    type: 'text',
+                    text: {
+                      '$blocksuite:internal:text$': true,
+                      delta: [
+                        {
+                          insert: ' ',
+                          attributes: {
+                            reference: {
+                              type: 'LinkedPage',
+                              pageId: pageMap.get(decodeURIComponent(href)),
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                  children: [],
+                },
+                'children'
+              )
+              .closeNode();
+            walkerContext.skipAllChildren();
             break;
           }
           case 'h1':

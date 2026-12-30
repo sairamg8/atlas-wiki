@@ -21,7 +21,14 @@ export const imageBlockMarkdownAdapterMatcher: BlockMarkdownAdapterMatcher = {
       if (!assets || !imageURL) {
         return;
       }
-      await processImageNodeToBlock(imageURL, walkerContext, assets, configs);
+      await processImageNodeToBlock(
+        imageURL,
+        walkerContext,
+        assets,
+        configs,
+        // The export writes the caption there.
+        'title' in o.node ? o.node.title : undefined
+      );
     },
   },
   fromBlockSnapshot: {

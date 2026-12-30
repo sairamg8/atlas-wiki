@@ -36,6 +36,39 @@ export function NotionHtmlASTToDeltaExtension(
   };
 }
 
+/**
+ * As a browser shows it: one space between two words, also where one of them is
+ * bold or a link, and none at the ends of a line.
+ */
+function tidySpaces(
+  deltas: DeltaInsert<AffineTextAttributes>[]
+): DeltaInsert<AffineTextAttributes>[] {
+  const result: DeltaInsert<AffineTextAttributes>[] = [];
+  const isText = ({ attributes }: DeltaInsert<AffineTextAttributes>) =>
+    !attributes?.reference && !attributes?.latex;
+  const dropLastSpace = () => {
+    const last = result.at(-1);
+    if (!last || !isText(last) || !last.insert.endsWith(' ')) return;
+    last.insert = last.insert.slice(0, -1);
+    if (!last.insert) result.pop();
+  };
+  for (const delta of deltas) {
+    if (!isText(delta)) {
+      result.push(delta);
+      continue;
+    }
+    let insert = delta.insert.replace(/ *\n */g, '\n').replace(/ +/g, ' ');
+    const last = result.at(-1);
+    if (!last || (isText(last) && /[ \n]$/.test(last.insert))) {
+      insert = insert.replace(/^ /, '');
+    }
+    if (insert.startsWith('\n')) dropLastSpace();
+    if (insert) result.push({ ...delta, insert });
+  }
+  dropLastSpace();
+  return result;
+}
+
 export class NotionHtmlDeltaConverter extends DeltaASTConverter<
   AffineTextAttributes,
   HtmlAST
@@ -82,7 +115,9 @@ export class NotionHtmlDeltaConverter extends DeltaASTConverter<
     ast: HtmlAST,
     options: DeltaASTConverterOptions = Object.create(null)
   ): DeltaInsert<AffineTextAttributes>[] {
-    return this._spreadAstToDelta(ast, options).reduce((acc, cur) => {
+    const deltas = this._spreadAstToDelta(ast, options);
+    const { pre, trim = true } = options;
+    return (pre || !trim ? deltas : tidySpaces(deltas)).reduce((acc, cur) => {
       if (acc.length === 0) {
         return [cur];
       }
