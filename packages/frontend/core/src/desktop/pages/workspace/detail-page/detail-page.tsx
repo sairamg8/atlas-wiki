@@ -172,7 +172,7 @@ const DetailPageImpl = memo(function DetailPageImpl() {
 
       // Check if journal and handle accordingly to set focus on input block.
       if (isJournal) {
-        const rafId = requestAnimationFrame(() => {
+        const focusEnd = () => {
           try {
             if (!editorContainer.isConnected) return;
             const page = editorContainer.page;
@@ -190,7 +190,14 @@ const DetailPageImpl = memo(function DetailPageImpl() {
           } catch (error) {
             console.error('Failed to focus journal body', error);
           }
-        });
+        };
+        let rafId = 0;
+        journalService
+          .whenFilled(doc.id)
+          .then(() => {
+            if (!disposable.disposed) rafId = requestAnimationFrame(focusEnd);
+          })
+          .catch(console.error);
         disposable.add(() => cancelAnimationFrame(rafId));
       }
       if (std) {
@@ -270,7 +277,7 @@ const DetailPageImpl = memo(function DetailPageImpl() {
         disposable.dispose();
       };
     },
-    [editor, workbench, peekView, isJournal]
+    [editor, workbench, peekView, isJournal, journalService, doc.id]
   );
 
   const [hasScrollTop, setHasScrollTop] = useState(false);

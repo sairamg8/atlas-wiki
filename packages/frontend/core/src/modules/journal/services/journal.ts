@@ -20,6 +20,13 @@ export class JournalService extends Service {
 
   allJournalDates$ = this.store.allJournalDates$;
 
+  private readonly filling = new Map<string, Promise<unknown>>();
+
+  /** Resolves when the template is in the new journal: that replaces all its blocks. */
+  async whenFilled(docId: string) {
+    await this.filling.get(docId);
+  }
+
   journalDate$(docId: string) {
     return LiveData.from(this.store.watchDocJournalDate(docId), undefined);
   }
@@ -65,17 +72,18 @@ export class JournalService extends Service {
       this.templateDocService.setting.pageTemplateDocId$.value;
     const journalTemplateDocId =
       this.templateDocService.setting.journalTemplateDocId$.value;
-    // if journal template configured
-    if (journalTemplateDocId) {
-      this.docsService
-        .duplicateFromTemplate(journalTemplateDocId, docRecord.id)
-        .catch(console.error);
-    }
-    // journal template not configured, use page template
-    else if (enablePageTemplate && pageTemplateDocId) {
-      this.docsService
-        .duplicateFromTemplate(pageTemplateDocId, docRecord.id)
-        .catch(console.error);
+    // if journal template not configured, use page template
+    const templateDocId =
+      journalTemplateDocId ||
+      (enablePageTemplate ? pageTemplateDocId : undefined);
+    if (templateDocId) {
+      this.filling.set(
+        docRecord.id,
+        this.docsService
+          .duplicateFromTemplate(templateDocId, docRecord.id)
+          .catch(console.error)
+          .finally(() => this.filling.delete(docRecord.id))
+      );
     }
     this.setJournalDate(docRecord.id, title);
     return docRecord;
