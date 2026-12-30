@@ -31,8 +31,12 @@ async function exportDocs(
 
   await Promise.all(
     docs
-      .map(job.docToSnapshot)
-      .filter((snapshot): snapshot is DocSnapshot => !!snapshot)
+      .map(doc => {
+        const snapshot = job.docToSnapshot(doc);
+        // Without it the export would say it worked, with this doc missing.
+        if (!snapshot) throw new Error(`Doc ${doc.id} cannot be exported`);
+        return snapshot;
+      })
       .map(async snapshot => {
         // Use the title and id as the snapshot file name
         const title = snapshot.meta.title || 'untitled';
