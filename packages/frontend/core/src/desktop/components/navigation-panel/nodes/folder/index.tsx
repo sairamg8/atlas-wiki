@@ -33,7 +33,7 @@ import {
 } from '@blocksuite/icons/rc';
 import { useLiveData, useService, useServices } from '@toeverything/infra';
 import { difference } from 'lodash-es';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import {
   NavigationPanelTreeNode,
@@ -48,6 +48,7 @@ import type { GenericNavigationPanelNode } from '../types';
 import { FolderEmpty } from './empty';
 import { FavoriteFolderOperation } from './operations';
 import { useDeleteFolder } from './use-delete-folder';
+import { useNewFolderId } from './use-new-folder-id';
 
 export const NavigationPanelFolderNode = ({
   nodeId,
@@ -207,7 +208,6 @@ const NavigationPanelFolderNodeFolder = ({
     },
     [navigationPanelService, path]
   );
-  const [newFolderId, setNewFolderId] = useState<string | null>(null);
 
   const { createPage } = usePageHelper(
     workspaceService.workspace.docCollection
@@ -215,6 +215,7 @@ const NavigationPanelFolderNodeFolder = ({
   const handleDelete = useDeleteFolder(node, name);
 
   const children = useLiveData(node.sortedChildren$);
+  const [newFolderId, setNewFolderId] = useNewFolderId(children);
 
   const dndData = useMemo(() => {
     if (!node.id) {
@@ -595,7 +596,7 @@ const NavigationPanelFolderNodeFolder = ({
     track.$.navigationPanel.organize.createOrganizeItem({ type: 'folder' });
     setCollapsed(false);
     setNewFolderId(newFolderId);
-  }, [node, setCollapsed, t]);
+  }, [node, setCollapsed, setNewFolderId, t]);
 
   const handleAddToFolder = useCallback(
     (type: 'doc' | 'collection' | 'tag') => {
@@ -780,7 +781,7 @@ const NavigationPanelFolderNodeFolder = ({
         setCollapsed(false);
       }
     },
-    [setCollapsed]
+    [setCollapsed, setNewFolderId]
   );
 
   return (

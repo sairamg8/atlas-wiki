@@ -36,11 +36,11 @@ function createProxy(initValue: (key: string) => any) {
 }
 export function useAFFiNEI18N(): {
     /**
-      * `Back to my Content`
+      * `Go to all docs`
       */
     ["404.back"](): string;
     /**
-      * `Sorry, you do not have access or this content does not exist...`
+      * `This page does not exist. It may have been deleted on another device.`
       */
     ["404.hint"](): string;
     /**
@@ -929,7 +929,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.cmdk.affine.editor.restore-from-trash"](): string;
     /**
-      * `This doc has been moved to the trash, you can either restore or permanently delete it.`
+      * `This doc is in the trash.`
       */
     ["com.affine.cmdk.affine.editor.trash-footer-hint"](): string;
     /**
@@ -1957,7 +1957,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.nameWorkspace.button.create"](): string;
     /**
-      * `A workspace is your virtual space to capture, create and plan as just one person or together as a team.`
+      * `A workspace is a space of your own for docs, canvases and todos.`
       */
     ["com.affine.nameWorkspace.description"](): string;
     /**
@@ -2663,7 +2663,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.selectPage.selected"](): string;
     /**
-      * `Add include doc`
+      * `Add docs`
       */
     ["com.affine.selectPage.title"](): string;
     /**

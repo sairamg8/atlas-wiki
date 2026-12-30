@@ -14,11 +14,12 @@ import { useI18n } from '@affine/i18n';
 import { track } from '@affine/track';
 import { AddOrganizeIcon } from '@blocksuite/icons/rc';
 import { useLiveData, useServices } from '@toeverything/infra';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 
 import { CollapsibleSection } from '../../layouts/collapsible-section';
 import { NavigationPanelCanvasesNode } from '../../nodes/canvas/root';
 import { NavigationPanelFolderNode } from '../../nodes/folder';
+import { useNewFolderId } from '../../nodes/folder/use-new-folder-id';
 import { NavigationPanelTreeRoot } from '../../tree';
 import { organizeChildrenDropEffect } from './dnd';
 import { RootEmpty } from './empty';
@@ -30,13 +31,13 @@ export const NavigationPanelOrganize = () => {
   });
   const path = useMemo(() => ['organize'], []);
   const collapsed = useLiveData(navigationPanelService.collapsed$(path));
-  const [newFolderId, setNewFolderId] = useState<string | null>(null);
   const t = useI18n();
 
   const folderTree = organizeService.folderTree;
   const rootFolder = folderTree.rootFolder;
 
   const folders = useLiveData(rootFolder.sortedChildren$);
+  const [newFolderId, setNewFolderId] = useNewFolderId(folders);
   const isLoading = useLiveData(folderTree.isLoading$);
 
   const handleCreateFolder = useCallback(() => {
@@ -48,7 +49,7 @@ export const NavigationPanelOrganize = () => {
     setNewFolderId(newFolderId);
     navigationPanelService.setCollapsed(path, false);
     return newFolderId;
-  }, [navigationPanelService, path, rootFolder]);
+  }, [navigationPanelService, path, rootFolder, setNewFolderId]);
 
   const handleOnChildrenDrop = useCallback(
     (data: DropTargetDropEvent<AffineDNDData>, node?: FolderNode) => {
@@ -92,7 +93,7 @@ export const NavigationPanelOrganize = () => {
       if (!folder) return;
       folder.createLink(type, id, folder.indexAt('after'));
     },
-    [folderTree, handleCreateFolder]
+    [folderTree, handleCreateFolder, setNewFolderId]
   );
 
   const handleChildrenCanDrop = useMemo<
