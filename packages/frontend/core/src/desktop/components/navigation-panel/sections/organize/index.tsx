@@ -102,7 +102,7 @@ export const NavigationPanelOrganize = () => {
 
   useEffect(() => {
     if (collapsed) setNewFolderId(null); // reset new folder id to clear the renaming state
-  }, [collapsed]);
+  }, [collapsed, setNewFolderId]);
 
   return (
     <CollapsibleSection

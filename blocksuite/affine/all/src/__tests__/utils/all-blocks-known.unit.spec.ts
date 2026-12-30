@@ -13,9 +13,9 @@ test('every kind of block of the editor can be exported and duplicated', () => {
   const kinds = [
     ...container.provider().getAll(BlockSchemaIdentifier).values(),
   ].map(schema => schema.model.flavour);
-  const known = AffineSchemas.map(schema => schema.model.flavour);
+  const known = new Set(AffineSchemas.map(schema => schema.model.flavour));
   expect(kinds).toContain('affine:embed-iframe');
-  expect(kinds.filter(kind => !known.includes(kind))).toEqual([]);
+  expect(kinds.filter(kind => !known.has(kind))).toEqual([]);
 });
 
 test('a snapshot export without the content of a doc fails, and does not say it worked', async () => {
