@@ -30,6 +30,11 @@ Versions up to 1.0.2 were called Tessera Atlas. The new package replaces the old
 one and keeps its data, its sign-in and its Drive folder. See
 [Installing Atlas Wiki](docs/atlas/INSTALLING.md).
 
+## Contribute
+
+[Report a bug or suggest a feature](https://github.com/sairamg8/atlas-wiki/issues/new/choose)
+or read the [contribution guide](CONTRIBUTING.md) to get started.
+
 ## Develop
 
 [Configure your own checkout](docs/atlas/CONFIGURATION.md) for offline development
@@ -45,6 +50,7 @@ yarn affine @affine/web dev
 
 | Document                                          | Content                                             |
 | ------------------------------------------------- | --------------------------------------------------- |
+| [AFFINE-UPDATES.md](docs/atlas/AFFINE-UPDATES.md) | Checking upstream changes and preserving Atlas fixes |
 | [REMOVED.md](docs/atlas/REMOVED.md)               | What was taken out of AFFiNE and why                |
 | [RELEASING.md](docs/atlas/RELEASING.md)           | Building and publishing a release                   |
 | [ANDROID-SYNC.md](docs/atlas/ANDROID-SYNC.md)     | Android and Drive sync checks                       |

@@ -6,19 +6,25 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to fill out this bug report!
+        Use sample data. Remove account details, tokens and private content. For security issues, follow [SECURITY.md](https://github.com/sairamg8/atlas-wiki/blob/main/SECURITY.md).
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened?
-      description: Also tell us, what did you expect to happen?
-      placeholder: Tell us what you see!
+      label: Steps to reproduce
+      description: List the steps in order. For sync, include both devices and when each was online.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: What did you expect, and what happened instead?
     validations:
       required: true
   - type: dropdown
     id: distribution
     attributes:
-      label: Distribution version
+      label: Platform
       description: Where do you use Atlas Wiki?
       options:
         - Linux, rpm (Fedora)
@@ -31,11 +37,13 @@ body:
     id: version
     attributes:
       label: App Version
-      description: See Settings, About Atlas Wiki
+      description: See Settings → About Atlas Wiki. Include your OS version or development commit.
+    validations:
+      required: true
   - type: dropdown
     id: browsers
     attributes:
-      label: What browsers are you seeing the problem on if you're using web version?
+      label: Browser for web development, if applicable
       multiple: true
       options:
         - Chrome
@@ -47,7 +55,7 @@ body:
     id: logs
     attributes:
       label: Relevant log output
-      description: Please copy and paste any relevant log output. This will be automatically formatted into code, so no need for backticks.
+      description: Include only the relevant redacted error. Never attach profiles or backups.
       render: shell
   - type: textarea
     attributes:
