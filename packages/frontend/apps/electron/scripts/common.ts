@@ -32,10 +32,6 @@ function readAtlasEnv(key: string): string {
 
 export const config = (): BuildOptions => {
   const define = {
-    __ATLAS_UPDATE_KEY__: readFileSync(
-      resolve(rootDir, 'tools/atlas/update-public.txt'),
-      'utf8'
-    ).trim(),
     __ATLAS_GOOGLE_CLIENT_ID__: readAtlasEnv('ATLAS_GOOGLE_CLIENT_ID'),
     __ATLAS_GOOGLE_CLIENT_SECRET__: readAtlasEnv('ATLAS_GOOGLE_CLIENT_SECRET'),
     'process.env.GITHUB_SHA': process.env.GITHUB_SHA,

@@ -25,11 +25,8 @@ declare interface BUILD_CONFIG_TYPE {
   appBuildType: 'stable' | 'beta' | 'internal' | 'canary';
 
   githubUrl: string;
-  changelogUrl: string;
-  pricingUrl: string;
   downloadUrl: string;
   discordUrl: string;
-  requestLicenseUrl: string;
   // see: tools/workers
 
   SENTRY_DSN: string;

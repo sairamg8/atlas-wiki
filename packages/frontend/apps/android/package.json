@@ -2,7 +2,7 @@
   "name": "@affine/android",
   "version": "1.1.0",
   "license": "AGPL-3.0-only",
-  "description": "Atlas Wiki Desktop Web application",
+  "description": "The Android app of Atlas Wiki",
   "private": true,
   "scripts": {
     "build": "affine bundle",

@@ -2,8 +2,6 @@ import { app, clipboard, nativeImage, nativeTheme } from 'electron';
 import { map, shareReplay } from 'rxjs';
 
 import { isMacOS } from '../../shared/utils';
-import { persistentConfig } from '../config-storage/persist';
-import { logger } from '../logger';
 import { openExternalSafely } from '../security/open-external';
 import type { WorkbenchViewMeta } from '../shared-state-schema';
 import { MenubarStateKey, MenubarStateSchema } from '../shared-state-schema';
@@ -16,14 +14,11 @@ import {
   closeTab,
   ensureTabLoaded,
   getMainWindow,
-  getOnboardingWindow,
   getTabsStatus,
   getTabViewsMeta,
   getWorkbenchMeta,
   handleWebContentsResize,
-  initAndShowMainWindow,
   isActiveTab,
-  launchStage,
   moveTab,
   pingAppLayoutReady,
   showDevTools,
@@ -108,23 +103,6 @@ export const uiHandlers = {
     } else {
       // Without a tray icon nothing would show that the app still runs.
       window?.minimize();
-    }
-  },
-  handleOpenMainApp: async () => {
-    if (launchStage.value === 'onboarding') {
-      launchStage.value = 'main';
-      persistentConfig.patch('onBoarding', false);
-    }
-
-    try {
-      const onboarding = await getOnboardingWindow();
-      onboarding?.hide();
-      await initAndShowMainWindow();
-      // need to destroy onboarding window after main window is ready
-      // otherwise the main window will be closed as well
-      onboarding?.destroy();
-    } catch (err) {
-      logger.error('handleOpenMainApp', err);
     }
   },
   openExternal(_, url: string) {

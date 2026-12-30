@@ -1091,11 +1091,6 @@ export const PackageList = [
     ],
   },
   {
-    location: 'docs/reference',
-    name: '@affine/docs',
-    workspaceDependencies: [],
-  },
-  {
     location: 'packages/common/auth',
     name: '@affine/auth',
     workspaceDependencies: [],
@@ -1376,29 +1371,9 @@ export const PackageList = [
     workspaceDependencies: ['packages/common/env', 'blocksuite/affine/all'],
   },
   {
-    location: 'tools/changelog',
-    name: '@affine/changelog',
-    workspaceDependencies: [],
-  },
-  {
     location: 'tools/cli',
     name: '@affine-tools/cli',
     workspaceDependencies: ['tools/utils'],
-  },
-  {
-    location: 'tools/commitlint',
-    name: '@affine/commitlint-config',
-    workspaceDependencies: [],
-  },
-  {
-    location: 'tools/doc-diff',
-    name: '@affine/doc-diff',
-    workspaceDependencies: ['tools/cli'],
-  },
-  {
-    location: 'tools/playstore-auto-bump',
-    name: '@affine/playstore-auto-bump',
-    workspaceDependencies: ['tools/cli', 'tools/utils'],
   },
   {
     location: 'tools/utils',
@@ -1481,7 +1456,6 @@ export type PackageName =
   | '@blocksuite/sync'
   | '@blocksuite/integration-test'
   | '@blocksuite/playground'
-  | '@affine/docs'
   | '@affine/auth'
   | '@affine/debug'
   | '@affine/env'
@@ -1518,9 +1492,5 @@ export type PackageName =
   | '@types/assets'
   | '@types/build-config'
   | '@types/affine__env'
-  | '@affine/changelog'
   | '@affine-tools/cli'
-  | '@affine/commitlint-config'
-  | '@affine/doc-diff'
-  | '@affine/playstore-auto-bump'
   | '@affine-tools/utils';

@@ -1,5 +1,5 @@
+import { AtlasLogo } from '@affine/component';
 import { Button } from '@affine/component/ui/button';
-import { TesseraLogo } from '@affine/core/components/tessera-logo';
 import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
 import { appIconMap, appNames } from '@affine/core/utils/channel';
 import { Trans, useI18n } from '@affine/i18n';
@@ -62,7 +62,7 @@ export const OpenInAppPage = ({
     <div className={styles.root}>
       <div className={styles.topNav}>
         <a href="/" rel="noreferrer" className={styles.affineLogo}>
-          <TesseraLogo size={24} />
+          <AtlasLogo size={24} />
         </a>
 
         <div className={styles.topNavLinks}>

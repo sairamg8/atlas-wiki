@@ -60,10 +60,6 @@ export const topLevelRoutes = [
         lazy: () => import('./pages/404'),
       },
       {
-        path: '/onboarding',
-        lazy: () => import('./pages/onboarding'),
-      },
-      {
         path: '/redirect-proxy',
         lazy: () => import('./pages/redirect'),
       },

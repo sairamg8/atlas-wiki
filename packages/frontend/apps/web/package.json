@@ -1,7 +1,7 @@
 {
   "name": "@affine/web",
   "version": "0.27.5",
-  "description": "Atlas Wiki Desktop Web application",
+  "description": "The web app of Atlas Wiki",
   "private": true,
   "browser": "src/index.tsx",
   "scripts": {

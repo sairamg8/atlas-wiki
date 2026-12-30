@@ -3,10 +3,6 @@ import { AppContainer } from '@affine/core/desktop/components/app-container';
 import { router } from '@affine/core/desktop/router';
 import { VirtualKeyboardProvider } from '@affine/core/mobile/modules/virtual-keyboard';
 import { configureCommonModules } from '@affine/core/modules';
-import {
-  bindUpdateApi,
-  type UpdateApi,
-} from '@affine/core/modules/atlas-update';
 import { registerNativePreviewHandlers } from '@affine/core/modules/code-block-preview-renderer';
 import { bindGDriveAccount } from '@affine/core/modules/gdrive-account';
 import { I18nProvider } from '@affine/core/modules/i18n';
@@ -30,7 +26,6 @@ import {
 import { parseUniversalId } from '@affine/nbstore';
 import { setTelemetryTransport } from '@affine/track';
 import { registerNativeFileSaver } from '@blocksuite/affine/shared/utils';
-import { registerPlugin } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { InAppBrowser } from '@capgo/inappbrowser';
@@ -58,7 +53,6 @@ bindNativeLocalWorkspaceDelete(async id => {
   const { peer, type, id: spaceId } = parseUniversalId(id);
   await NbStore.deleteSpace({ id, spaceId, spaceType: type, peer });
 });
-bindUpdateApi(registerPlugin<UpdateApi>('AtlasUpdate'));
 const cache = createEmotionCache();
 const { client: storeManagerClient } = createStoreManagerClient();
 setTelemetryTransport(storeManagerClient.telemetry);

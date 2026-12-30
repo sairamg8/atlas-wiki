@@ -55,15 +55,10 @@ export function getBuildConfig(
 
         appBuildType: 'stable' as const,
         appVersion: version,
-        githubUrl: 'https://github.com/sairamg8/tessera-atlas-releases',
-        changelogUrl:
-          'https://github.com/sairamg8/tessera-atlas-releases/releases',
-        downloadUrl:
-          'https://github.com/sairamg8/tessera-atlas-releases/releases/latest',
-        pricingUrl: 'https://affine.pro/pricing',
-        // Atlas has no Discord server: questions go to the issues of the release repo
-        discordUrl: 'https://github.com/sairamg8/tessera-atlas-releases/issues',
-        requestLicenseUrl: 'https://affine.pro/redirect/license',
+        githubUrl: 'https://github.com/sairamg8/atlas-wiki',
+        downloadUrl: 'https://github.com/sairamg8/atlas-wiki/releases/latest',
+        // Atlas has no Discord server: questions go to the issues.
+        discordUrl: 'https://github.com/sairamg8/atlas-wiki/issues',
         SENTRY_DSN: process.env.SENTRY_DSN ?? '',
       };
     },
@@ -96,15 +91,5 @@ export function getBuildConfig(
 
   const currentBuildPreset = buildPreset[currentBuild];
 
-  const environmentPreset = {
-    changelogUrl: process.env.CHANGELOG_URL ?? currentBuildPreset.changelogUrl,
-  };
-
-  return {
-    ...currentBuildPreset,
-    // environment preset will overwrite current build preset
-    // this environment variable is for debug proposes only
-    // do not put them into CI
-    ...(process.env.CI ? {} : environmentPreset),
-  };
+  return currentBuildPreset;
 }

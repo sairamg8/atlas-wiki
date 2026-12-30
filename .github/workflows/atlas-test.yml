@@ -1,6 +1,6 @@
 name: Atlas tests
 
-# The tests of this fork, on every push. The other workflows here come from AFFiNE, not from Atlas.
+# The tests of Atlas Wiki, on every push.
 on:
   push:
     branches: ['**']
@@ -111,7 +111,7 @@ jobs:
           # Without them the build fills the disk of the runner, and the linker dies with "Bus error".
           CARGO_PROFILE_DEV_DEBUG: '0'
           CARGO_INCREMENTAL: '0'
-          # Tree-sitter needs it, see .github/actions/build-rust.
+          # Tree-sitter needs it.
           CC: clang -D_BSD_SOURCE
       # At once: the next run has it even when a test below fails.
       - uses: actions/cache/save@v6

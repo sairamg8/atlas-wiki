@@ -1,12 +1,12 @@
 # @affine/templates
 
-Manages template files for use in AFFiNE. For now we only support onboarding templates.
+Manages template files for use in Atlas Wiki. For now we only support onboarding templates.
 
 ## How to update
 
 Before we offer a better solution, to update the onboarding templates:
 
-1. run AFFiNE core locally (dev mode)
+1. run the web app locally (dev mode)
 2. expose `ZipTransformer` to window. e.g., `import {ZipTransformer} from '@blocksuite/affine/blocks/root'; window.ZipTransformer = ZipTransformer;`
 3. run the following script
    ```js

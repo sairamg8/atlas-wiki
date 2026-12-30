@@ -1,5 +1,6 @@
 import './profile';
 
+import { rm } from 'node:fs/promises';
 import path from 'node:path';
 
 import { app, protocol } from 'electron';
@@ -7,7 +8,6 @@ import { app, protocol } from 'electron';
 import { createApplicationMenu } from './application-menu/create';
 import { isAppQuitting } from './cleanup';
 import { buildType, isDev, overrideSession } from './config';
-import { persistentConfig } from './config-storage/persist';
 import { setupDeepLink } from './deep-link';
 import { registerEvents } from './events';
 import { initGDriveAccount } from './gdrive';
@@ -20,7 +20,6 @@ import { registerSecurityRestrictions } from './security-restrictions';
 import { restoreTaskReminders } from './tessera-focus';
 import { setupTrayState } from './tray';
 import { launch } from './windows-manager/launcher';
-import { launchStage } from './windows-manager/stage';
 
 app.enableSandbox();
 
@@ -73,13 +72,6 @@ if (overrideSession) {
 // oxlint-disable-next-line typescript/no-var-requires
 if (require('electron-squirrel-startup')) app.quit();
 
-if (process.env.SKIP_ONBOARDING) {
-  launchStage.value = 'main';
-  persistentConfig.set({
-    onBoarding: false,
-  });
-}
-
 /**
  * Prevent multiple instances
  */
@@ -125,6 +117,13 @@ app
   .then(setupRecordingFeature)
   .then(setupTrayState)
   .then(restoreTaskReminders)
+  // Packages that versions with an updater left behind.
+  .then(() =>
+    rm(path.join(app.getPath('userData'), 'updates'), {
+      recursive: true,
+      force: true,
+    })
+  )
   .catch(e => console.error('Failed create window:', e));
 
 protocol.registerSchemesAsPrivileged([

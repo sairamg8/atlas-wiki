@@ -64,11 +64,6 @@ const categories = {
     label: { i18nKey: 'com.affine.cmdk.affine.category.affine.settings' },
     score: 10,
   },
-  'affine:updates': {
-    id: 'command:affine:updates',
-    label: { i18nKey: 'com.affine.cmdk.affine.category.affine.updates' },
-    score: 10,
-  },
   'affine:help': {
     id: 'command:affine:help',
     label: { i18nKey: 'com.affine.cmdk.affine.category.affine.help' },

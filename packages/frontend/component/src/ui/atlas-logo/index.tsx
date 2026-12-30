@@ -1,11 +1,10 @@
 import { useId } from 'react';
 
 /**
- * Atlas: the Atlas Wiki mark (blue disc, orbit ring with a moon, core),
- * the same artwork as the app icon and favicons. Use it wherever upstream
- * showed the AFFiNE logo.
+ * The Atlas Wiki mark (blue disc, orbit ring with a moon, core),
+ * the same artwork as the app icon and favicons.
  */
-export const TesseraLogo = ({
+export const AtlasLogo = ({
   size = 24,
   className,
 }: {

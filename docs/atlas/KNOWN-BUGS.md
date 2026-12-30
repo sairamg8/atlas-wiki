@@ -67,7 +67,6 @@ New with the sweep of 28 December. Its fixes are the commits from `2a51eeeb79` t
 - [ ] Import and export with real Markdown, HTML, Notion and PDF files.
 - [ ] Google sign-in and `affine:` links in the installed rpm and deb, not only in the development build (E12).
 - [ ] **L10** Two tabs with two workspaces: Done on a habit alarm in one tab ticks the habit in the other one at once.
-- [ ] The update prompt of the installed package, from one version to the next. Also from 1.0.2 to 1.1.0, where the app has to be started once by hand.
 - [ ] **E1** Start Atlas while the keyring is locked, for example with automatic login. A message says so, and after unlocking and a restart Drive works without a new sign-in.
 - [ ] **E5**, **E9**, **E10** The window that offers a restart when the helper process ended, Ctrl+W without a tray icon, a middle click on the last tab.
 

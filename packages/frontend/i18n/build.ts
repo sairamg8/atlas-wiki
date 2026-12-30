@@ -25,10 +25,7 @@ function writeResource(lang: string, resource: Record<string, string>) {
 }
 
 async function cleanupResources() {
-  const escapeRegExp = (value: string) =>
-    value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-  const files = await glob('packages/frontend/**/src/**/*.{js,tsx,ts}', {
+  const files = await glob('{packages,blocksuite}/**/src/**/*.{js,tsx,ts}', {
     ignore: [
       '**/node_modules/**',
       '**/packages/frontend/i18n/src/resources/*',
@@ -36,6 +33,7 @@ async function cleanupResources() {
       '**/dist/**',
       '**/lib/**',
     ],
+    nodir: true,
     cwd: ProjectRoot.toString(),
     absolute: true,
   });
@@ -48,7 +46,7 @@ async function cleanupResources() {
   });
 
   const dynamicPrefixes = new Set<string>();
-  const templatePrefixRegex = /`[^`]*?(com\.affine\.[^`]*?)\$\{/g;
+  const templatePrefixRegex = /`([a-z][\w.-]*\.[\w.-]*)\$\{/gi;
   const concatPrefixRegex = /['"](com\.affine\.[^'"]*?\.)['"]\s*\+/g;
   const addDynamicPrefix = (rawPrefix: string) => {
     let prefix = rawPrefix;
@@ -62,7 +60,13 @@ async function cleanupResources() {
     dynamicPrefixes.add(prefix);
   };
 
+  const quoted = new Set<string>();
   for (const file of filesWithContent) {
+    for (const [, text] of file.content.matchAll(
+      /(?=['"`]([^'"`\n]+)['"`])/g
+    )) {
+      quoted.add(text);
+    }
     templatePrefixRegex.lastIndex = 0;
     concatPrefixRegex.lastIndex = 0;
     let match: RegExpExecArray | null;
@@ -96,19 +100,14 @@ async function cleanupResources() {
   }
 
   const unusedKeys = Array.from(candidateKeys).filter(key => {
-    const regex1 = new RegExp(`[\`'"]${escapeRegExp(key)}[\`'"]`, 'g');
     const lastDot = key.lastIndexOf('.');
     const keyPrefix = lastDot === -1 ? '' : key.slice(0, lastDot + 1);
     if (keyPrefix && dynamicPrefixes.has(keyPrefix)) {
       return false;
     }
-    for (const file of filesWithContent) {
-      const match = file.content.match(regex1);
-      if (match) {
-        return false;
-      }
-    }
-    return true;
+    // The code names a plural without its ending.
+    const plural = key.replace(/_(zero|one|two|few|many|other)$/, '');
+    return !quoted.has(key) && !quoted.has(plural);
   });
 
   if (unusedKeys.length === 0) {

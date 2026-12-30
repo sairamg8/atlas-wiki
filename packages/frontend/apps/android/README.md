@@ -1,6 +1,6 @@
 # Android
 
-AFFiNE Android app.
+The Android app of Atlas Wiki.
 
 ## Setup
 

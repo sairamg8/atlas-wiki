@@ -2,7 +2,7 @@
   "name": "@affine/monorepo",
   "version": "1.1.0",
   "private": true,
-  "author": "toeverything",
+  "author": "Atlas Wiki",
   "license": "AGPL-3.0-only",
   "workspaces": [
     ".",
@@ -10,7 +10,6 @@
     "packages/*/*",
     "packages/frontend/apps/*",
     "tools/*",
-    "docs/reference",
     "tools/@types/*",
     "tests/*"
   ],

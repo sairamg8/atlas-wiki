@@ -1,10 +1,9 @@
-import { Scrollable, uniReactRoot } from '@affine/component';
+import { AtlasLogo, Scrollable, uniReactRoot } from '@affine/component';
 import type { AffineEditorContainer } from '@affine/core/blocksuite/block-suite-editor';
 import { EditorOutlineViewer } from '@affine/core/blocksuite/outline-viewer';
 import { useActiveBlocksuiteEditor } from '@affine/core/components/hooks/use-block-suite-editor';
 import { useNavigateHelper } from '@affine/core/components/hooks/use-navigate-helper';
 import { PageDetailEditor } from '@affine/core/components/page-detail-editor';
-import { TesseraLogo } from '@affine/core/components/tessera-logo';
 import { AppContainer } from '@affine/core/desktop/components/app-container';
 import { AuthService, ServerService } from '@affine/core/modules/cloud';
 import { type Doc, DocsService } from '@affine/core/modules/doc';
@@ -438,7 +437,7 @@ const SharePageFooter = () => {
       <span className={styles.linkText}>
         {t['com.affine.share-page.footer.built-with']()}
       </span>
-      <TesseraLogo size={20} />
+      <AtlasLogo size={20} />
     </a>
   );
 };

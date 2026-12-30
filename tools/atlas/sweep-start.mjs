@@ -102,7 +102,7 @@ try {
     assert((await texts(p))?.includes('Keep this text'), 'before reload');
     await reloadDuringEdit(p, true);
     await verify('after reload');
-    await go(p, '/onboarding');
+    await go(p, '/');
     await ready();
     assert.equal(
       await p.evaluate(() => __svc('DocsService').list.docs$.value.length),

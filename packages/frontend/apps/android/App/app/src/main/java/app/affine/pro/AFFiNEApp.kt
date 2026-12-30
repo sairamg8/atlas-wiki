@@ -11,11 +11,9 @@ import androidx.webkit.WebViewStartUpResult
 import androidx.webkit.WebViewStartupException
 import app.affine.pro.utils.logger.AffineDebugTree
 import app.affine.pro.utils.logger.FileTree
-import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
 import java.util.concurrent.Executors
 
-@HiltAndroidApp
 class AFFiNEApp : Application() {
 
     override fun onCreate() {

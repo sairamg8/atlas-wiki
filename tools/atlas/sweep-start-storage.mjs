@@ -123,7 +123,7 @@ try {
       await ready(p);
       const id = await newDoc(p, 'First offline', 'Created offline');
       await saved(p);
-      await go(p, '/onboarding');
+      await go(p, '/');
       await ready(p);
       await doc(p, ws, id);
       await hasText(p, 'Created offline');

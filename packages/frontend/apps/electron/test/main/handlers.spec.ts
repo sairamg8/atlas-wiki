@@ -1,15 +1,11 @@
 import { afterAll, describe, expect, test, vi } from 'vitest';
 
 vi.mock('electron', () => ({ ipcMain: { handle: vi.fn(), on: vi.fn() } }));
-vi.mock('../../src/main/atlas-update', () => ({ atlasUpdateHandlers: {} }));
 vi.mock('../../src/main/auth/handlers', () => ({ authHandlers: {} }));
 vi.mock('../../src/main/byok-storage/handlers', () => ({
   byokStorageHandlers: {},
 }));
 vi.mock('../../src/main/clipboard', () => ({ clipboardHandlers: {} }));
-vi.mock('../../src/main/config-storage', () => ({
-  configStorageHandlers: {},
-}));
 vi.mock('../../src/main/find-in-page', () => ({ findInPageHandlers: {} }));
 vi.mock('../../src/main/gdrive', () => ({ gdriveHandlers: {} }));
 vi.mock('../../src/main/import', () => ({ importHandlers: {} }));

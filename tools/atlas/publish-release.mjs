@@ -1,25 +1,14 @@
 #!/usr/bin/env node
-// Publish the packages in releases/ to the public releases-only GitHub
-// repository that the apps' default update feed points at
-// (DEFAULT_FEED in packages/frontend/core/src/modules/atlas-update/index.ts).
+// Publish the packages in releases/ as a release of the public GitHub repository.
 //
 // Usage (on a machine with `gh` signed in, e.g. the Fedora host):
 //   npm run release:publish            # publish releases/ as v<version>
 //   npm run release:publish -- --dry   # verify and print the plan only
 //
 // Upload every asset to a draft before the release is made public and
-// marked latest. Clients follow releases/latest/download/latest.json, so they
-// never see a feed whose packages are not downloadable yet.
-// The source archive and SHA256SUMS.txt are uploaded for AGPL-3.0 §6
-// compliance; latest.json lists only the installable update packages.
+// marked latest. The source archive is uploaded for AGPL-3.0 §6 compliance.
 import { execFileSync, spawnSync } from 'node:child_process';
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,9 +16,12 @@ import { newestRelease, RELEASE_REPO } from './public-release.mjs';
 import {
   checkSource,
   lockRelease,
-  readFeed,
+  packagesOf,
+  readSums,
   releaseVersion,
   sha256,
+  sourceOf,
+  versionCode,
 } from './release-checks.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -44,55 +36,24 @@ function fail(message) {
 if (process.argv.slice(2).some(arg => arg !== '--dry'))
   fail('Expected only --dry or no options');
 lockRelease(root);
-const feedPath = join(out, 'latest.json');
-if (!existsSync(feedPath))
-  fail('releases/latest.json missing: run npm run release first');
 const version = releaseVersion(root);
-const { artifacts, sourceSha256, previous } = readFeed(feedPath, version);
-const files = [];
-for (const [platform, pkg] of Object.entries(artifacts)) {
-  const path = join(out, pkg.name);
-  if (!existsSync(path)) fail(`${platform} package ${pkg.name} missing`);
-  if (
-    pkg.bytes <= 0 ||
-    pkg.bytes > 1024 ** 3 ||
-    statSync(path).size !== pkg.bytes
-  )
-    fail(`${pkg.name} size differs from latest.json`);
-  const sha = sha256(path);
-  if (sha !== pkg.sha256) fail(`${pkg.name} checksum differs from latest.json`);
-  files.push(path);
-}
-if (files.length === 0) fail('latest.json lists no packages');
-
-const sourceName = `Atlas-Wiki-${version}-source.tar.gz`;
-const sourcePath = join(out, sourceName);
 const sumsName = 'SHA256SUMS.txt';
 const sumsPath = join(out, sumsName);
-if (!existsSync(sourcePath))
-  fail(`source archive ${sourceName} missing: run npm run release first`);
 if (!existsSync(sumsPath))
   fail(`${sumsName} missing: run npm run release first`);
-const expectedSums = new Map();
-for (const line of readFileSync(sumsPath, 'utf8').split(/\r?\n/)) {
-  const match = line.match(/^([0-9a-f]{64}) {2}(.+)$/);
-  if (!line) continue;
-  if (!match || expectedSums.has(match[2]))
-    fail('Invalid or duplicate checksum');
-  expectedSums.set(match[2], match[1]);
+const sums = readSums(sumsPath);
+const packages = packagesOf(version);
+const sourceName = sourceOf(version);
+const names = [...packages, sourceName];
+if (sums.size !== names.length || names.some(name => !sums.has(name)))
+  fail('Publishing requires the full RPM, DEB, APK and source release');
+for (const name of names) {
+  const path = join(out, name);
+  if (!existsSync(path) || sha256(path) !== sums.get(name))
+    fail(`${name} is missing or differs from ${sumsName}`);
 }
-if (
-  expectedSums.size !== files.length + 2 ||
-  expectedSums.get('latest.json') !== sha256(feedPath)
-)
-  fail('Invalid checksums or changed latest.json');
-const sourceSha = sha256(sourcePath);
-if (sourceSha256 !== sourceSha || expectedSums.get(sourceName) !== sourceSha)
-  fail(`${sourceName} checksum missing or differs from ${sumsName}`);
-for (const pkg of Object.values(artifacts)) {
-  if (expectedSums.get(pkg.name) !== pkg.sha256)
-    fail(`${pkg.name} checksum missing or differs from ${sumsName}`);
-}
+const sourcePath = join(out, sourceName);
+const sourceSha = sums.get(sourceName);
 checkSource(
   root,
   sourcePath,
@@ -101,16 +62,13 @@ checkSource(
     encoding: 'utf8',
   }).trim()
 );
-const allFiles = [...files, sourcePath, sumsPath, feedPath];
+const allFiles = [...names, sumsName].map(name => join(out, name));
 let uploadFiles = allFiles;
 let draftId;
 
-// The version that people have now is the one this release was checked with.
 const newest = newestRelease(join(root, '.release-logs'))?.version;
-if (newest !== previous && newest !== version)
-  fail(
-    `Atlas ${newest} is public, but this release was checked with ${previous ?? 'none'}. Run npm run release again`
-  );
+if (newest && versionCode(newest) > versionCode(version))
+  fail(`Atlas ${newest} is public already`);
 
 const tag = 'v' + version;
 const hasGh =
@@ -127,7 +85,7 @@ const gh = (...args) => {
 };
 
 console.log(
-  `Atlas Wiki ${version}: ${files.length} packages, source archive and ${sumsName} verified`
+  `Atlas Wiki ${version}: ${packages.length} packages, source archive and ${sumsName} verified`
 );
 // Only resume a draft created here for the same source snapshot.
 const state = join(root, '.atlas-sync', `draft-${tag}.json`);
@@ -143,7 +101,7 @@ if (!resume) {
     '--title',
     `Atlas Wiki ${version}`,
     '--notes',
-    'Signed update feed: latest.json. Install from Settings > About > Updates, or download a package below. Corresponding AGPL-3.0-only source archive: ' +
+    'Download the package for your device and install it over the version you have: everything you wrote stays. Corresponding AGPL-3.0-only source archive: ' +
       sourceName +
       '.'
   );
@@ -217,9 +175,6 @@ if (!dry) {
     );
 }
 gh('release', 'edit', tag, '--repo', RELEASE_REPO, '--draft=false', '--latest');
-if (!dry)
-  // For tools/atlas/release-earlier.mjs.
-  execFileSync('git', ['tag', '-f', 'atlas-' + tag], { cwd: root });
 console.log(
   dry
     ? 'Dry run: nothing published.'

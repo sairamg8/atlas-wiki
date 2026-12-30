@@ -14,14 +14,11 @@ account and no telemetry.
 - **Habits:** daily and weekly habits with reminders, streaks and a year view.
 - **Google Drive sync:** every workspace, the todos and the habits, in one folder
   in your Drive. Desktop and phone share the same data.
-- **Updates from inside the app:** signed packages from the
-  [release repository](https://github.com/sairamg8/tessera-atlas-releases/releases).
-  On Linux one button brings the version before back, with all your data.
 
 ## Install
 
 Packages are in the
-[release repository](https://github.com/sairamg8/tessera-atlas-releases/releases):
+[releases of this repository](https://github.com/sairamg8/atlas-wiki/releases):
 
 | System             | File                               | Command                                   |
 | ------------------ | ---------------------------------- | ----------------------------------------- |
@@ -31,7 +28,7 @@ Packages are in the
 
 Versions up to 1.0.2 were called Tessera Atlas. The new package replaces the old
 one and keeps its data, its sign-in and its Drive folder. See
-[Name change, update and downgrade](docs/atlas/RENAME-AND-DOWNGRADE.md).
+[Installing Atlas Wiki](docs/atlas/INSTALLING.md).
 
 ## Develop
 
@@ -49,7 +46,7 @@ yarn affine @affine/web dev
 | Document                                          | Content                                             |
 | ------------------------------------------------- | --------------------------------------------------- |
 | [REMOVED.md](docs/atlas/REMOVED.md)               | What was taken out of AFFiNE and why                |
-| [UPDATER-PLAN.md](docs/atlas/UPDATER-PLAN.md)     | Building and publishing a release                   |
+| [RELEASING.md](docs/atlas/RELEASING.md)           | Building and publishing a release                   |
 | [ANDROID-SYNC.md](docs/atlas/ANDROID-SYNC.md)     | Android and Drive sync checks                       |
 | [KNOWN-BUGS.md](docs/atlas/KNOWN-BUGS.md)         | Open bugs and checks                                |
 

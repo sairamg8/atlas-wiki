@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { createHash, createPublicKey } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { publicKey, sha256 } from '../tools/atlas/release-checks.mjs';
+import { sha256 } from '../tools/atlas/release-checks.mjs';
 
 export function checkSigning(root, doAndroid) {
   const tracked = execFileSync(
@@ -26,12 +26,6 @@ export function checkSigning(root, doAndroid) {
     throw new Error(
       'Remove tracked signing files before archiving: ' + tracked
     );
-  const updateKey = path.resolve(
-    root,
-    '../release-secrets/atlas-affine/atlas-update.pem'
-  );
-  if (!createPublicKey(fs.readFileSync(updateKey)).equals(publicKey))
-    throw new Error('Release key does not match the installed clients');
   if (doAndroid) {
     execFileSync(
       'bash',
@@ -46,8 +40,6 @@ export function checkSigning(root, doAndroid) {
       { cwd: root, stdio: 'inherit' }
     );
   }
-
-  return updateKey;
 }
 
 // The release requires a clean tree. Include Yarn's live install state so

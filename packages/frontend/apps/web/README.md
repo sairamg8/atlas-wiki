@@ -1,3 +1,3 @@
 # web
 
-AFFiNE Desktop Edition Web app.
+The web app of Atlas Wiki.

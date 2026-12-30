@@ -8,7 +8,6 @@ import { useI18n } from '@affine/i18n';
 import { OpenInNewIcon } from '@blocksuite/icons/rc';
 
 import * as styles from './style.css';
-import { UpdateSettings } from './updates';
 
 export const AboutAffine = () => {
   const t = useI18n();
@@ -32,7 +31,6 @@ export const AboutAffine = () => {
           <img src={appIcon} alt={appName} width={56} height={56} />
         </SettingRow>
       </SettingWrapper>
-      <UpdateSettings />
       {/* Atlas fork: AFFiNE contact, community and legal links removed. The
           attribution below is kept as the MIT license asks. */}
       <SettingWrapper title="Open source">

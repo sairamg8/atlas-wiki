@@ -16,12 +16,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { writeReleaseFeed } from '../tools/atlas/feed.mjs';
 import { downloadRpm, newestRelease } from '../tools/atlas/public-release.mjs';
 import {
   lockRelease,
   releaseVersion,
   sha256,
+  sourceOf,
   versionCode,
 } from '../tools/atlas/release-checks.mjs';
 import {
@@ -119,7 +119,7 @@ const revision = execFileSync('git', ['rev-parse', 'HEAD'], {
   encoding: 'utf8',
 }).trim();
 
-const updateKey = checkSigning(ROOT, doAndroid);
+checkSigning(ROOT, doAndroid);
 
 const previous = path.join(LOGS, 'previous');
 if (!fs.existsSync(DEST) && fs.existsSync(previous))
@@ -252,12 +252,12 @@ async function makeLinux(make) {
     'verify-deb',
     `test "$(dpkg-deb --show --showformat='\${Package} \${Version} \${Architecture}' ${q(deb)})" = 'atlas-wiki ${version} amd64'`
   );
-  // The real app, with the data of the version that people have now, and back again.
+  // The real app, with the data of the version that people have now.
   const earlier = before ? [downloadRpm(before, LOGS)] : [];
   await run(
     'host',
     'app-check',
-    `${NODE} && xvfb-run -a -s '-screen 0 1400x900x24' node tools/atlas/app-check/run.mjs ${[...earlier, rpm, ...earlier].map(q).join(' ')}`
+    `${NODE} && xvfb-run -a -s '-screen 0 1400x900x24' node tools/atlas/app-check/run.mjs ${[...earlier, rpm].map(q).join(' ')}`
   );
   made.push(
     collect(OUT, rpm, `${NAME}-${version}-1.x86_64.rpm`),
@@ -299,7 +299,7 @@ async function buildAndroid() {
 }
 
 // Source tarball of the committed tree (no node_modules, no secrets: .env.local and .keys/ are ignored).
-const srcName = `${NAME}-${version}-source.tar.gz`;
+const srcName = sourceOf(version);
 await run(
   'host',
   'source',
@@ -319,8 +319,6 @@ if (
 )
   throw new Error('Source changed during build');
 made.sort();
-writeReleaseFeed(OUT, version, made, updateKey, before?.version);
-made.push('latest.json');
 const sums =
   made.map(f => `${sha256(path.join(OUT, f))}  ${f}`).join('\n') + '\n';
 fs.writeFileSync(path.join(OUT, 'SHA256SUMS.txt'), sums);

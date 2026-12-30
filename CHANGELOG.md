@@ -1,4 +1,4 @@
 # Changelog
 
 Atlas Wiki versions are listed in the
-[release repository](https://github.com/sairamg8/tessera-atlas-releases/releases).
+[releases of this repository](https://github.com/sairamg8/atlas-wiki/releases).

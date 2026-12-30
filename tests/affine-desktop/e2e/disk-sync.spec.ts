@@ -319,7 +319,6 @@ test('disk markdown sync: imports source edits after app restart', async ({
       env[key] = value;
     }
   }
-  env.SKIP_ONBOARDING = '1';
   env.AFFINE_E2E ||= '1';
   delete env.ELECTRON_RUN_AS_NODE;
   const restarted = await electron.launch({

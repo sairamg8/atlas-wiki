@@ -59,12 +59,11 @@ and enabled API. Never paste a live device code into an issue.
 
 ## Before distributing a fork
 
-The repository name, installed application identity and update server are
-separate. Atlas Wiki retains `com.tessera.atlas.app` for existing installations.
-An independent fork should choose its own application identity, signing keys,
-update feed and publishing destination before shipping. Check
-[release configuration](UPDATER-PLAN.md), [the publisher](../../tools/atlas/publish-release.mjs)
-and [the client feed](../../packages/frontend/core/src/modules/atlas-update/index.ts).
+The repository name and the installed application identity are separate. Atlas Wiki
+retains `com.tessera.atlas.app` for existing installations. An independent fork
+should choose its own application identity, signing key and publishing destination
+before shipping. Check [making a release](RELEASING.md) and
+[the publisher](../../tools/atlas/publish-release.mjs).
 Do not run the release publisher against the original project's repository.
 
 Read the [root license](../../LICENSE) and [MIT terms](../../LICENSE-MIT).

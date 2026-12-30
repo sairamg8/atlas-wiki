@@ -5,7 +5,6 @@ export const internalHosts = new Set([mainHost, anotherHost]);
 export const mainWindowOrigin = `assets://${mainHost}`;
 export const anotherOrigin = `assets://${anotherHost}`;
 
-export const onboardingViewUrl = `${mainWindowOrigin}/onboarding`;
 export const shellViewUrl = `${mainWindowOrigin}/shell.html`;
 export const backgroundWorkerViewUrl = `${mainWindowOrigin}/background-worker.html`;
 export const customThemeViewUrl = `${mainWindowOrigin}/theme-editor`;

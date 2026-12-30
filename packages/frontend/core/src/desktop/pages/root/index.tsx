@@ -1,8 +1,4 @@
 import { NotificationCenter } from '@affine/component';
-import {
-  UpdateContext,
-  useUpdateController,
-} from '@affine/core/modules/atlas-update';
 import { DefaultServerService } from '@affine/core/modules/cloud';
 import { useHabitAlarms } from '@affine/core/modules/habits/use-habit-alarms';
 import { TodosProvider } from '@tessera/module/hooks/useTodosSync';
@@ -31,7 +27,6 @@ export const RootWrapper = () => {
     },
     [navigate]
   );
-  const updates = useUpdateController();
   const defaultServerService = useService(DefaultServerService);
   const [isServerReady, setIsServerReady] = useState(false);
 
@@ -49,16 +44,14 @@ export const RootWrapper = () => {
 
   return (
     <FrameworkScope scope={defaultServerService.server.scope}>
-      <UpdateContext.Provider value={updates}>
-        <TodosProvider>
-          <GDriveAutoSync onNavigate={handleSyncNavigate}>
-            <GlobalDialogs />
-            <NotificationCenter />
-            <HabitAlarms />
-            <Outlet />
-          </GDriveAutoSync>
-        </TodosProvider>
-      </UpdateContext.Provider>
+      <TodosProvider>
+        <GDriveAutoSync onNavigate={handleSyncNavigate}>
+          <GlobalDialogs />
+          <NotificationCenter />
+          <HabitAlarms />
+          <Outlet />
+        </GDriveAutoSync>
+      </TodosProvider>
       <CustomThemeModifier />
       {BUILD_CONFIG.isElectron && <FindInPagePopup />}
     </FrameworkScope>

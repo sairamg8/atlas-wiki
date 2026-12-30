@@ -47,7 +47,7 @@ printf '#!/bin/sh\nshift 3\nexec "$@"\n' > "$fixture/bin/distrobox"
 cat > "$fixture/bin/curl" <<'STUB'
 #!/bin/sh
 while [ $# -gt 1 ]; do [ "$1" != -o ] || out=$2; shift; done
-file="$CALLS.public/${1#https://github.com/sairamg8/tessera-atlas-releases/releases/}"
+file="$CALLS.public/${1#https://github.com/sairamg8/atlas-wiki/releases/}"
 if [ -e "$file" ]; then cp "$file" "$out"; printf 200; else printf 404; fi
 STUB
 chmod +x "$fixture"/bin/*
@@ -82,8 +82,6 @@ for file in package.json "$electron/package.json" "$android/package.json"; do
   echo '{"version":"1.0.0"}' > "$file"
 done
 # Generate disposable signing material outside the throwaway checkout.
-openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$keys/atlas-update.pem"
-openssl pkey -in "$keys/atlas-update.pem" -pubout -outform DER | base64 -w0 > tools/atlas/update-public.txt
 keytool -genkeypair -keyalg RSA -alias fixture -dname CN=fixture -keystore "$keys/test.jks" \
   -storepass fixture -keypass fixture
 ln -s "$(command -v keytool)" "$jdk/keytool"
@@ -190,7 +188,7 @@ else if (sub === 'upload') {
     fs.writeFileSync(state, JSON.stringify(draft));
     if (process.env.INTERRUPT) process.exit(1);
   }
-} else if (sub === 'edit' && draft.assets.length === 6) fs.writeFileSync(state + '.ready', 'ok');
+} else if (sub === 'edit' && draft.assets.length === 5) fs.writeFileSync(state + '.ready', 'ok');
 else process.exit(3);
 STUB
 chmod +x "$fixture/bin/gh"
@@ -199,13 +197,13 @@ reject env INTERRUPT=1 node tools/atlas/publish-release.mjs
 test ! -e "$CALLS.draft.ready"
 node tools/atlas/publish-release.mjs
 test -e "$CALLS.draft.ready"
-test "$(git rev-parse atlas-v1.0.0)" = "$(git rev-parse HEAD)"
 
-# The next version: checked with the public one, there and back, or not made at all.
+# The next version: checked with the data of the public one, or not made at all.
 public="$CALLS.public"
 mkdir -p "$public/latest/download" "$public/download/v1.0.0"
 cp releases/* "$public/download/v1.0.0"
-cp releases/latest.json "$public/latest/download"
+cp releases/SHA256SUMS.txt "$public/latest/download"
+first=$(git rev-parse HEAD)
 cp -R releases "$fixture/first"
 reject "${build[@]}" > "$fixture/public" 2>&1
 grep -Fq 'Atlas 1.0.0 is public already' "$fixture/public"
@@ -221,23 +219,15 @@ for step in tests app; do
   diff -r "$fixture/first" releases
 done
 "${build[@]}"
-grep -Fxq "app $earlier atlas.rpm $earlier" "$CALLS"
-grep -Fq '\"previous\":\"1.0.0\"' releases/latest.json
+grep -Fxq "app $earlier atlas.rpm" "$CALLS"
 "${publish[@]}"
 echo changed >> "$public/download/v1.0.0/$earlier"
 reject "${build[@]}"
-rm "$public/latest/download/latest.json"
+sed -i "s/Atlas-Wiki-1.0.0-1/Atlas-Wiki-1.2.0-1/" "$public/latest/download/SHA256SUMS.txt"
 reject "${publish[@]}"
 rm -r "$public"
 
-# An earlier version for every device: its complete code under a new number.
-later=$(git rev-parse HEAD)
-reject node tools/atlas/release-earlier.mjs 1.0.9
-node tools/atlas/release-earlier.mjs 1.0.0
-test "$(node -p 'require("./package.json").version')" = 1.1.1
-test "$(git diff --name-only atlas-v1.0.0 HEAD | grep -vc 'package.json$')" = 0
-git reset -q --hard "$later"
-git checkout -q atlas-v1.0.0
+git checkout -q "$first"
 rm -r releases
 cp -R "$fixture/first" releases
 
@@ -247,7 +237,7 @@ node tools/atlas/publish-release.mjs
 # A published release that lacks a file is never touched.
 node -e 'const fs=require("fs"), f=process.env.CALLS+".draft", d=JSON.parse(fs.readFileSync(f)); d.assets.pop(); fs.writeFileSync(f, JSON.stringify(d))'
 reject node tools/atlas/publish-release.mjs
-node -e 'const fs=require("fs"), f="releases/latest.json", data=JSON.parse(fs.readFileSync(f)); data.signature="AAAA"; fs.writeFileSync(f, JSON.stringify(data))'
-(cd releases && sha256sum Atlas* latest.json > SHA256SUMS.txt)
+# Checksums that do not name every package.
+sed -i '/\.deb$/d' releases/SHA256SUMS.txt
 reject "${publish[@]}"
 echo 'All release checks passed'

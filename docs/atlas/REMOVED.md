@@ -155,9 +155,10 @@ Android/iOS uniffi bindings are regenerated anyway. `.devcontainer/` still start
 
 ## 6. Auto-update
 
-The app never looks for AFFiNE versions. It gets updates from our own releases, see
-[UPDATER-PLAN.md](UPDATER-PLAN.md). The buttons and scripts that merged AFFiNE versions into Atlas
-Wiki are removed too: such a merge can never promise that nothing breaks.
+The app looks for no new versions at all and cannot change its own version, up or down (owner
+decision 2026-12-30). A new version is [installed as a package](INSTALLING.md). Atlas Wiki had an
+updater and a "Go back" of its own for some days (`core/src/modules/atlas-update`,
+`electron/src/main/atlas-update*.ts`, `AtlasUpdatePlugin.kt`, the signed `latest.json`): removed too.
 
 | Path                                                                  | Change                                                                                             |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -174,8 +175,7 @@ Wiki are removed too: such a merge can never promise that nothing breaks.
 ## 7. AFFiNE branding (Atlas Wiki)
 
 AFFiNE's name and logo belong to its owners, so the fork is rebranded. Up to version 1.0.2 it
-was called Tessera Atlas. [RENAME-AND-DOWNGRADE.md](RENAME-AND-DOWNGRADE.md) lists what a user
-sees change, what stays, and what happens on an update or a downgrade.
+was called Tessera Atlas. [INSTALLING.md](INSTALLING.md) lists what keeps its old name and why.
 
 - Name "Atlas Wiki": all locales (values only) and every visible text in the code.
 - Icons: the Atlas icon replaces every Electron icon (`resources/icons/*.png|ico|icns`, tray),
@@ -207,3 +207,15 @@ is deleted. CLI dev/bundle targets and aliases for it are removed; `tsconfig.jso
 About 22 MB of videos and pictures in `packages/frontend/core/public` that no code, template or
 page shows: the AI and "Star us" videos, eight pictures of an old welcome page, and the screenshots
 that only a web app store reads. `static/newIssue.mp4` and `static/templates` are used and stay.
+
+## 8. What was left of AFFiNE's project (2026-12-30)
+
+| Path                                                                                                                                    | Change                                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.github/`                                                                                                                              | AFFiNE's release, labeler and title workflows, its actions, CLA, code owners and sponsor button deleted. Its daily release workflow still ran here. `atlas-test.yml` stays.                                        |
+| `docs/`                                                                                                                                 | AFFiNE's building, server, triage and contribution pages deleted; [CONTRIBUTING.md](../CONTRIBUTING.md) is new.                                                                                                    |
+| `docs/reference`, `tools/{changelog,commitlint,doc-diff,playstore-auto-bump}`, `.devcontainer`, `.codesandbox`                          | Deleted, nothing used them.                                                                                                                                                                                        |
+| `core/src/components/affine/onboarding`, the `/onboarding` page and window, `app-config-storage`                                        | Deleted. The tour never opened any more and showed the AFFiNE logo.                                                                                                                                                |
+| `core/src/components/pure/help-island`, the command "What's new"                                                                        | Deleted, they opened AFFiNE's pages or a page that does not exist.                                                                                                                                                 |
+| `apps/android`: `ai/`, `components/`, `theme/`, `service/{GraphQL,SSE,Web}Service.kt`, `AIButtonPlugin.kt`, the Gradle module `service` | Deleted, the AI chat had no button any more. Compose, Hilt, Apollo and KSP went with it.                                                                                                                           |
+| `i18n`                                                                                                                                  | 1174 texts that no code names (cloud, payment, AI, updates) deleted by `yarn workspace @affine/i18n build --cleanup`. It used to delete plurals and texts with a changing name that are in use; now it keeps them. |

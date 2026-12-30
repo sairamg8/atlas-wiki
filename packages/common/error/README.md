@@ -1,3 +1,3 @@
 # @affine/error
 
-AFFiNE error handler utilities
+Atlas Wiki error handler utilities

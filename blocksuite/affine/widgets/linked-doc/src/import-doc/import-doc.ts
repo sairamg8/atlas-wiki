@@ -195,7 +195,7 @@ export class ImportDoc extends WithDisposable(LitElement) {
         <div>
           Atlas Wiki will gradually support more file formats for import.
           <a
-            href="https://github.com/sairamg8/tessera-atlas-releases/issues"
+            href="https://github.com/sairamg8/atlas-wiki/issues"
             target="_blank"
             >Provide feedback.</a
           >

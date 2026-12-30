@@ -115,7 +115,6 @@ export async function startApp({ build, home, google, fresh = false }) {
     XDG_CONFIG_HOME: join(home, 'config'),
     XDG_CACHE_HOME: join(home, 'cache'),
     XDG_DOCUMENTS_DIR: join(home, 'documents'),
-    SKIP_ONBOARDING: '1',
     ATLAS_GOOGLE_CLIENT_ID: 'check',
     ATLAS_GOOGLE_CLIENT_SECRET: 'check',
   };

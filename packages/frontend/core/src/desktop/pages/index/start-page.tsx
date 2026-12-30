@@ -1,5 +1,4 @@
-import { Button, RowInput } from '@affine/component';
-import { TesseraLogo } from '@affine/core/components/tessera-logo';
+import { AtlasLogo, Button, RowInput } from '@affine/component';
 import { GDriveAccountRows } from '@affine/core/desktop/dialogs/setting/workspace-setting/storage/gdrive-sync';
 import {
   useGDriveAccountApi,
@@ -81,7 +80,7 @@ export const StartPage = ({
           <SettingsCard />
         ) : (
           <div className={styles.card}>
-            <TesseraLogo size={48} />
+            <AtlasLogo size={48} />
             <h1 className={styles.title}>Welcome to Atlas Wiki</h1>
             <p className={styles.hint}>
               Create a workspace to start writing.

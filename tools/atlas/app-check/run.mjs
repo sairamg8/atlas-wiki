@@ -17,11 +17,10 @@ import { startGoogle } from './google.mjs';
 import * as person from './person.mjs';
 
 /**
- * Google for the sync, GitHub for new versions of Atlas, and the place where
+ * Google for the sync, and the place where
  * Chromium gets its spelling dictionaries. Nobody else.
  */
-const HOSTS =
-  /^(.+\.googleapis\.com|github\.com|redirector\.gvt1\.com|127\.0\.0\.1)$/;
+const HOSTS = /^(.+\.googleapis\.com|redirector\.gvt1\.com|127\.0\.0\.1)$/;
 
 const versions = process.argv.slice(2).map(path => resolve(path));
 if (!versions.length) throw new Error('Name at least one version of the app');

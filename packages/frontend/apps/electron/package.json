@@ -7,11 +7,11 @@
   "main": "./dist/main.js",
   "author": "Atlas Wiki",
   "repository": {
-    "url": "https://github.com/toeverything/AFFiNE",
+    "url": "https://github.com/sairamg8/atlas-wiki",
     "type": "git"
   },
   "description": "Atlas Wiki Desktop App",
-  "homepage": "https://github.com/sairamg8/tessera-atlas-releases",
+  "homepage": "https://github.com/sairamg8/atlas-wiki",
   "exports": {
     "./helper/exposed": "./src/helper/exposed.ts",
     "./main/exposed": "./src/main/exposed.ts",

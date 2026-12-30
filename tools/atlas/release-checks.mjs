@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { createHash, createPublicKey, verify } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -55,53 +55,25 @@ export function sha256(file) {
   }
 }
 
-export const publicKey = createPublicKey({
-  key: Buffer.from(
-    fs
-      .readFileSync(new URL('./update-public.txt', import.meta.url), 'utf8')
-      .trim(),
-    'base64'
-  ),
-  type: 'spki',
-  format: 'der',
-});
+/** What a person can install. */
+export const packagesOf = version => [
+  `Atlas-Wiki-${version}-1.x86_64.rpm`,
+  `Atlas-Wiki_${version}_amd64.deb`,
+  `Atlas-Wiki-${version}-android-arm64.apk`,
+];
+export const sourceOf = version => `Atlas-Wiki-${version}-source.tar.gz`;
 
-/** Without `expected`: a feed of any version. */
-export function readFeed(file, expected) {
-  const { payload, signature } = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (
-    typeof payload !== 'string' ||
-    typeof signature !== 'string' ||
-    !verify(
-      'sha256',
-      Buffer.from(payload),
-      publicKey,
-      Buffer.from(signature, 'base64')
-    )
-  )
-    throw new Error('Release signature verification failed');
-  const feed = JSON.parse(payload);
-  const { version } = feed;
-  if (
-    feed.product !== 'com.tessera.atlas.app' ||
-    version !== (expected ?? version)
-  )
-    throw new Error('Wrong product or release version');
-  const names = {
-    apk: `Atlas-Wiki-${version}-android-arm64.apk`,
-    rpm: `Atlas-Wiki-${version}-1.x86_64.rpm`,
-    deb: `Atlas-Wiki_${version}_amd64.deb`,
-  };
-  if (
-    Object.keys(feed.artifacts).length !== 3 ||
-    Object.entries(names).some(
-      ([type, name]) => feed.artifacts[type]?.name !== name
-    )
-  )
-    throw new Error(
-      'Publishing latest requires the full RPM, DEB and APK release'
-    );
-  return feed;
+/** SHA256SUMS.txt: the checksum of each file. */
+export function readSums(file) {
+  const sums = new Map();
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    if (!line) continue;
+    const match = line.match(/^([0-9a-f]{64}) {2}(.+)$/);
+    if (!match || sums.has(match[2]))
+      throw new Error('Invalid or duplicate checksum');
+    sums.set(match[2], match[1]);
+  }
+  return sums;
 }
 
 export function checkSource(root, archive, revision) {

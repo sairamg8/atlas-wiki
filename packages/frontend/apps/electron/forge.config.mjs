@@ -39,7 +39,7 @@ const linuxPackage = {
   // StartupWMClass ties the window to this launcher, so the app switcher shows
   // the app icon.
   desktopTemplate: './resources/linux/desktop.ejs',
-  homepage: 'https://github.com/sairamg8/tessera-atlas-releases',
+  homepage: 'https://github.com/sairamg8/atlas-wiki',
 };
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));

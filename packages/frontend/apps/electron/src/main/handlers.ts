@@ -2,11 +2,9 @@ import { I18n } from '@affine/i18n';
 import { ipcMain } from 'electron';
 
 import { AFFINE_API_CHANNEL_NAME } from '../shared/type';
-import { atlasUpdateHandlers } from './atlas-update';
 import { authHandlers } from './auth/handlers';
 import { byokStorageHandlers } from './byok-storage/handlers';
 import { clipboardHandlers } from './clipboard';
-import { configStorageHandlers } from './config-storage';
 import { findInPageHandlers } from './find-in-page';
 import { gdriveHandlers } from './gdrive';
 import { importHandlers } from './import';
@@ -39,7 +37,6 @@ export const allHandlers = {
   debug: debugHandlers,
   ui: uiHandlers,
   clipboard: clipboardHandlers,
-  configStorage: configStorageHandlers,
   findInPage: findInPageHandlers,
   import: importHandlers,
   sharedStorage: sharedStorageHandlers,
@@ -50,7 +47,6 @@ export const allHandlers = {
   byokStorage: byokStorageHandlers,
   auth: authHandlers,
   gdrive: gdriveHandlers,
-  atlasUpdate: atlasUpdateHandlers,
   tesseraFocus: tesseraFocusHandlers,
 };
 

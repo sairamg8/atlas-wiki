@@ -23,7 +23,6 @@ export type CommandCategory =
   | 'affine:creation'
   | 'affine:settings'
   | 'affine:layout'
-  | 'affine:updates'
   | 'affine:help'
   | 'affine:general'
   | 'affine:results';
