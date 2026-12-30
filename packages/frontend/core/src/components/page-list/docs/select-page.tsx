@@ -1,4 +1,4 @@
-import { IconButton, Menu } from '@affine/component';
+import { AtlasLogo, IconButton, Menu } from '@affine/component';
 import {
   CollectionRulesService,
   type FilterParams,
@@ -16,7 +16,6 @@ import {
 import { DocsExplorer } from '../../explorer/docs-view/docs-list';
 import { Filters } from '../../filter';
 import { AddFilterMenu } from '../../filter/add-filter';
-import { AffineShapeIcon } from '..';
 import { SelectorLayout } from '../selector/selector-layout';
 import * as styles from './select-page.css';
 
@@ -212,7 +211,7 @@ export const EmptyList = ({ search }: { search?: string }) => {
         flex: 1,
       }}
     >
-      <AffineShapeIcon />
+      <AtlasLogo size={72} />
       <div
         style={{
           margin: '18px 0',

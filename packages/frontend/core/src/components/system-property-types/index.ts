@@ -7,7 +7,6 @@ import {
   EdgelessIcon,
   FavoriteIcon,
   HistoryIcon,
-  IntegrationsIcon,
   LongerIcon,
   MemberIcon,
   TagIcon,
@@ -37,11 +36,6 @@ import {
   EdgelessThemeGroupHeader,
 } from './edgeless-theme';
 import { FavoriteFilterValue } from './favorite';
-import {
-  IntegrationTypeDocListProperty,
-  IntegrationTypeFilterValue,
-  IntegrationTypeGroupHeader,
-} from './integration-type';
 import {
   PageWidthDocListProperty,
   PageWidthFilterValue,
@@ -196,21 +190,6 @@ export const SystemPropertyTypes = {
     },
     filterValue: TemplateFilterValue,
     defaultFilter: { method: 'is', value: 'true' },
-  },
-  integrationType: {
-    icon: IntegrationsIcon,
-    name: 'com.affine.integration.integrations',
-    showInDocList: 'stack',
-    allowInGroupBy: true,
-    allowInOrderBy: true,
-    docListProperty: IntegrationTypeDocListProperty,
-    groupHeader: IntegrationTypeGroupHeader,
-    filterMethod: {
-      is: 'com.affine.editCollection.rules.include.is',
-      'is-not': 'com.affine.editCollection.rules.include.is-not',
-    },
-    filterValue: IntegrationTypeFilterValue,
-    defaultFilter: { method: 'is', value: 'readwise' },
   },
 } as {
   [type: string]: {

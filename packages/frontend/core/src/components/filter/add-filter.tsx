@@ -8,12 +8,7 @@ import {
 import type { FilterParams } from '@affine/core/modules/collection-rules';
 import { WorkspacePropertyService } from '@affine/core/modules/workspace-property';
 import { useI18n } from '@affine/i18n';
-import {
-  ArrowLeftBigIcon,
-  CloudWorkspaceIcon,
-  FavoriteIcon,
-  PlusIcon,
-} from '@blocksuite/icons/rc';
+import { ArrowLeftBigIcon, FavoriteIcon, PlusIcon } from '@blocksuite/icons/rc';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useMemo } from 'react';
 
@@ -66,24 +61,6 @@ export const AddFilterMenu = ({
         }}
       >
         <span className={styles.filterTypeItemName}>{t['Favorited']()}</span>
-      </MenuItem>
-      <MenuItem
-        prefixIcon={
-          <CloudWorkspaceIcon className={styles.filterTypeItemIcon} />
-        }
-        key={'shared'}
-        onClick={() => {
-          onAdd({
-            type: 'system',
-            key: 'shared',
-            method: 'is',
-            value: 'true',
-          });
-        }}
-      >
-        <span className={styles.filterTypeItemName}>
-          {t['com.affine.filter.is-public']()}
-        </span>
       </MenuItem>
       {explorerPropertyList.map(({ systemProperty, workspaceProperty }) => {
         if (systemProperty) {

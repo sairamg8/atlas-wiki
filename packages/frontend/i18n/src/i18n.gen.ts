@@ -1381,11 +1381,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.filter.contains one of"](): string;
     /**
-      * `does not contains all`
+      * `does not contain all`
       */
     ["com.affine.filter.does not contains all"](): string;
     /**
-      * `does not contains one of`
+      * `does not contain one of`
       */
     ["com.affine.filter.does not contains one of"](): string;
     /**

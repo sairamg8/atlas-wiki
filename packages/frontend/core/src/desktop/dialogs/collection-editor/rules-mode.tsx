@@ -1,4 +1,5 @@
 import {
+  AtlasLogo,
   Button,
   IconButton,
   Masonry,
@@ -11,7 +12,6 @@ import {
 } from '@affine/core/components/explorer/context';
 import { DocListItemComponent } from '@affine/core/components/explorer/docs-view/docs-list';
 import { Filters } from '@affine/core/components/filter';
-import { AffineShapeIcon } from '@affine/core/components/page-list';
 import type { CollectionInfo } from '@affine/core/modules/collection';
 import { CollectionRulesService } from '@affine/core/modules/collection-rules';
 import { DocsService } from '@affine/core/modules/doc';
@@ -327,7 +327,7 @@ const RulesEmpty = ({
         padding: '48px 0',
       }}
     >
-      <AffineShapeIcon />
+      <AtlasLogo size={72} />
       <strong style={{ fontSize: 20, lineHeight: '28px' }}>
         {noRules
           ? t['com.affine.editCollection.rules.empty.noRules']()
