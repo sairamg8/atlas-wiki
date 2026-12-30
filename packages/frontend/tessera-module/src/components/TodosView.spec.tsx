@@ -62,3 +62,26 @@ it('search opens a collapsed group and leaves it collapsed afterwards', () => {
   toggleToday();
   expect(screen.queryByText('Milk')).not.toBeNull();
 });
+
+it('a double click on a circle completes this todo and not the next one', () => {
+  const update = vi.fn();
+  render(
+    <TodosView
+      items={items}
+      overdueItems={[]}
+      activeWorkspaceId="w"
+      defaultWorkspaceId="w"
+      activeFocus={null}
+      autoCarryForward
+      onRollOverOverdue={none}
+      onCreateInline={none}
+      onUpdateItem={update}
+      onSelectItem={none}
+      onStartFocus={none}
+    />
+  );
+  // The completed todo moves down, so the second click lands on the next one.
+  fireEvent.click(screen.getByLabelText('Complete Milk'), { detail: 1 });
+  fireEvent.click(screen.getByLabelText('Complete Bread'), { detail: 2 });
+  expect(update.mock.calls).toEqual([['a', { status: 'done' }]]);
+});

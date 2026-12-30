@@ -83,7 +83,7 @@ export function useAppShortcuts({
     if (zenDirtyRef.current) {
       const res = await askDialog({
         title: zenTarget?.isNew
-          ? 'Discard Draft Note?'
+          ? 'Discard Draft?'
           : 'Discard Unsaved Changes?',
         message: "Your changes haven't been saved yet.",
         confirmText: 'Discard',

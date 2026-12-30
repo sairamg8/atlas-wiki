@@ -43,7 +43,7 @@ export function useTetherActions({
       return;
     }
     const res = await askDialog({
-      title: 'Label Synapse Tether',
+      title: 'Name This Link',
       message: `Linking to ${toCheck.key}: "${toCheck.title}"`,
       hasInput: true,
       defaultValue: 'inspires',
@@ -84,8 +84,8 @@ export function useTetherActions({
 
   const handleEditTether = async (tether: Tether) => {
     const res = await askDialog({
-      title: 'Edit Synapse Tether',
-      message: 'Rename tether label (clear and confirm to unlink):',
+      title: 'Edit Link',
+      message: 'Rename the link, or clear the name to remove it:',
       hasInput: true,
       defaultValue: tether.label,
       confirmText: 'Update',
@@ -115,7 +115,7 @@ export function useTetherActions({
         t.id === tetherId ? { ...t, deletedAt: now, updatedAt: now } : t
       ),
     }));
-    showToast('Tether unlinked');
+    showToast('Link removed');
   };
 
   return { handleCreateTether, handleEditTether, handleDeleteTether };

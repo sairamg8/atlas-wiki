@@ -247,7 +247,7 @@ export function WorkspaceTabs({
         {showTimeRibbon && (
           <span className="count-badge">
             <span className="count-full">
-              {filteredCount} of {totalInWorkspace} notes
+              {filteredCount} of {totalInWorkspace} todos
             </span>
             <span className="count-short">
               {filteredCount}/{totalInWorkspace}

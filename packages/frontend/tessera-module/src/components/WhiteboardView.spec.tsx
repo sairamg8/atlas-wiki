@@ -81,6 +81,7 @@ function Page() {
         setJson(next);
       }}
       onOpenNewBoardModal={vi.fn()}
+      onRenameBoard={vi.fn()}
       onDeleteBoard={vi.fn()}
     />
   );

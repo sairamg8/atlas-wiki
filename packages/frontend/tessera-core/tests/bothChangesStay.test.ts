@@ -105,3 +105,34 @@ test('two new texts of one subtask: the later one wins, the tick stays', () => {
     done: true,
   });
 });
+
+test('a board gets a new name here and there someone draws later: both stay', () => {
+  const scene = (...ids: string[]) =>
+    JSON.stringify({ elements: ids.map(id => ({ id, version: 1 })) });
+  const board = {
+    id: 'board',
+    workspaceId: base.workspaces[0]!.id,
+    taskId: null,
+    taskKey: null,
+    name: 'Bord',
+    sceneJson: scene('old'),
+    updatedAt: START,
+  };
+  const withBoard = (fields: object) => ({
+    ...base,
+    whiteboards: [{ ...board, ...fields }],
+  });
+  const renamed = withBoard({ name: 'Board', updatedAt: START + 1 });
+  const drawn = withBoard({
+    sceneJson: scene('old', 'new'),
+    updatedAt: START + 2,
+  });
+  for (const [here, there] of [
+    [renamed, drawn],
+    [drawn, renamed],
+  ] as const) {
+    const merged = mergeSnapshots3Way(withBoard({}), here, there).merged;
+    assert.equal(merged.whiteboards[0]!.name, 'Board');
+    assert.match(merged.whiteboards[0]!.sceneJson, /new/);
+  }
+});

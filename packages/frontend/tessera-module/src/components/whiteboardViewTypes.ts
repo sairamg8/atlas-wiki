@@ -14,5 +14,6 @@ export interface WhiteboardViewProps {
   onToggleFolder: (wsId: string) => void;
   onSaveBoardScene: (boardId: string, sceneJson: string) => void;
   onOpenNewBoardModal: (preset?: { wsId?: string; taskId?: string | null; taskKey?: string | null; defaultTitle?: string }) => void;
+  onRenameBoard: (boardId: string) => void;
   onDeleteBoard: (boardId: string) => void;
 }

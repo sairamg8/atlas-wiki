@@ -45,3 +45,23 @@ test('the keyboard is enough to jump to a todo', () => {
   fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
   expect(document.activeElement).toBe(input);
 });
+
+test('a status has its name, and no match says so', () => {
+  const noop = vi.fn();
+  render(
+    <CommandPaletteModal
+      open
+      items={[{ ...items[0]!, status: 'on_hold' }]}
+      onClose={noop}
+      onSelectItem={noop}
+      onCreateDraft={noop}
+      onSetView={noop}
+      onToggleControls={noop}
+      onOpenSync={noop}
+      onOpenTones={noop}
+    />
+  );
+  expect(screen.getByText('On Hold')).toBeTruthy();
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'zzz' } });
+  expect(screen.getByText('Nothing found.')).toBeTruthy();
+});

@@ -6,6 +6,8 @@ import { ZenAttachmentsSection } from "./ZenAttachmentsSection";
 import { ZenTagsSection } from "./ZenTagsSection";
 import { ZenTethersSection } from "./ZenTethersSection";
 
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 interface ZenSheetDetailsProps {
   draft: TesseraItem;
   isNewDraft: boolean;
@@ -69,7 +71,7 @@ export function ZenSheetDetails({
         onClick={onToggleDetails}
       >
         <span>
-          Details · #{draft.tags.length} tags · {attachments.length} files · {totalLinksCount} links
+          Details · {count(draft.tags.length, "tag")} · {count(attachments.length, "file")} · {count(totalLinksCount, "link")}
         </span>
         {showDetails ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
       </button>

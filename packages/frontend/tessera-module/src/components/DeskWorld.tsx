@@ -1,6 +1,6 @@
 import type { MutableRefObject } from "react";
 import type { ActiveFocusState, ClusterZone, TesseraItem, Tether, Workspace } from "@tessera/core";
-import { formatFocusDisplay } from "@tessera/core";
+import { formatFocusDisplay, statusLabel } from "@tessera/core";
 import { pressable } from "./pressable";
 
 interface DeskWorldProps {
@@ -141,7 +141,7 @@ export function DeskWorld({
               )}
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 2 }} onPointerDown={(e) => e.stopPropagation()}>
-                <span style={{ fontSize: "var(--text-micro)", color: "var(--text-muted)" }}>{item.status}</span>
+                <span style={{ fontSize: "var(--text-micro)", color: "var(--text-muted)" }}>{statusLabel(item.status)}</span>
                 <button
                   type="button"
                   className={`focus-btn ${isFocusing && activeFocus ? (activeFocus.isOvertime ? "overtime" : activeFocus.running ? "running" : "paused") : ""}`}

@@ -131,7 +131,7 @@ export function ZenEditorPanel({
           i => i.id === id && !i.deletedAt
         );
         const res = await askDialog({
-          title: 'Delete Note?',
+          title: 'Delete Todo?',
           message: `Delete "${initialTarget?.title || 'this item'}"? Focus activity history for this task will be preserved.`,
           confirmText: 'Delete',
           danger: true,

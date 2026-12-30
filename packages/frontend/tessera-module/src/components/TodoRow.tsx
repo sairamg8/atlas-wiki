@@ -1,6 +1,6 @@
 import { AlarmClock, Bell, Check, Clock, Link2, ListChecks, Pause, Play, Repeat } from "lucide-react";
 import type { ActiveFocusState, TesseraItem } from "@tessera/core";
-import { PRIORITY_FOLDERS, formatDueDateLabel, isItemOverdue } from "@tessera/core";
+import { PRIORITY_FOLDERS, formatDueDateLabel, isItemOverdue, statusLabel } from "@tessera/core";
 import { repeatLabel } from "../services/repeatLabel";
 import { isRinging, SNOOZE_MIN } from "../services/taskReminders";
 import { PRIO_CYCLE, PRIO_META, type TodoScope } from "./todosViewTypes";
@@ -53,7 +53,9 @@ export function TodoRow({
           className={`todo-check-hit ${isDone ? "checked" : ""}`}
           aria-label={isDone ? `Reopen ${item.title}` : `Complete ${item.title}`}
           aria-pressed={isDone}
-          onClick={() => {
+          onClick={(e) => {
+            // The list has moved after the first click of a double click.
+            if (e.detail > 1) return;
             const nextStatus = isDone ? "todo" : "done";
             onUpdateItem(item.id, { status: nextStatus });
             if (nextStatus === "done" && expandedPlanning && nextLinked.length > 0) {
@@ -159,7 +161,7 @@ export function TodoRow({
             )}
             {!isDone && item.status !== "todo" && (
               <span className="todo-status-chip" data-status={item.status}>
-                {item.status === "inprogress" ? "In Progress" : item.status === "on_hold" ? "On Hold" : item.status}
+                {statusLabel(item.status)}
               </span>
             )}
           </div>

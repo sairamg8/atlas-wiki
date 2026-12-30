@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { TesseraItem } from "@tessera/core";
 
 interface DeskCameraOptions {
@@ -98,6 +98,14 @@ export function useDeskCamera({ viewportRef, scopedItems, allItems, cancelCardDr
     setZoom(nz);
     setPan(clamped);
   }, [scopedItems, clampPan]);
+
+  /** Opens with every card in the window. */
+  const openedRef = useRef(false);
+  useLayoutEffect(() => {
+    if (openedRef.current || !scopedItems.length) return;
+    openedRef.current = true;
+    fitAll();
+  }, [fitAll, scopedItems]);
 
   useEffect(() => {
     const onResize = () => setPan((p) => clampPan(p.x, p.y, zoomRef.current));

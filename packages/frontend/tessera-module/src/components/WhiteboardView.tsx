@@ -3,7 +3,7 @@ import { Excalidraw } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
 import type { WhiteboardDoc } from '@tessera/core';
 import { ALL_WORKSPACES_ID, formatTimeAgo } from '@tessera/core';
-import { Folder, Plus, X } from 'lucide-react';
+import { Folder, Pencil, Plus, X } from 'lucide-react';
 import { WhiteboardSidebar } from './WhiteboardSidebar';
 import type { WhiteboardViewProps } from './whiteboardViewTypes';
 import { useWhiteboardDrawer } from './useWhiteboardDrawer';
@@ -23,6 +23,7 @@ export function WhiteboardView({
   onToggleFolder,
   onSaveBoardScene,
   onOpenNewBoardModal,
+  onRenameBoard,
   onDeleteBoard,
 }: WhiteboardViewProps) {
   const activeBoards = useMemo(
@@ -74,19 +75,24 @@ export function WhiteboardView({
       >
         📐 {b.name}
       </button>
-      {activeBoards.length > 1 && (
-        <button
-          type="button"
-          className="tab-del-x"
-          title="Delete Board"
-          onClick={e => {
-            e.stopPropagation();
-            onDeleteBoard(b.id);
-          }}
-        >
-          <X size={12} />
-        </button>
-      )}
+      <button
+        type="button"
+        className="tab-del-x"
+        title="Rename Board"
+        aria-label={`Rename ${b.name}`}
+        onClick={() => onRenameBoard(b.id)}
+      >
+        <Pencil size={12} />
+      </button>
+      <button
+        type="button"
+        className="tab-del-x"
+        title="Delete Board"
+        aria-label={`Delete ${b.name}`}
+        onClick={() => onDeleteBoard(b.id)}
+      >
+        <X size={12} />
+      </button>
     </div>
   );
 

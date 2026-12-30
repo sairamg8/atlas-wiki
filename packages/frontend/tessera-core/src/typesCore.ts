@@ -86,6 +86,10 @@ export const WORKFLOW_STATUSES: Array<{
   { key: 'done', label: 'Done', color: 'var(--crystal)' },
 ];
 
+/** The name of a status for a person; a status of one's own is its own name. */
+export const statusLabel = (status: TaskStatus) =>
+  WORKFLOW_STATUSES.find(s => s.key === status)?.label ?? status;
+
 /** Builds unified status options combining built-in workflow statuses with custom status columns from alive BoardTabs. */
 export function buildStatusOptions(
   boardTabs: BoardTab[] = []

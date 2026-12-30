@@ -72,9 +72,16 @@ export function mergeWhiteboardsSafely(
     const winner = latestEntity(lb, rb, baseBoard);
     // Deleting a todo takes its link off the board, also when the other device drew on it later.
     const unlinked = baseBoard?.taskId && !(lb.taskId && rb.taskId);
-    const board = unlinked
-      ? { ...winner, taskId: null, taskKey: null }
-      : winner;
+    // A new name stays, also when the other device drew on the board later.
+    const name =
+      winner.name === baseBoard?.name
+        ? (winner === rb ? lb : rb).name
+        : winner.name;
+    const board = {
+      ...winner,
+      name,
+      ...(unlinked ? { taskId: null, taskKey: null } : {}),
+    };
     if (
       lb.deletedAt ||
       rb.deletedAt ||

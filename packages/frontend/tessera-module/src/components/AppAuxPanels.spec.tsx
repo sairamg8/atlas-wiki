@@ -8,16 +8,18 @@ import { AppAuxPanels } from './AppAuxPanels';
 vi.mock('./WhiteboardView', () => ({
   WhiteboardView: ({
     onDeleteBoard,
-  }: {
-    onDeleteBoard: (id: string) => void;
-  }) => <button onClick={() => onDeleteBoard('b')}>Delete</button>,
+    onRenameBoard,
+  }: Record<string, (id: string) => void>) => (
+    <>
+      <button onClick={() => onDeleteBoard!('b')}>Delete</button>
+      <button onClick={() => onRenameBoard!('b')}>Rename</button>
+    </>
+  ),
 }));
 afterEach(cleanup);
 
-it.each([
-  ['Cancel', null, undefined],
-  ['Delete', { value: '' }, expect.any(Number)],
-])('asks before a whiteboard is deleted: %s', async (_, answer, deletedAt) => {
+/** One board, a click, and the answer to the question; gives back the board. */
+const click = async (name: string, answer: { value: string } | null) => {
   let snapshot = {
     ...createInitialSnapshot(1),
     whiteboards: [
@@ -37,8 +39,21 @@ it.each([
       } as unknown as Parameters<typeof AppAuxPanels>[0])}
     />
   );
-  const button = await screen.findByText('Delete');
+  const button = await screen.findByText(name);
   await act(async () => button.click());
   expect(askDialog).toHaveBeenCalledOnce();
-  expect(snapshot.whiteboards[0]!.deletedAt).toEqual(deletedAt);
+  return snapshot.whiteboards[0]!;
+};
+
+it.each([
+  ['Cancel', null, undefined],
+  ['Delete', { value: '' }, expect.any(Number)],
+])('asks before a whiteboard is deleted: %s', async (_, answer, deletedAt) => {
+  expect((await click('Delete', answer)).deletedAt).toEqual(deletedAt);
+});
+
+it('gives a whiteboard a new name, but never an empty one', async () => {
+  expect((await click('Rename', { value: ' Trip ' })).name).toBe('Trip');
+  cleanup();
+  expect((await click('Rename', { value: ' ' })).name).toBe('Plan');
 });

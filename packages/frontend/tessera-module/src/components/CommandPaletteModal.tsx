@@ -13,7 +13,7 @@ import type {
   ViewLens,
   Workspace,
 } from '@tessera/core';
-import { formatTimeAgo } from '@tessera/core';
+import { formatTimeAgo, statusLabel } from '@tessera/core';
 import { Bell, Cloud, Pin, Search } from 'lucide-react';
 import {
   checkAndroidNotificationPermission,
@@ -61,7 +61,7 @@ export function CommandPaletteModal({
 
   const q = query.trim().toLowerCase();
   const actions: Array<{ label: string; sub: string; run: () => void }> = [
-    { label: '+ Create New Draft Note', sub: 'Editor', run: onCreateDraft },
+    { label: '+ Create New Todo', sub: 'Editor', run: onCreateDraft },
     {
       label: 'View: Tasks — Todos (Daily & Priorities)',
       sub: 'Lens',
@@ -158,7 +158,7 @@ export function CommandPaletteModal({
               autoFocus
               type="text"
               className="cmd-palette-input"
-              placeholder="Jump to note, switch view, or open Whiteboard…"
+              placeholder="Jump to a todo, a view or a setting…"
               value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={e => {
@@ -185,7 +185,7 @@ export function CommandPaletteModal({
                   <strong>{it.key}</strong> · {it.title}
                 </span>
                 <span className="cmd-palette-sub">
-                  {it.status} · {it.vitality}
+                  {statusLabel(it.status)}
                 </span>
               </button>
             ))}
@@ -203,6 +203,9 @@ export function CommandPaletteModal({
                 <span className="cmd-palette-sub">{act.sub}</span>
               </button>
             ))}
+            {matchedItems.length + matchedActions.length === 0 && (
+              <p className="todos-group-empty">Nothing found.</p>
+            )}
           </div>
         </div>
       </div>

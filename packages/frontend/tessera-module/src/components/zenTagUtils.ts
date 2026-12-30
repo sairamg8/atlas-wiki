@@ -63,7 +63,7 @@ export function normalizeZenDraft(
     title:
       src.title.replace(/[\r\n]+/g, ' ').trim() ||
       src.body.trim().slice(0, 48) ||
-      'Untitled Note',
+      'Untitled',
     updatedAt: Date.now(),
   };
 }

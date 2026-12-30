@@ -99,6 +99,9 @@ export function NewBoardWizardModal({
     <div className="modal-backdrop" onClick={onClose}>
       <div
         className="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label="New Excalidraw Whiteboard"
         onClick={(e) => e.stopPropagation()}
         onContextMenu={(e) => {
           e.preventDefault();

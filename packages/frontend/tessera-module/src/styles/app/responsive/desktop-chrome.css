@@ -41,6 +41,26 @@
     margin-left: 0;
   }
 }
+/* Beside the sidebar of a normal window: shorter, so that all of it stays on one line. */
+@container todos-root (max-width: 780px) {
+  .app-root:not(.is-android-ui) .cmd-label-full,
+  .app-root:not(.is-android-ui) .cmd-btn kbd {
+    display: none;
+  }
+  .app-root:not(.is-android-ui) .cmd-label-short {
+    display: inline;
+  }
+  .app-root:not(.is-android-ui) .lens-tab {
+    padding-inline: 8px;
+  }
+}
+/* Too narrow for one line: the lenses take the second one, not the last button alone. */
+@container todos-root (max-width: 700px) {
+  .app-root:not(.is-android-ui) .lens-switcher {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
 
 /* Phone and Android: the bottom nav owns the views and the More sheet; Todos/List/Board stays as tabs in the view. */
 .app-root.is-android-ui .lens-switcher {

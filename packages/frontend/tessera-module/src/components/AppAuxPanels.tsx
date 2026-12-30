@@ -64,6 +64,22 @@ export function AppAuxPanels({
                 setBoardWizardPreset(preset ?? null);
                 setBoardWizardOpen(true);
               }}
+              onRenameBoard={async (boardId) => {
+                const res = await askDialog({
+                  title: "Rename Whiteboard",
+                  hasInput: true,
+                  defaultValue: snapshot.whiteboards.find((b) => b.id === boardId)?.name,
+                  confirmText: "Rename"
+                });
+                const name = res?.value.trim();
+                if (!name) return;
+                const now = Date.now();
+                setSnapshot((prev) => ({
+                  ...prev,
+                  updatedAt: now,
+                  whiteboards: prev.whiteboards.map((b) => (b.id === boardId ? { ...b, name, updatedAt: now } : b))
+                }));
+              }}
               onDeleteBoard={async (boardId) => {
                 const name = snapshot.whiteboards.find((b) => b.id === boardId)?.name;
                 const res = await askDialog({
