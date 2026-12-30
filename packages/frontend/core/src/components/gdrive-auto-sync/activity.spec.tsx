@@ -64,6 +64,7 @@ vi.mock('@affine/core/modules/workspace', () => ({
 }));
 vi.mock('@affine/core/modules/workspace-engine', () => ({
   _addLocalWorkspace: vi.fn(),
+  LOCAL_WORKSPACE_CHANGED_BROADCAST_CHANNEL_KEY: 'workspaces-changed',
   isRemoteWorkspaceDeleted: () => false,
   markRemoteWorkspaceDeleted: vi.fn(),
 }));

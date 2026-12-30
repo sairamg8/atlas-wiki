@@ -165,7 +165,7 @@ test('delete workspace and then restore it from backup', async ({ page }) => {
   await page.getByTestId('backup-panel-trigger').click();
   await expect(page.getByTestId('backup-workspace-item')).toHaveCount(1);
   await page.getByTestId('backup-workspace-item').click();
-  await page.getByRole('menuitem', { name: 'Enable local workspace' }).click();
+  await page.getByRole('menuitem', { name: 'Restore' }).click();
   const toast = page.locator(
     '[data-sonner-toast]:has-text("Workspace enabled successfully")'
   );

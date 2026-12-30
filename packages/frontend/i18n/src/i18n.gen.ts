@@ -1024,7 +1024,7 @@ export function useAFFiNEI18N(): {
         readonly count: string | number | bigint;
     }): string;
     /**
-      * `Delete workspace from this device and optionally delete all data.`
+      * `Delete it here, in your Google Drive and on your other devices.`
       */
     ["com.affine.deleteLeaveWorkspace.description"](): string;
     /**
@@ -1484,11 +1484,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.import.snapshot.tooltip"](): string;
     /**
-      * `.affine file`
+      * `Workspace backup (.affine)`
       */
     ["com.affine.import.dotaffinefile"](): string;
     /**
-      * `Import your Atlas Wiki db file (.affine)`
+      * `Opens a backup as a workspace of its own`
       */
     ["com.affine.import.dotaffinefile.tooltip"](): string;
     /**
@@ -1515,6 +1515,10 @@ export function useAFFiNEI18N(): {
       * `Import completed`
       */
     ["com.affine.import.status.success.title"](): string;
+    /**
+      * `The backup is a workspace of its own now. It has its old name: you can change it in Settings, Preference.`
+      */
+    ["com.affine.import.status.success.workspace"](): string;
     /**
       * `Some items were skipped or only partly imported:`
       */
@@ -3247,27 +3251,27 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.backup"](): string;
     /**
-      * `Manage archived local workspace files`
+      * `Workspaces that were deleted here or on another device. A restored one is a workspace of its own again.`
       */
     ["com.affine.settings.workspace.backup.subtitle"](): string;
     /**
-      * `No archived workspace files found`
+      * `No archived workspaces`
       */
     ["com.affine.settings.workspace.backup.empty"](): string;
     /**
-      * `Are you sure you want to delete this workspace. This action cannot be undone. Make sure you no longer need them before proceeding.`
+      * `This deletes the archived copy from this computer. It cannot be undone.`
       */
     ["com.affine.settings.workspace.backup.delete.warning"](): string;
     /**
-      * `Workspace backup deleted successfully`
+      * `Archived workspace deleted`
       */
     ["com.affine.settings.workspace.backup.delete.success"](): string;
     /**
-      * `Workspace enabled successfully`
+      * `Workspace restored`
       */
     ["com.affine.settings.workspace.backup.import.success"](): string;
     /**
-      * `Enable local workspace`
+      * `Restore`
       */
     ["com.affine.settings.workspace.backup.import"](): string;
     /**
@@ -5115,7 +5119,7 @@ export const TypedTrans: {
         ["0"]: JSX.Element;
     }>>;
     /**
-      * `Deleting <1>{{workspace}}</1> cannot be undone, please proceed with caution. All contents will be lost.`
+      * `<1>{{workspace}}</1> is deleted here, in your Google Drive and on your other devices. This cannot be undone.`
       */
     ["com.affine.workspaceDelete.description"]: ComponentType<TypedTransProps<{
         readonly workspace: string;
@@ -5123,9 +5127,9 @@ export const TypedTrans: {
         ["1"]: JSX.Element;
     }>>;
     /**
-      * `Deleting <1>{{workspace}}</1> will delete both local data and synced server data. This cannot be undone, so please proceed with caution.`
+      * `<1>{{workspace}}</1> is deleted here, in your Google Drive and on your other devices. This computer keeps a copy: Settings, Archived workspaces.`
       */
-    ["com.affine.workspaceDelete.description2"]: ComponentType<TypedTransProps<{
+    ["com.affine.workspaceDelete.description.archived"]: ComponentType<TypedTransProps<{
         readonly workspace: string;
     }, {
         ["1"]: JSX.Element;

@@ -19,6 +19,7 @@ vi.mock('@affine/core/modules/workspace', () => ({
 }));
 vi.mock('@affine/core/modules/workspace-engine', () => ({
   _addLocalWorkspace: vi.fn(),
+  LOCAL_WORKSPACE_CHANGED_BROADCAST_CHANNEL_KEY: 'workspaces-changed',
   markRemoteWorkspaceDeleted: vi.fn(),
 }));
 const unsent = vi.hoisted(() => vi.fn(async () => false));
@@ -106,4 +107,20 @@ it('ignores an old delete prompt after leaving the account', async () => {
   await pullOnce();
   await notify.warning.mock.calls[0][0].actions[0].onClick();
   expect(service.deleteWorkspace).not.toHaveBeenCalled();
+});
+
+it('sends a deletion at once, not at the next round', async () => {
+  nbstore.deleteDriveWorkspace.mockResolvedValue(undefined);
+  const { result, unmount } = renderHook(() =>
+    usePullDriveWorkspaces(account, true, email, vi.fn(), vi.fn())
+  );
+  await waitFor(() => expect(result.current.inventory).not.toBeNull());
+  config.addPendingDeletedWorkspace('gone', 7, email);
+  const list = new BroadcastChannel('workspaces-changed');
+  list.postMessage('gone');
+  await waitFor(() =>
+    expect(config.getPendingDeletedWorkspaces(email)).toEqual({})
+  );
+  list.close();
+  unmount();
 });

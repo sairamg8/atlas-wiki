@@ -7,6 +7,7 @@ import { CloudWorkspaceFlavoursProvider } from './impls/cloud';
 import {
   bindNativeLocalWorkspaceDelete,
   isRemoteWorkspaceDeleted,
+  LOCAL_WORKSPACE_CHANGED_BROADCAST_CHANNEL_KEY,
   LocalWorkspaceFlavoursProvider,
   markRemoteWorkspaceDeleted,
   setLocalWorkspaceIds,
@@ -15,6 +16,7 @@ import {
 export {
   bindNativeLocalWorkspaceDelete,
   isRemoteWorkspaceDeleted,
+  LOCAL_WORKSPACE_CHANGED_BROADCAST_CHANNEL_KEY,
   markRemoteWorkspaceDeleted,
 };
 export { base64ToUint8Array, uint8ArrayToBase64 } from './utils/base64';

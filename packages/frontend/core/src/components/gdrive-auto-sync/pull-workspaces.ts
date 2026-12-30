@@ -7,6 +7,7 @@ import {
 } from '@affine/core/modules/workspace';
 import {
   _addLocalWorkspace,
+  LOCAL_WORKSPACE_CHANGED_BROADCAST_CHANNEL_KEY,
   markRemoteWorkspaceDeleted,
 } from '@affine/core/modules/workspace-engine';
 import { addWorkspaceToAccount } from '@affine/core/modules/workspace-engine/impls/gdrive-accounts';
@@ -266,11 +267,21 @@ export function usePullDriveWorkspaces(
     };
     document.addEventListener('visibilitychange', refreshVisible);
     const timer = setInterval(refreshVisible, RELIST_EVERY_MS);
+    // A workspace deleted here must be gone on the other devices even if the app
+    // is closed right after it. A round that runs already may have missed it.
+    const changes = new BroadcastChannel(
+      LOCAL_WORKSPACE_CHANGED_BROADCAST_CHANNEL_KEY
+    );
+    changes.onmessage = () => {
+      if (!Object.keys(getPendingDeletedWorkspaces(email)).length) return;
+      Promise.resolve(pulling).then(refreshVisible, refreshVisible);
+    };
     return () => {
       alive = false;
       document.removeEventListener('visibilitychange', refreshVisible);
       refresh.current = null;
       clearInterval(timer);
+      changes.close();
     };
   }, [
     accountEmail,

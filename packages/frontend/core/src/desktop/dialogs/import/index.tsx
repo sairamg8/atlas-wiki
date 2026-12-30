@@ -517,9 +517,11 @@ const ImportingStatus = ({
 
 const SuccessStatus = ({
   warnings,
+  isWorkspaceFile,
   onComplete,
 }: {
   warnings: string[];
+  isWorkspaceFile?: boolean;
   onComplete: () => void;
 }) => {
   const t = useI18n();
@@ -541,6 +543,10 @@ const SuccessStatus = ({
             ))}
           </div>
         </>
+      ) : isWorkspaceFile ? (
+        <p className={style.importStatusContent}>
+          {t['com.affine.import.status.success.workspace']()}
+        </p>
       ) : (
         <p className={style.importStatusContent}>
           {t['com.affine.import.status.success.message']()}{' '}
@@ -792,6 +798,7 @@ export const ImportDialog = ({
         warnings={(importResult?.warnings ?? []).map(warning =>
           typeof warning === 'string' ? warning : warning.message
         )}
+        isWorkspaceFile={importResult?.isWorkspaceFile}
         onComplete={handleComplete}
       />
     ),

@@ -105,7 +105,7 @@ const BackupWorkspaceItem = ({ item }: { item: BackupWorkspaceItem }) => {
     } catch (error) {
       console.error(error);
       notify.error({
-        title: `"${item.name}" could not be enabled`,
+        title: `"${item.name}" could not be restored`,
         message: error instanceof Error ? error.message : String(error),
       });
     } finally {
