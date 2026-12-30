@@ -556,7 +556,7 @@
   "com.affine.quicksearch.group.searchfor": "Search for \"{{query}}\"",
   "com.affine.quicksearch.group.searchfor-locally": "Search for \"{{query}}\" (locally)",
   "com.affine.resetSyncStatus.button": "Reset sync",
-  "com.affine.resetSyncStatus.description": "This operation may fix some synchronization issues.",
+  "com.affine.resetSyncStatus.description": "Compares everything with Google Drive again, if something is missing on a device. Nothing is deleted.",
   "com.affine.rootAppSidebar.collections": "Collections",
   "com.affine.rootAppSidebar.doc.link-doc-only": "Only doc can be placed on here",
   "com.affine.rootAppSidebar.docs.no-subdoc": "No linked docs",

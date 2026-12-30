@@ -608,7 +608,7 @@ export class IndexerSyncImpl implements IndexerSync {
               additional: block.additional,
             })
           ),
-          summary: previewOf(result.blocks),
+          summary: previewOf(result.blocks) || result.summary,
         };
       }
       return null;
