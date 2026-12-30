@@ -40,37 +40,7 @@ import type {
 } from './type.js';
 import { applySnapshotTitle, readInTurn } from './utils.js';
 
-const CALLOUT_TYPE_MAP: Record<string, string> = {
-  note: '💡',
-  info: 'ℹ️',
-  tip: '🔥',
-  hint: '✅',
-  important: '‼️',
-  warning: '⚠️',
-  caution: '⚠️',
-  attention: '⚠️',
-  danger: '⚠️',
-  error: '🚨',
-  bug: '🐛',
-  example: '📌',
-  quote: '💬',
-  cite: '💬',
-  abstract: '📋',
-  summary: '📋',
-  todo: '☑️',
-  success: '✅',
-  check: '✅',
-  done: '✅',
-  failure: '❌',
-  fail: '❌',
-  missing: '❌',
-  question: '❓',
-  help: '❓',
-  faq: '❓',
-};
-
 const AMBIGUOUS_PAGE_LOOKUP = '__ambiguous__';
-const DEFAULT_CALLOUT_EMOJI = '💡';
 const OBSIDIAN_TEXT_FOOTNOTE_URL_PREFIX = 'data:text/plain;charset=utf-8,';
 const OBSIDIAN_ATTACHMENT_EMBED_TAG = 'obsidian-attachment';
 
@@ -133,18 +103,9 @@ function preprocessTitleHeader(markdown: string): string {
   );
 }
 
+/** `[!note]-` is a folded callout in Obsidian; the rest is Markdown for all. */
 function preprocessObsidianCallouts(markdown: string): string {
-  return markdown.replace(
-    /^(> *)\[!([^\]\n]+)\](?:[+-]?)([^\n]*)/gm,
-    (_, prefix, type, rest) => {
-      const calloutToken =
-        CALLOUT_TYPE_MAP[type.trim().toLowerCase()] ?? DEFAULT_CALLOUT_EMOJI;
-      const title = rest.trim();
-      return title
-        ? `${prefix}[!${calloutToken}] ${title}`
-        : `${prefix}[!${calloutToken}]`;
-    }
-  );
+  return markdown.replace(/^(> *\[![^\]\n]+\])[+-]/gm, '$1');
 }
 
 function isStructuredFootnoteDefinition(content: string): boolean {

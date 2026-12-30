@@ -2,17 +2,48 @@ import type { Root } from 'mdast';
 import type { Plugin } from 'unified';
 import { visit } from 'unist-util-visit';
 
+const CALLOUT_TYPE_MAP: Record<string, string> = {
+  note: '💡',
+  info: 'ℹ️',
+  tip: '🔥',
+  hint: '✅',
+  important: '‼️',
+  warning: '⚠️',
+  caution: '⚠️',
+  attention: '⚠️',
+  danger: '⚠️',
+  error: '🚨',
+  bug: '🐛',
+  example: '📌',
+  quote: '💬',
+  cite: '💬',
+  abstract: '📋',
+  summary: '📋',
+  todo: '☑️',
+  success: '✅',
+  check: '✅',
+  done: '✅',
+  failure: '❌',
+  fail: '❌',
+  missing: '❌',
+  question: '❓',
+  help: '❓',
+  faq: '❓',
+};
+
+const DEFAULT_CALLOUT_EMOJI = '💡';
+
 /**
- * The regex for the callout
- * The emoji is optional, so we use `[\p{Extended_Pictographic}]?` to match it
- * The `u` flag is for Unicode support
- * And only match the line start
- * @example
- * ```md
- * [!💡]
- * ```
+ * Our own export writes the emoji of a callout, or nothing: `[!💡]`, `[!]`.
+ * GitHub, Obsidian and others write its type: `[!WARNING]`.
  */
-const calloutRegex = /^\[!([\p{Extended_Pictographic}]?)\]/u;
+const calloutRegex = /^\[!([^\]\n]*)\]/;
+
+function toCalloutEmoji(mark: string) {
+  if (!/^\p{Letter}/u.test(mark)) return mark;
+  const type = mark.split('|')[0].trim().toLowerCase();
+  return CALLOUT_TYPE_MAP[type] ?? DEFAULT_CALLOUT_EMOJI;
+}
 
 export const remarkCallout: Plugin<[], Root> = () => {
   return tree => {
@@ -26,7 +57,7 @@ export const remarkCallout: Plugin<[], Root> = () => {
           const text = firstNode.value;
           const match = text.match(calloutRegex);
           if (match) {
-            const calloutEmoji = match[1];
+            const calloutEmoji = toCalloutEmoji(match[1]);
             // Set the callout data
             node.data = {
               isCallout: true,

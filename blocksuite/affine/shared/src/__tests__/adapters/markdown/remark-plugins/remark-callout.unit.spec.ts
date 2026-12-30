@@ -95,6 +95,21 @@ describe('remarkCallout plugin', () => {
     assertCallout(root, '💡', 'This is a callout with trailing whitespace');
   });
 
+  it.each([
+    ['⚠️', '⚠️'],
+    ['👨‍👩‍👧', '👨‍👩‍👧'],
+    ['🇮🇳', '🇮🇳'],
+    ['WARNING', '⚠️'],
+    ['tip', '🔥'],
+    ['my own type', '💡'],
+  ])('reads the callout mark [!%s]', (mark, emoji) => {
+    const root = process(`> [!${mark}] Text`);
+    expect(root.children[0].data).toEqual({
+      isCallout: true,
+      calloutEmoji: emoji,
+    });
+  });
+
   it('should not transform regular blockquote', async () => {
     const root = process('> This is a regular blockquote');
     assertRegularBlockquote(root, 'This is a regular blockquote');
