@@ -354,6 +354,7 @@ const importConfigs: Record<ImportType, ImportConfig> = {
           collection: docCollection,
           schema: getAFFiNEWorkspaceSchema(),
           imported: file,
+          fileName: file.name.split('.').slice(0, -1).join('.'),
           extensions: getStoreManager().config.init().value.get('store'),
         })
       );

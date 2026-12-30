@@ -8,6 +8,7 @@ type ImportDocxOptions = {
   collection: Workspace;
   schema: Schema;
   imported: Blob;
+  fileName?: string;
   extensions: ExtensionType[];
 };
 
@@ -18,12 +19,14 @@ type ImportDocxOptions = {
  * @param options.collection - The target doc collection.
  * @param options.schema - The schema of the target doc collection.
  * @param options.imported - The .docx file as a Blob.
+ * @param options.fileName - Optional title for the imported doc.
  * @returns A Promise that resolves to the ID of the newly created doc, or undefined if import fails.
  */
 async function importDocx({
   collection,
   schema,
   imported,
+  fileName,
   extensions,
 }: ImportDocxOptions) {
   try {
@@ -34,6 +37,7 @@ async function importDocx({
       collection,
       schema,
       html: value,
+      fileName,
       extensions,
     });
   } catch (e) {
