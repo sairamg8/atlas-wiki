@@ -44,10 +44,6 @@ export function useAFFiNEI18N(): {
       */
     ["404.hint"](): string;
     /**
-      * `Sign in to another account`
-      */
-    ["404.signOut"](): string;
-    /**
       * `All docs`
       */
     ["All pages"](): string;
@@ -148,7 +144,7 @@ export function useAFFiNEI18N(): {
       */
     ["Full Backup Description"](): string;
     /**
-      * `Sync all cloud data and export a complete workspace backup. Todos have their own backup: Settings, Todos, Backup.`
+      * `Sync everything first, then export the complete workspace. Todos have their own backup: Settings, Todos, Backup.`
       */
     ["Full Backup Hint"](): string;
     /**
@@ -156,7 +152,7 @@ export function useAFFiNEI18N(): {
       */
     ["Quick Export"](): string;
     /**
-      * `Skip cloud synchronization and quickly export current data(some attachments or docs may be missing)`
+      * `Export what is on this device now, without syncing first (some attachments or docs may be missing).`
       */
     ["Quick Export Description"](): string;
     /**
@@ -180,15 +176,15 @@ export function useAFFiNEI18N(): {
       */
     ["Export to PNG"](): string;
     /**
-      * `Favourite`
+      * `Favorite`
       */
     Favorite(): string;
     /**
-      * `Favourited`
+      * `Favorited`
       */
     Favorited(): string;
     /**
-      * `Favourites`
+      * `Favorites`
       */
     Favorites(): string;
     /**
@@ -444,7 +440,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.aboutAFFiNE.version.title"](): string;
     /**
-      * `Customise the appearance of the client.`
+      * `Customize the appearance of the client.`
       */
     ["com.affine.appearanceSettings.clientBorder.description"](): string;
     /**
@@ -452,11 +448,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.clientBorder.title"](): string;
     /**
-      * `Choose your colour mode`
+      * `Choose your color mode`
       */
     ["com.affine.appearanceSettings.color.description"](): string;
     /**
-      * `Colour mode`
+      * `Color mode`
       */
     ["com.affine.appearanceSettings.color.title"](): string;
     /**
@@ -540,7 +536,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.menubar.toggle"](): string;
     /**
-      * `Display the menubar app in the tray for quick access to Atlas Wiki or meeting recordings.`
+      * `Display the menubar app in the tray for quick access to Atlas Wiki.`
       */
     ["com.affine.appearanceSettings.menubar.description"](): string;
     /**
@@ -668,18 +664,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.showLinkedDocInSidebar.description"](): string;
     /**
-      * `Please enter your new email address below. We will send a verification link to this email address to complete the process.`
-      */
-    ["com.affine.auth.change.email.page.subtitle"](): string;
-    /**
-      * `Change email address`
-      */
-    ["com.affine.auth.change.email.page.title"](): string;
-    /**
-      * `Later`
-      */
-    ["com.affine.auth.later"](): string;
-    /**
       * `Open Atlas Wiki`
       */
     ["com.affine.auth.open.affine"](): string;
@@ -703,103 +687,6 @@ export function useAFFiNEI18N(): {
       * `Requires Atlas Wiki desktop app version 0.18 or later.`
       */
     ["com.affine.auth.open.affine.doc.footer-text"](): string;
-    /**
-      * `Please set a password of {{min}}-{{max}} characters with both letters and numbers to continue signing up with `
-      */
-    ["com.affine.auth.page.sent.email.subtitle"](options: Readonly<{
-        min: string;
-        max: string;
-    }>): string;
-    /**
-      * `Welcome to Atlas Wiki, you're almost there!`
-      */
-    ["com.affine.auth.page.sent.email.title"](): string;
-    /**
-      * `Set password failed`
-      */
-    ["com.affine.auth.password.set-failed"](): string;
-    /**
-      * `Password reset successful`
-      */
-    ["com.affine.auth.reset.password.page.success"](): string;
-    /**
-      * `Reset your Atlas Wiki password`
-      */
-    ["com.affine.auth.reset.password.page.title"](): string;
-    /**
-      * `Your password has been updated! You can sign in to Atlas Wiki with the new password.`
-      */
-    ["com.affine.auth.sent.reset.password.success.message"](): string;
-    /**
-      * `Your password has been saved! You can sign in to Atlas Wiki with email and password.`
-      */
-    ["com.affine.auth.sent.set.password.success.message"](): string;
-    /**
-      * `Save Email`
-      */
-    ["com.affine.auth.set.email.save"](): string;
-    /**
-      * `Maximum {{max}} characters`
-      */
-    ["com.affine.auth.set.password.message.maxlength"](options: {
-        readonly max: string;
-    }): string;
-    /**
-      * `Minimum {{min}} characters`
-      */
-    ["com.affine.auth.set.password.message.minlength"](options: {
-        readonly min: string;
-    }): string;
-    /**
-      * `Password set successful`
-      */
-    ["com.affine.auth.set.password.page.success"](): string;
-    /**
-      * `Set your Atlas Wiki password`
-      */
-    ["com.affine.auth.set.password.page.title"](): string;
-    /**
-      * `Set a password at least {{min}} letters long`
-      */
-    ["com.affine.auth.set.password.placeholder"](options: {
-        readonly min: string;
-    }): string;
-    /**
-      * `Confirm password`
-      */
-    ["com.affine.auth.set.password.placeholder.confirm"](): string;
-    /**
-      * `Save password`
-      */
-    ["com.affine.auth.set.password.save"](): string;
-    /**
-      * `Invalid email`
-      */
-    ["com.affine.auth.sign.email.error"](): string;
-    /**
-      * `Enter your email address`
-      */
-    ["com.affine.auth.sign.email.placeholder"](): string;
-    /**
-      * `Sign in to Atlas Wiki`
-      */
-    ["com.affine.auth.sign.in"](): string;
-    /**
-      * `The app will automatically open or redirect to the web version. If you encounter any issues, you can also click the button below to manually open the Atlas Wiki app.`
-      */
-    ["com.affine.auth.sign.up.success.subtitle"](): string;
-    /**
-      * `Your account has been created and you're now signed in!`
-      */
-    ["com.affine.auth.sign.up.success.title"](): string;
-    /**
-      * `You have successfully signed in. The app will automatically open or redirect to the web version. if you encounter any issues, you can also click the button below to  manually open the Atlas Wiki app.`
-      */
-    ["com.affine.auth.signed.success.subtitle"](): string;
-    /**
-      * `You're almost there!`
-      */
-    ["com.affine.auth.signed.success.title"](): string;
     /**
       * `Unable to sign in`
       */
@@ -889,7 +776,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.cmdk.affine.client-border-style.to"](): string;
     /**
-      * `Change colour mode to`
+      * `Change color mode to`
       */
     ["com.affine.cmdk.affine.color-mode.to"](): string;
     /**
@@ -913,7 +800,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.cmdk.affine.display-language.to"](): string;
     /**
-      * `Add to favourites`
+      * `Add to favorites`
       */
     ["com.affine.cmdk.affine.editor.add-to-favourites"](): string;
     /**
@@ -921,7 +808,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.cmdk.affine.editor.edgeless.presentation-start"](): string;
     /**
-      * `Remove from favourites`
+      * `Remove from favorites`
       */
     ["com.affine.cmdk.affine.editor.remove-from-favourites"](): string;
     /**
@@ -1349,11 +1236,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.export.success.title"](): string;
     /**
-      * `Add to favourites`
+      * `Add to favorites`
       */
     ["com.affine.favoritePageOperation.add"](): string;
     /**
-      * `Remove from favourites`
+      * `Remove from favorites`
       */
     ["com.affine.favoritePageOperation.remove"](): string;
     /**
@@ -1516,28 +1403,6 @@ export function useAFFiNEI18N(): {
       * `Failed to load template, please try again.`
       */
     ["com.affine.import-template.dialog.errorLoad"](): string;
-    /**
-      * `Create into a New Workspace`
-      */
-    ["com.affine.import-clipper.dialog.createDocToNewWorkspace"](): string;
-    /**
-      * `Create doc to "{{workspace}}"`
-      */
-    ["com.affine.import-clipper.dialog.createDocToWorkspace"](options: {
-        readonly workspace: string;
-    }): string;
-    /**
-      * `Create doc from Web Clipper`
-      */
-    ["com.affine.import-clipper.dialog.createDocFromClipper"](): string;
-    /**
-      * `Failed to import content, please try again.`
-      */
-    ["com.affine.import-clipper.dialog.errorImport"](): string;
-    /**
-      * `Failed to load content, please try again.`
-      */
-    ["com.affine.import-clipper.dialog.errorLoad"](): string;
     /**
       * `Support Markdown/Notion`
       */
@@ -2271,7 +2136,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.page.display.grouping"](): string;
     /**
-      * `Favourites`
+      * `Favorites`
       */
     ["com.affine.page.display.grouping.group-by-favourites"](): string;
     /**
@@ -2295,11 +2160,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.page.group-header.clear"](): string;
     /**
-      * `Favourited`
+      * `Favorited`
       */
     ["com.affine.page.group-header.favourited"](): string;
     /**
-      * `Not favourited`
+      * `Not favorited`
       */
     ["com.affine.page.group-header.not-favourited"](): string;
     /**
@@ -2324,70 +2189,6 @@ export function useAFFiNEI18N(): {
       * `Page`
       */
     ["com.affine.pageMode.page"](): string;
-    /**
-      * `Cancel`
-      */
-    ["com.affine.payment.modal.change.cancel"](): string;
-    /**
-      * `Change`
-      */
-    ["com.affine.payment.modal.change.confirm"](): string;
-    /**
-      * `Change your subscription`
-      */
-    ["com.affine.payment.modal.change.title"](): string;
-    /**
-      * `Cancel subscription`
-      */
-    ["com.affine.payment.modal.downgrade.cancel"](): string;
-    /**
-      * `You can still use Atlas Wiki Cloud Pro until the end of this billing period :)`
-      */
-    ["com.affine.payment.modal.downgrade.caption"](): string;
-    /**
-      * `Keep Atlas Wiki Cloud Pro`
-      */
-    ["com.affine.payment.modal.downgrade.confirm"](): string;
-    /**
-      * `Keep Team plan`
-      */
-    ["com.affine.payment.modal.downgrade.team-confirm"](): string;
-    /**
-      * `We're sorry to see you go, but we're always working to improve, and your feedback is welcome. We hope to see you return in the future.`
-      */
-    ["com.affine.payment.modal.downgrade.content"](): string;
-    /**
-      * `Are you sure?`
-      */
-    ["com.affine.payment.modal.downgrade.title"](): string;
-    /**
-      * `End checkout`
-      */
-    ["com.affine.payment.modal.end-checkout.confirm"](): string;
-    /**
-      * `End your open Stripe checkout before starting a new one for this plan.`
-      */
-    ["com.affine.payment.modal.end-checkout.description"](): string;
-    /**
-      * `End the previous checkout?`
-      */
-    ["com.affine.payment.modal.end-checkout.title"](): string;
-    /**
-      * `Cancel`
-      */
-    ["com.affine.payment.modal.resume.cancel"](): string;
-    /**
-      * `Confirm`
-      */
-    ["com.affine.payment.modal.resume.confirm"](): string;
-    /**
-      * `Are you sure you want to resume the subscription for your pro account? This means your payment method will be charged automatically at the end of each billing cycle, starting from the next billing cycle.`
-      */
-    ["com.affine.payment.modal.resume.content"](): string;
-    /**
-      * `Resume auto-renewal?`
-      */
-    ["com.affine.payment.modal.resume.title"](): string;
     /**
       * `Close`
       */
@@ -2533,11 +2334,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.explorer.tag-section-add-tooltip"](): string;
     /**
-      * `Favourites`
+      * `Favorites`
       */
     ["com.affine.rootAppSidebar.favorites"](): string;
     /**
-      * `No favourites`
+      * `No favorites`
       */
     ["com.affine.rootAppSidebar.favorites.empty"](): string;
     /**
@@ -2545,7 +2346,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.migration-data"](): string;
     /**
-      * `Empty the old favourites`
+      * `Empty the old favorites`
       */
     ["com.affine.rootAppSidebar.migration-data.clean-all"](): string;
     /**
@@ -2557,11 +2358,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.migration-data.clean-all.confirm"](): string;
     /**
-      * `The old "Favourites" will be replaced`
+      * `The old "Favorites" will be replaced`
       */
     ["com.affine.rootAppSidebar.migration-data.help"](): string;
     /**
-      * `Empty the old favourites`
+      * `Empty the old favorites`
       */
     ["com.affine.rootAppSidebar.migration-data.help.clean-all"](): string;
     /**
@@ -2593,11 +2394,11 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.organize.empty.new-folders-button"](): string;
     /**
-      * `Add to favourites`
+      * `Add to favorites`
       */
     ["com.affine.rootAppSidebar.organize.folder-add-favorite"](): string;
     /**
-      * `Remove from favourites`
+      * `Remove from favorites`
       */
     ["com.affine.rootAppSidebar.organize.folder-rm-favorite"](): string;
     /**
@@ -2708,22 +2509,6 @@ export function useAFFiNEI18N(): {
       * `You can choose to open the link in the desktop app or directly in the browser.`
       */
     ["com.affine.setting.appearance.open-in-app.hint"](): string;
-    /**
-      * `Ask me each time`
-      */
-    ["com.affine.setting.appearance.open-in-app.always-ask"](): string;
-    /**
-      * `Open links in desktop app`
-      */
-    ["com.affine.setting.appearance.open-in-app.open-in-desktop-app"](): string;
-    /**
-      * `Open links in browser`
-      */
-    ["com.affine.setting.appearance.open-in-app.open-in-web"](): string;
-    /**
-      * `Open Atlas Wiki links`
-      */
-    ["com.affine.setting.appearance.open-in-app.title"](): string;
     /**
       * `Editor`
       */
@@ -3250,7 +3035,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.meetings.record.permission-modal.open-setting"](): string;
     /**
-      * `You can view current workspace's information here.`
+      * `The name, the templates and the sync of this workspace.`
       */
     ["com.affine.settings.workspace.description"](): string;
     /**
@@ -3422,7 +3207,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.experimental-features.enable-adapter-panel.description"](): string;
     /**
-      * `Only an owner can edit the workspace avatar and name. Changes will be shown for everyone.`
+      * `The name and picture are shown on all your devices.`
       */
     ["com.affine.settings.workspace.not-owner"](): string;
     /**
@@ -3430,29 +3215,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.workspace.preferences"](): string;
     /**
-      * `Local`
-      */
-    ["com.affine.settings.workspace.state.local"](): string;
-    /**
-      * `Sync with Atlas Wiki Cloud`
-      */
-    ["com.affine.settings.workspace.state.sync-affine-cloud"](): string;
-    /**
-      * `Self-Hosted Server`
-      */
-    ["com.affine.settings.workspace.state.self-hosted"](): string;
-    /**
       * `Joined Workspace`
       */
     ["com.affine.settings.workspace.state.joined"](): string;
-    /**
-      * `Available Offline`
-      */
-    ["com.affine.settings.workspace.state.available-offline"](): string;
-    /**
-      * `Published to Web`
-      */
-    ["com.affine.settings.workspace.state.published"](): string;
     /**
       * `Team Workspace`
       */
@@ -3631,7 +3396,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.time.today"](): string;
     /**
-      * `Added to favourites`
+      * `Added to favorites`
       */
     ["com.affine.toastMessage.addedFavorites"](): string;
     /**
@@ -3667,7 +3432,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.toastMessage.permanentlyDeleted"](): string;
     /**
-      * `Removed from favourites`
+      * `Removed from favorites`
       */
     ["com.affine.toastMessage.removedFavorites"](): string;
     /**
@@ -3817,7 +3582,7 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.all-docs.quick-actions"](): string;
     /**
-      * `Favourite`
+      * `Favorite`
       */
     ["com.affine.all-docs.quick-action.favorite"](): string;
     /**
@@ -5259,13 +5024,13 @@ export const TypedTrans: {
         ["0"]: JSX.Element;
     }>>;
     /**
-      * `This action deletes the old Favourites section. <b>Your documents are safe</b>, ensure you've moved your frequently accessed documents to the new personal Favourites section.`
+      * `This action deletes the old Favorites section. <b>Your documents are safe</b>, ensure you've moved your frequently accessed documents to the new personal Favorites section.`
       */
     ["com.affine.rootAppSidebar.migration-data.clean-all.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
         b: JSX.Element;
     }>>;
     /**
-      * `<b>Your documents are safe</b>, but you'll need to re-pin your most-used ones. "Favourites" are now personal. Move items from the old shared section to your new personal section or remove the old one by clicking "Empty the old favourites" now.`
+      * `<b>Your documents are safe</b>, but you'll need to re-pin your most-used ones. "Favorites" are now personal. Move items from the old shared section to your new personal section or remove the old one by clicking "Empty the old favorites" now.`
       */
     ["com.affine.rootAppSidebar.migration-data.help.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
         b: JSX.Element;

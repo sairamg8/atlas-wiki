@@ -9,8 +9,6 @@ import {
   useNavigateHelper,
 } from '../../../components/hooks/use-navigate-helper';
 
-const noop = () => {};
-
 /**
  * only for web, should not be used in electron
  *
@@ -35,14 +33,7 @@ export const PageNotFound = ({
     desktopApi?.handler.ui.pingAppLayoutReady().catch(console.error);
   }, [desktopApi]);
 
-  return (
-    <NotFoundPage
-      hint={hint}
-      user={null}
-      onBack={handleBackButtonClick}
-      onSignOut={noop}
-    />
-  );
+  return <NotFoundPage hint={hint} onBack={handleBackButtonClick} />;
 };
 
 export const Component = () => {

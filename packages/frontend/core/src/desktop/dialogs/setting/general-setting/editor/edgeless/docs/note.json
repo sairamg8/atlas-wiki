@@ -91,7 +91,7 @@
                 "$blocksuite:internal:text$": true,
                 "delta": [
                   {
-                    "insert": "Write, draw, plan all at once."
+                    "insert": "A note on the canvas"
                   }
                 ]
               }
@@ -109,7 +109,7 @@
                 "$blocksuite:internal:text$": true,
                 "delta": [
                   {
-                    "insert": "Atlas Wiki is a workspace with fully merged docs,"
+                    "insert": "It holds text, lists, pictures"
                   }
                 ]
               }
@@ -127,7 +127,7 @@
                 "$blocksuite:internal:text$": true,
                 "delta": [
                   {
-                    "insert": "whiteboards and databases."
+                    "insert": "and tables."
                   }
                 ]
               }

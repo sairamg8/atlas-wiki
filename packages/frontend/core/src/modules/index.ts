@@ -28,7 +28,6 @@ import { configureHabitsModule } from './habits';
 import { configureI18nModule } from './i18n';
 import { configureIconPickerModule } from './icon-picker';
 import { configureImportModule } from './import';
-import { configureImportClipperModule } from './import-clipper';
 import { configureImportTemplateModule } from './import-template';
 import { configureIntegrationModule } from './integration';
 import { configureJournalModule } from './journal';
@@ -112,7 +111,6 @@ export function configureCommonModules(framework: Framework) {
   configureTemplateDocModule(framework);
   configureBlobManagementModule(framework);
   configureMediaModule(framework);
-  configureImportClipperModule(framework);
   configureNotificationModule(framework);
   configureIntegrationModule(framework);
   configureWorkspacePropertyModule(framework);

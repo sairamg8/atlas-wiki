@@ -140,7 +140,7 @@ export function usePullDriveWorkspaces(
         report('drive', {
           label: 'Google Drive',
           state: 'done',
-          detail: `${found.length} workspaces found`,
+          detail: 'Up to date',
         });
 
         for (const delId of deletedSet) {

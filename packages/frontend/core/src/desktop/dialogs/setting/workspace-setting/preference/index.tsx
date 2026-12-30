@@ -13,7 +13,6 @@ import { FrameworkScope, useService } from '@toeverything/infra';
 import { useCallback } from 'react';
 
 import { DeleteLeaveWorkspace } from './delete-leave-workspace';
-import { LabelsPanel } from './labels';
 import { ProfilePanel } from './profile';
 import { TemplateDocSetting } from './template';
 import type { WorkspaceSettingDetailProps } from './types';
@@ -54,7 +53,6 @@ export const WorkspaceSettingDetail = ({
           spreadCol={false}
         >
           <ProfilePanel />
-          <LabelsPanel />
         </SettingRow>
       </SettingWrapper>
       <TemplateDocSetting />
