@@ -13,7 +13,6 @@ import com.getcapacitor.annotation.CapacitorPlugin
 import kotlinx.coroutines.Dispatchers
 import timber.log.Timber
 import java.io.File
-import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -117,9 +116,7 @@ class FileSaverPlugin : Plugin() {
 
         launch(Dispatchers.IO) {
             try {
-                val output = context.contentResolver.openOutputStream(uri, "w")
-                    ?: throw IOException("Failed to open $uri")
-                output.use { out -> staged.file.inputStream().use { it.copyTo(out) } }
+                staged.writeTo(context.contentResolver, uri)
                 call.resolve(JSObject().apply { put("saved", true) })
             } catch (e: Exception) {
                 Timber.e(e, "Failed to save the file.")
