@@ -4,19 +4,33 @@ import { parse } from 'tldts';
 
 type SanitizeSvgOptions = {
   svg?: Config;
-  foreignObjectHtml?: Config;
 };
 
 const MAX_NESTED_SVG_IMAGE_DEPTH = 2;
 
+// Mermaid's native renderer writes the words of a diagram as HTML inside a
+// `foreignObject`. Only these text marks get through, and only there.
+const LABEL_TAGS = ['div', 'span', 'p', 'br', 'b', 'strong', 'i', 'em'];
+const LABEL_STYLES = new Set([
+  'color',
+  'display',
+  'font-size',
+  'font-style',
+  'font-weight',
+  'height',
+  'line-height',
+  'max-width',
+  'text-align',
+  'vertical-align',
+  'white-space',
+  'width',
+]);
+
 const DEFAULT_SVG_SANITIZE_CONFIG: Config = {
   USE_PROFILES: { svg: true },
-  ADD_TAGS: ['use'],
+  ADD_TAGS: ['use', 'foreignObject', ...LABEL_TAGS],
   ADD_ATTR: ['href', 'xlink:href', 'class', 'style', 'id'],
-};
-
-const DEFAULT_FOREIGN_OBJECT_HTML_SANITIZE_CONFIG: Config = {
-  USE_PROFILES: { html: true },
+  HTML_INTEGRATION_POINTS: { foreignobject: true },
 };
 
 const SAFE_LINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -60,13 +74,6 @@ function getSvgSanitizeConfig(options?: SanitizeSvgOptions) {
   return {
     ...DEFAULT_SVG_SANITIZE_CONFIG,
     ...options?.svg,
-  };
-}
-
-function getForeignObjectHtmlSanitizeConfig(options?: SanitizeSvgOptions) {
-  return {
-    ...DEFAULT_FOREIGN_OBJECT_HTML_SANITIZE_CONFIG,
-    ...options?.foreignObjectHtml,
   };
 }
 
@@ -135,6 +142,12 @@ function ensureSvgRoot(
   parser: DOMParser
 ) {
   if (hasSvgRoot(sanitized)) {
+    // HTML in a label (`<br>`) is not XML.
+    if (/<foreignobject[\s>]/i.test(sanitized)) {
+      return parser
+        .parseFromString(sanitized, 'text/html')
+        .querySelector('svg');
+    }
     const sanitizedDoc = parser.parseFromString(sanitized, 'image/svg+xml');
     const sanitizedRoot = sanitizedDoc.documentElement;
     return sanitizedRoot?.tagName.toLowerCase() === 'svg'
@@ -154,15 +167,21 @@ function ensureSvgRoot(
   return svgRoot;
 }
 
-function sanitizeForeignObjects(
-  root: ParentNode,
-  options?: SanitizeSvgOptions
-) {
-  root.querySelectorAll('foreignObject, foreignobject').forEach(element => {
-    element.innerHTML = DOMPurify.sanitize(
-      element.innerHTML,
-      getForeignObjectHtmlSanitizeConfig(options)
-    );
+/** SVG has tags of its own that are something else as HTML: `style`, `a`. */
+function tightenLabels(root: ParentNode) {
+  root.querySelectorAll('foreignObject *').forEach(element => {
+    if (element.localName === 'style') {
+      element.remove();
+    } else if (!LABEL_TAGS.includes(element.localName)) {
+      element.replaceWith(...element.childNodes);
+    } else if (element.hasAttribute('style')) {
+      const rules = (element.getAttribute('style') ?? '')
+        .split(';')
+        .filter(rule =>
+          LABEL_STYLES.has(rule.split(':')[0].trim().toLowerCase())
+        );
+      element.setAttribute('style', rules.join(';'));
+    }
   });
 }
 
@@ -297,7 +316,7 @@ function sanitizeSvgWithDepth(
   if (typeof sanitized !== 'string') return '';
   const sanitizedRoot = ensureSvgRoot(originalRoot, sanitized, parser);
   if (!sanitizedRoot) return '';
-  sanitizeForeignObjects(sanitizedRoot, options);
+  tightenLabels(sanitizedRoot);
   tightenSvgTree(sanitizedRoot, options, depth);
   return new XMLSerializer().serializeToString(sanitizedRoot).trim();
 }
