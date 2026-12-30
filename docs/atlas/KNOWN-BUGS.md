@@ -1,6 +1,6 @@
 # Known bugs and open checks
 
-State: 29 December 2026. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
+State: 30 December 2026. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
 
 How to use it: fix a bug with a test that fails on the old code, then delete its line here and name the ID in the commit. Numbers with `#` are records in the shared memory (`mem read 496`).
 
@@ -8,7 +8,7 @@ How to use it: fix a bug with a test that fails on the old code, then delete its
 
 - **TO29 Keys** (low): the todos in the Constellation are painted on a canvas, so Tab does not reach them. The list, the Desk and Ctrl+K open the same todos by keyboard. A fix is a new feature, so it waits for a decision.
 
-See the [sweep handoff](sweep/HANDOFF.md) for remaining work.
+On 30 December the real desktop app was used feature by feature, with a second device on a simulated Google Drive: Todos, habits, docs, canvas, search, journals, templates, folders, tags, collections, trash, import, export, backup, settings, both themes. What was wrong is fixed, see [below](#fixed-in-the-check-of-the-features-30-december). What nobody has tried yet is under "To check".
 
 ## Suspicions of the sweep, not checked yet
 
@@ -64,7 +64,7 @@ New with the sweep of 28 December. Its fixes are the commits from `2a51eeeb79` t
 ## To check on the computer
 
 - [ ] Todos after the style fixes of 28 December: checkboxes can be seen, long words stay in their box, long menus scroll. No test looks at these.
-- [ ] Import and export with real Markdown, HTML, Notion and PDF files.
+- [ ] Import from OneNote. There was no file to try it with.
 - [ ] Google sign-in and `affine:` links in the installed rpm and deb, not only in the development build (E12).
 - [ ] **L10** Two tabs with two workspaces: Done on a habit alarm in one tab ticks the habit in the other one at once.
 - [ ] **E1** Start Atlas while the keyring is locked, for example with automatic login. A message says so, and after unlocking and a restart Drive works without a new sign-in.
@@ -89,6 +89,11 @@ They cost more to change than they hurt. Reopen one if it bothers you.
 - **Habit schedules:** days and times from two offline devices both stay only when both have this version. If a schedule is changed on a new version and later that day on an older one, the first change stays.
 - **L11** The ticks of habits that were deleted before this fix stay in the database. So does a single tick that another device makes offline after the deletion.
 - **L13** With a full localStorage, a press on a habit of a workspace that is not open is lost if the app is closed before that workspace is opened.
+- **Large imports:** an archive above 256 MB is read by the native reader, which keeps less than the usual one (formulas, tables and lists get simpler).
+- **HTML import** takes single `.html` files. An export of a doc with pictures is a zip, and that one can only be read as Markdown, snapshot or backup.
+- **Notion callouts** arrive as quotes.
+- **Diagrams on Android** come from the native renderer: the name of the main branch in a Git graph is dark on blue there.
+- **Closing right after a large import** takes up to 10 seconds, the longest that Atlas waits for Google Drive. The rest goes there after the next start.
 - **Canvas snapshots** do not say that they are canvases. The import takes a doc without a note that a page shows as a canvas, so a canvas with a note copied from a page comes back as a page.
 
 ## Drive sync, measured on 29 December
@@ -146,6 +151,26 @@ The real desktop app on two devices, with a simulated Google Drive that takes 15
 
 - **SH36 Full** The persistent save warning blocked dialog controls on a short screen.
 - **CA26 Mouse** Deleting a new mind map immediately also undid its creation in a single undo step.
+
+## Fixed in the check of the features, 30 December
+
+The worst ones. Each row has a test. Changes that only concern words, looks or removed filters have none. The commits after `1200df8` have the details.
+
+| Where         | What went wrong                                                                                                                                                       | How bad |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Storage, sync | The lock for a note or a file let several in at once, and one that asked in that moment waited for ever: the fourth copy of a picture stayed empty, a note could hang | high    |
+| Import        | A file that a note links to (Markdown, Notion, Obsidian, Bear) was only an unused file in the storage, and the link led nowhere                                       | high    |
+| Import, paste | Code, tables and formulas in a quote or a callout, and pictures in a quote, a list or a table were dropped. So were `<img>`, `<video>` and links like `[text][1]`     | high    |
+| Import        | The desktop app dropped formulas, tables, lists and links of Notion, Markdown, Obsidian and Bear files                                                                | high    |
+| Android       | Saving over a longer file left the end of the old one behind it                                                                                                       | high    |
+| Workspaces    | A deleted workspace came back or stayed on other devices for a while                                                                                                  | medium  |
+| Diagrams      | With the renderer of Android the words were cut off, and in the dark theme they could not be read. Own colours could not be read in either                            | medium  |
+| Typst         | Black words on black in the dark theme, and a page far too high                                                                                                       | medium  |
+| Todos         | A double click completed two todos, "Synced from Cloud" showed up without a reason, an edit counted late                                                              | medium  |
+| Search        | The page with exactly the typed title was not on top                                                                                                                  | medium  |
+| Journals      | A day that was started on two devices hid one of the two. With a template the cursor was before the first word                                                        | medium  |
+| Export        | Markdown and HTML left out files, equations and the icon of a callout                                                                                                 | medium  |
+| Menus         | A page made from a menu lost the cursor in its title                                                                                                                  | low     |
 
 ## Fixed in the sweep of the upgrade and downgrade pipelines
 

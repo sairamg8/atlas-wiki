@@ -50,7 +50,7 @@ export async function crawlingDocData({
         markdownPreview: block.markdownPreview,
       })
     ),
-    preview: previewOf(result.blocks) || result.summary,
+    preview: previewOf(result.blocks),
     title: result.title,
   };
 }
