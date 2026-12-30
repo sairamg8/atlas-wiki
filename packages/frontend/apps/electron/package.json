@@ -32,8 +32,7 @@
     "make": "electron-forge make",
     "make-squirrel": "r ./scripts/make-squirrel.ts",
     "make-nsis": "r ./scripts/make-nsis.ts",
-    "sign-macos": "r ./scripts/sign-macos.ts",
-    "sign-windows": "r ./scripts/sign-windows.ts"
+    "sign-macos": "r ./scripts/sign-macos.ts"
   },
   "devDependencies": {
     "@affine-tools/cli": "workspace:*",

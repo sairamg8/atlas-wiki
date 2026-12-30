@@ -21,17 +21,17 @@ export function useLeaveMissingWorkspace({
   id,
   listed,
   listLoading,
-  localOnly,
+  leaves,
 }: {
   id: string | undefined;
   /** The list of workspaces on this device has it. */
   listed: boolean;
   listLoading: boolean;
-  /** The link names no server that could still have it. */
-  localOnly: boolean;
+  /** Desktop and Android leave; the web build shows "page not found". */
+  leaves: boolean;
 }) {
   const { jumpToIndex } = useNavigateHelper();
-  const missing = !!id && localOnly && !listLoading && !listed;
+  const missing = !!id && leaves && !listLoading && !listed;
   useEffect(() => {
     if (!missing) return;
     const timer = setTimeout(() => jumpToIndex(RouteLogic.REPLACE), GRACE_MS);

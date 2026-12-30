@@ -1196,19 +1196,6 @@ export const PackageList = [
     ],
   },
   {
-    location: 'packages/frontend/apps/mobile',
-    name: '@affine/mobile',
-    workspaceDependencies: [
-      'packages/frontend/component',
-      'packages/frontend/core',
-      'packages/common/env',
-      'packages/common/nbstore',
-      'packages/frontend/track',
-      'blocksuite/affine/all',
-      'packages/common/infra',
-    ],
-  },
-  {
     location: 'packages/frontend/apps/mobile-shared',
     name: '@affine/mobile-shared',
     workspaceDependencies: ['packages/frontend/core'],
@@ -1330,11 +1317,6 @@ export const PackageList = [
   {
     location: 'tests/affine-local',
     name: '@affine-test/affine-local',
-    workspaceDependencies: ['tests/kit'],
-  },
-  {
-    location: 'tests/affine-mobile',
-    name: '@affine-test/affine-mobile',
     workspaceDependencies: ['tests/kit'],
   },
   {
@@ -1469,7 +1451,6 @@ export type PackageName =
   | '@affine/android'
   | '@affine/electron'
   | '@affine/electron-renderer'
-  | '@affine/mobile'
   | '@affine/mobile-shared'
   | '@affine/web'
   | '@atlas/shared'
@@ -1486,7 +1467,6 @@ export type PackageName =
   | '@affine/track'
   | '@affine-test/affine-desktop'
   | '@affine-test/affine-local'
-  | '@affine-test/affine-mobile'
   | '@affine-test/blocksuite'
   | '@affine-test/kit'
   | '@types/assets'

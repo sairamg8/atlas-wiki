@@ -1,5 +1,4 @@
 import {
-  deleteAccountMutation,
   getCurrentUserQuery,
   removeAvatarMutation,
   updateUserProfileMutation,
@@ -221,12 +220,5 @@ export class AuthStore extends Store {
     }
 
     return data.data;
-  }
-
-  async deleteAccount() {
-    const res = await this.gqlService.gql({
-      query: deleteAccountMutation,
-    });
-    return res.deleteAccount;
   }
 }

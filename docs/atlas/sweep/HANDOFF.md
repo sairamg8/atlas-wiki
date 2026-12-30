@@ -2,7 +2,7 @@
 
 Owner decision: Atlas Wiki is its own app and never takes a version of AFFiNE again. Faults that only concern AFFiNE's editor are no longer hunted. The work goes into Google Drive, sync, todos and habits.
 
-- What the update and the way back are now, and how they were proven: [RENAME-AND-DOWNGRADE](../RENAME-AND-DOWNGRADE.md) and [UPDATER-PLAN](../UPDATER-PLAN.md).
+- The app does not update itself. How to install it and how to release it: [INSTALLING](../INSTALLING.md) and [RELEASING](../RELEASING.md).
 - The check with the real app, also without a release: `xvfb-run -a -s "-screen 0 1400x900x24" node tools/atlas/app-check/run.mjs <old> <new> <old>`. A version is a package or a folder with the built app.
 - Everything below is the state before that decision.
 

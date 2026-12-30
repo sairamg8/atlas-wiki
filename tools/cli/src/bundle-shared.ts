@@ -2,7 +2,6 @@ import type { Configuration as RspackDevServerConfiguration } from '@rspack/dev-
 
 export const RSPACK_SUPPORTED_PACKAGES = [
   '@affine/web',
-  '@affine/mobile',
   '@affine/android',
   '@affine/electron-renderer',
   '@affine/reader',

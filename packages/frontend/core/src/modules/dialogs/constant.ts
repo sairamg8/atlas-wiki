@@ -28,18 +28,6 @@ export type GLOBAL_DIALOG_SCHEMA = {
     templateMode: DocMode;
     snapshotUrl: string;
   }) => void;
-  'sign-in': (props: { server?: string; step?: string }) => void;
-  'change-password': (props: {
-    server?: string;
-    hasPassword?: boolean;
-  }) => void;
-  'verify-email': (props: { server?: string; changeEmail?: boolean }) => void;
-  'enable-cloud': (props: {
-    workspaceId: string;
-    openPageId?: string;
-    serverId?: string;
-  }) => boolean;
-  'deleted-account': () => void;
 };
 
 export type WORKSPACE_DIALOG_SCHEMA = {

@@ -19,8 +19,6 @@ interface OpenAppProps {
   mode?: 'auth' | 'open-doc'; // default to 'auth'
 }
 const channel = BUILD_CONFIG.appBuildType;
-const url =
-  'https://affine.pro/download' + (channel !== 'stable' ? '/beta-canary' : '');
 
 export const OpenInAppPage = ({
   urlToOpen,
@@ -33,7 +31,7 @@ export const OpenInAppPage = ({
   const t = useI18n();
 
   const openDownloadLink = useCallback(() => {
-    open(url, '_blank');
+    open(BUILD_CONFIG.downloadUrl, '_blank');
   }, []);
 
   const appIcon = appIconMap[channel];
@@ -64,33 +62,6 @@ export const OpenInAppPage = ({
         <a href="/" rel="noreferrer" className={styles.affineLogo}>
           <AtlasLogo size={24} />
         </a>
-
-        <div className={styles.topNavLinks}>
-          <a
-            href="https://affine.pro"
-            target="_blank"
-            rel="noreferrer"
-            className={styles.topNavLink}
-          >
-            Official Website
-          </a>
-          <a
-            href="https://affine.pro/blog"
-            target="_blank"
-            rel="noreferrer"
-            className={styles.topNavLink}
-          >
-            Blog
-          </a>
-          <a
-            href="https://affine.pro/about-us"
-            target="_blank"
-            rel="noreferrer"
-            className={styles.topNavLink}
-          >
-            Contact us
-          </a>
-        </div>
 
         <Button onClick={openDownloadLink}>
           {t['com.affine.auth.open.affine.download-app']()}

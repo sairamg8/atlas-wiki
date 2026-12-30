@@ -5,7 +5,6 @@ import { OnEvent, Service } from '@toeverything/infra';
 import { nanoid } from 'nanoid';
 import { distinctUntilChanged, map, skip, type Subscription } from 'rxjs';
 
-import type { GlobalDialogService } from '../../dialogs';
 import { ApplicationFocused } from '../../lifecycle';
 import type { UrlService } from '../../url';
 import { AuthSession } from '../entities/session';
@@ -53,7 +52,6 @@ export class AuthService extends Service {
     private readonly fetchService: FetchService,
     private readonly store: AuthStore,
     private readonly urlService: UrlService,
-    private readonly dialogService: GlobalDialogService,
     private readonly serverRealtimeService: ServerRealtimeService,
     private readonly serverService: ServerService
   ) {
@@ -324,20 +322,6 @@ export class AuthService extends Service {
       this.store.setCachedAuthSession(null);
       this.session.revalidate();
     }
-  }
-
-  async deleteAccount() {
-    const res = await this.store.deleteAccount();
-    try {
-      await this.store.clearSession();
-    } catch (error) {
-      console.error('Failed to clear session after account deletion', error);
-    } finally {
-      this.store.setCachedAuthSession(null);
-      this.session.revalidate();
-      this.dialogService.open('deleted-account', {});
-    }
-    return res;
   }
 
   async checkUserByEmail(email: string) {

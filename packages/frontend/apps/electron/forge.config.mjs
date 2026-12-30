@@ -234,7 +234,7 @@ const makers = [
       name: productName,
       setupIcon: icoPath,
       iconUrl: iconUrl,
-      loadingGif: './resources/icons/affine_installing.gif',
+      loadingGif: './resources/icons/atlas_installing.gif',
     },
   },
   !process.env.SKIP_BUNDLE && {
@@ -407,7 +407,7 @@ export default {
       /\/forge\.config\.mjs$/,
       /\/dev-app-update\.yml$/,
       // Only the installers need these pictures.
-      /\/resources\/icons\/(dmg-|nsis-|affine_installing|.*\.(icns|ico)$)/,
+      /\/resources\/icons\/(dmg-|nsis-|atlas_installing|.*\.(icns|ico)$)/,
       // Output of the type check, next to the bundles.
       /^\/dist\/((main|helper|preload|shared)($|\/)|tsconfig\.tsbuildinfo$)/,
       /\/resources\/app-update\.yml$/,

@@ -97,8 +97,7 @@ Removed UI:
 - 404 page: no signed-in user, no sign-in form.
 
 Stage 2 (not done yet): the `modules/cloud` internals (AuthService, ServersService, cloud
-workspace flavour, `nbstore/impls/cloud`), the sign-in and enable-cloud dialogs, and the
-`share-menu` module are now dead code. They are deleted together with the workspace-engine
+workspace flavour, `nbstore/impls/cloud`) are now dead code. The dialogs went on 30 December. They are deleted together with the workspace-engine
 rewrite for Google Drive sync (Phase 2), so local workspaces never break in between.
 
 ## 4. Billing, Pro upsells, quotas, licenses
@@ -208,7 +207,7 @@ About 22 MB of videos and pictures in `packages/frontend/core/public` that no co
 page shows: the AI and "Star us" videos, eight pictures of an old welcome page, and the screenshots
 that only a web app store reads. `static/newIssue.mp4` and `static/templates` are used and stay.
 
-## 8. What was left of AFFiNE's project (2026-12-30)
+## 10. What was left of AFFiNE's project (2026-12-30)
 
 | Path                                                                                                                                    | Change                                                                                                                                                                                                             |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -219,3 +218,8 @@ that only a web app store reads. `static/newIssue.mp4` and `static/templates` ar
 | `core/src/components/pure/help-island`, the command "What's new"                                                                        | Deleted, they opened AFFiNE's pages or a page that does not exist.                                                                                                                                                 |
 | `apps/android`: `ai/`, `components/`, `theme/`, `service/{GraphQL,SSE,Web}Service.kt`, `AIButtonPlugin.kt`, the Gradle module `service` | Deleted, the AI chat had no button any more. Compose, Hilt, Apollo and KSP went with it.                                                                                                                           |
 | `i18n`                                                                                                                                  | 1174 texts that no code names (cloud, payment, AI, updates) deleted by `yarn workspace @affine/i18n build --cleanup`. It used to delete plurals and texts with a changing name that are in use; now it keeps them. |
+
+- 30 December 2026: AFFiNE's own phone interface (`core/src/mobile`, `apps/mobile`, its end-to-end tests), which
+  the Android app never used, and the windows for an AFFiNE account and shared pages: sign in, change
+  password, verify email, enable cloud, deleted account, share page, notifications. 328 source files that no app
+  loads any more, found by following every import from the starting points of the desktop, Android and web build.

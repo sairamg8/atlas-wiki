@@ -48,10 +48,6 @@ export function useAFFiNEI18N(): {
       */
     ["404.signOut"](): string;
     /**
-      * `Atlas Wiki Cloud`
-      */
-    ["AFFiNE Cloud"](): string;
-    /**
       * `All docs`
       */
     ["All pages"](): string;
@@ -79,10 +75,6 @@ export function useAFFiNEI18N(): {
       * `Confirm`
       */
     Confirm(): string;
-    /**
-      * `Continue`
-      */
-    Continue(): string;
     /**
       * `Convert to `
       */
@@ -147,10 +139,6 @@ export function useAFFiNEI18N(): {
       * `Edit`
       */
     Edit(): string;
-    /**
-      * `Enable`
-      */
-    Enable(): string;
     /**
       * `Full Backup`
       */
@@ -242,14 +230,6 @@ export function useAFFiNEI18N(): {
       */
     Invite(): string;
     /**
-      * `Invite members`
-      */
-    ["Invite Members"](): string;
-    /**
-      * `Invited members will collaborate with you in current workspace`
-      */
-    ["Invite Members Message"](): string;
-    /**
       * `Leave`
       */
     Leave(): string;
@@ -257,10 +237,6 @@ export function useAFFiNEI18N(): {
       * `Hyperlink (with selected text)`
       */
     Link(): string;
-    /**
-      * `Loading...`
-      */
-    Loading(): string;
     /**
       * `Local`
       */
@@ -334,10 +310,6 @@ export function useAFFiNEI18N(): {
       */
     Select(): string;
     /**
-      * `Sign in to Atlas Wiki`
-      */
-    ["Sign in"](): string;
-    /**
       * `Sign in and enable`
       */
     ["Sign in and Enable"](): string;
@@ -357,10 +329,6 @@ export function useAFFiNEI18N(): {
       * `Successfully deleted`
       */
     ["Successfully deleted"](): string;
-    /**
-      * `Successfully joined!`
-      */
-    ["Successfully joined!"](): string;
     /**
       * `Switch`
       */
@@ -413,10 +381,6 @@ export function useAFFiNEI18N(): {
       * `Users`
       */
     Users(): string;
-    /**
-      * `Visit workspace`
-      */
-    ["Visit Workspace"](): string;
     /**
       * `Workspace name`
       */
@@ -479,22 +443,6 @@ export function useAFFiNEI18N(): {
       * `Version`
       */
     ["com.affine.aboutAFFiNE.version.title"](): string;
-    /**
-      * `Cancel`
-      */
-    ["com.affine.ai.login-required.dialog-cancel"](): string;
-    /**
-      * `Sign in`
-      */
-    ["com.affine.ai.login-required.dialog-confirm"](): string;
-    /**
-      * `To use Atlas Wiki AI, please sign in to your Atlas Wiki Cloud account.`
-      */
-    ["com.affine.ai.login-required.dialog-content"](): string;
-    /**
-      * `Sign in to continue`
-      */
-    ["com.affine.ai.login-required.dialog-title"](): string;
     /**
       * `Customise the appearance of the client.`
       */
@@ -720,12 +668,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.appearanceSettings.showLinkedDocInSidebar.description"](): string;
     /**
-      * `Your current email is {{email}}. We'll send a confirmation link there first so you can securely switch to a new email address.`
-      */
-    ["com.affine.auth.change.email.message"](options: {
-        readonly email: string;
-    }): string;
-    /**
       * `Please enter your new email address below. We will send a verification link to this email address to complete the process.`
       */
     ["com.affine.auth.change.email.page.subtitle"](): string;
@@ -773,25 +715,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.page.sent.email.title"](): string;
     /**
-      * `Password`
-      */
-    ["com.affine.auth.password"](): string;
-    /**
-      * `Invalid password`
-      */
-    ["com.affine.auth.password.error"](): string;
-    /**
       * `Set password failed`
       */
     ["com.affine.auth.password.set-failed"](): string;
-    /**
-      * `Reset password`
-      */
-    ["com.affine.auth.reset.password"](): string;
-    /**
-      * `You will receive an email with a link to reset your password. Please check your inbox.`
-      */
-    ["com.affine.auth.reset.password.message"](): string;
     /**
       * `Password reset successful`
       */
@@ -801,59 +727,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.reset.password.page.title"](): string;
     /**
-      * `Send reset link`
-      */
-    ["com.affine.auth.send.reset.password.link"](): string;
-    /**
-      * `Send set link`
-      */
-    ["com.affine.auth.send.set.password.link"](): string;
-    /**
-      * `Send verification link`
-      */
-    ["com.affine.auth.send.verify.email.hint"](): string;
-    /**
-      * `Verification code`
-      */
-    ["com.affine.auth.sign.auth.code"](): string;
-    /**
-      * `Invalid verification code`
-      */
-    ["com.affine.auth.sign.auth.code.invalid"](): string;
-    /**
-      * `Continue with code`
-      */
-    ["com.affine.auth.sign.auth.code.continue"](): string;
-    /**
-      * `Resend code`
-      */
-    ["com.affine.auth.sign.auth.code.resend"](): string;
-    /**
-      * `Resend in {{second}}s`
-      */
-    ["com.affine.auth.sign.auth.code.resend.hint"](options: {
-        readonly second: string;
-    }): string;
-    /**
-      * `Sent`
-      */
-    ["com.affine.auth.sent"](): string;
-    /**
-      * `The verification link failed to be sent, please try again later.`
-      */
-    ["com.affine.auth.sent.change.email.fail"](): string;
-    /**
-      * `Reset password link has been sent.`
-      */
-    ["com.affine.auth.sent.change.password.hint"](): string;
-    /**
       * `Your password has been updated! You can sign in to Atlas Wiki with the new password.`
       */
     ["com.affine.auth.sent.reset.password.success.message"](): string;
-    /**
-      * `Set password link has been sent.`
-      */
-    ["com.affine.auth.sent.set.password.hint"](): string;
     /**
       * `Your password has been saved! You can sign in to Atlas Wiki with email and password.`
       */
@@ -862,17 +738,6 @@ export function useAFFiNEI18N(): {
       * `Save Email`
       */
     ["com.affine.auth.set.email.save"](): string;
-    /**
-      * `Set password`
-      */
-    ["com.affine.auth.set.password"](): string;
-    /**
-      * `Please set a password of {{min}}-{{max}} characters with both letters and numbers to continue signing up with `
-      */
-    ["com.affine.auth.set.password.message"](options: Readonly<{
-        min: string;
-        max: string;
-    }>): string;
     /**
       * `Maximum {{max}} characters`
       */
@@ -908,34 +773,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.set.password.save"](): string;
     /**
-      * `Cancel`
-      */
-    ["com.affine.auth.sign-out.confirm-modal.cancel"](): string;
-    /**
-      * `Sign Out`
-      */
-    ["com.affine.auth.sign-out.confirm-modal.confirm"](): string;
-    /**
-      * `After signing out, synced workspaces associated with this account will be removed from this device. Signing in again will add them back.`
-      */
-    ["com.affine.auth.sign-out.confirm-modal.description"](): string;
-    /**
-      * `Sign out?`
-      */
-    ["com.affine.auth.sign-out.confirm-modal.title"](): string;
-    /**
-      * `If you haven't received the email, please check your spam folder.`
-      */
-    ["com.affine.auth.sign.auth.code.message"](): string;
-    /**
-      * `Sign in with magic link`
-      */
-    ["com.affine.auth.sign.auth.code.send-email.sign-in"](): string;
-    /**
-      * `Continue with email`
-      */
-    ["com.affine.auth.sign.email.continue"](): string;
-    /**
       * `Invalid email`
       */
     ["com.affine.auth.sign.email.error"](): string;
@@ -947,34 +784,6 @@ export function useAFFiNEI18N(): {
       * `Sign in to Atlas Wiki`
       */
     ["com.affine.auth.sign.in"](): string;
-    /**
-      * `Confirm your email`
-      */
-    ["com.affine.auth.sign.in.sent.email.subtitle"](): string;
-    /**
-      * `Self-hosted Atlas Wiki`
-      */
-    ["com.affine.auth.sign.add-selfhosted.title"](): string;
-    /**
-      * `Connect to your Atlas Wiki server`
-      */
-    ["com.affine.auth.sign.add-selfhosted"](): string;
-    /**
-      * `Atlas Wiki Server URL`
-      */
-    ["com.affine.auth.sign.add-selfhosted.baseurl"](): string;
-    /**
-      * `Connect`
-      */
-    ["com.affine.auth.sign.add-selfhosted.connect-button"](): string;
-    /**
-      * `Unable to connect to the server.`
-      */
-    ["com.affine.auth.sign.add-selfhosted.error"](): string;
-    /**
-      * `This app only connects to servers on your local network over http. Use an https:// address, or the server's local IP address or .local name.`
-      */
-    ["com.affine.auth.sign.add-selfhosted.public-http"](): string;
     /**
       * `The app will automatically open or redirect to the web version. If you encounter any issues, you can also click the button below to manually open the Atlas Wiki app.`
       */
@@ -992,23 +801,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.auth.signed.success.title"](): string;
     /**
-      * `You have signed in to Atlas Wiki.`
-      */
-    ["com.affine.auth.toast.message.signed-in"](): string;
-    /**
       * `Unable to sign in`
       */
     ["com.affine.auth.toast.title.failed"](): string;
-    /**
-      * `Signed in`
-      */
-    ["com.affine.auth.toast.title.signed-in"](): string;
-    /**
-      * `Your current email is {{email}}. We'll send a verification link to this email so you can confirm it belongs to you.`
-      */
-    ["com.affine.auth.verify.email.message"](options: {
-        readonly email: string;
-    }): string;
     /**
       * `Back`
       */
@@ -1234,14 +1029,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.cmdk.switch-to-page"](): string;
     /**
-      * `Delete`
-      */
-    ["com.affine.collection-bar.action.tooltip.delete"](): string;
-    /**
-      * `Edit`
-      */
-    ["com.affine.collection-bar.action.tooltip.edit"](): string;
-    /**
       * `Do you want to add a document to the current collection? If it is filtered based on rules, this will add a set of included rules.`
       */
     ["com.affine.collection.add-doc.confirm.description"](): string;
@@ -1261,10 +1048,6 @@ export function useAFFiNEI18N(): {
       * `Empty collection`
       */
     ["com.affine.collection.emptyCollection"](): string;
-    /**
-      * `Collection is a smart folder where you can manually add docs or automatically add docs through rules.`
-      */
-    ["com.affine.collection.emptyCollectionDescription"](): string;
     /**
       * `Edit collection`
       */
@@ -1526,24 +1309,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.empty.tags.title"](): string;
     /**
-      * `Cancel`
-      */
-    ["com.affine.enableAffineCloudModal.button.cancel"](): string;
-    /**
-      * `Enable Atlas Wiki Sync for {{workspaceName}}`
-      */
-    ["com.affine.enableAffineCloudModal.custom-server.title"](options: {
-        readonly workspaceName: string;
-    }): string;
-    /**
-      * `Choose where this workspace will sync.`
-      */
-    ["com.affine.enableAffineCloudModal.custom-server.description"](): string;
-    /**
-      * `Enable Atlas Wiki Sync`
-      */
-    ["com.affine.enableAffineCloudModal.custom-server.enable"](): string;
-    /**
       * `Hide error`
       */
     ["com.affine.error.hide-error"](): string;
@@ -1563,14 +1328,6 @@ export function useAFFiNEI18N(): {
       * `Something is wrong...`
       */
     ["com.affine.error.unexpected-error.title"](): string;
-    /**
-      * `Please request a new link.`
-      */
-    ["com.affine.expired.page.new-subtitle"](): string;
-    /**
-      * `This link has expired...`
-      */
-    ["com.affine.expired.page.title"](): string;
     /**
       * `Please try it again later.`
       */
@@ -1735,10 +1492,6 @@ export function useAFFiNEI18N(): {
       * `View table of contents`
       */
     ["com.affine.header.option.view-toc"](): string;
-    /**
-      * `Table of contents`
-      */
-    ["com.affine.header.menu.toc"](): string;
     /**
       * `Create into a New Workspace`
       */
@@ -1905,26 +1658,6 @@ export function useAFFiNEI18N(): {
       * `Import completed with warnings`
       */
     ["com.affine.import.status.warning.title"](): string;
-    /**
-      * `Cancel`
-      */
-    ["com.affine.inviteModal.button.cancel"](): string;
-    /**
-      * `Maybe later`
-      */
-    ["com.affine.issue-feedback.cancel"](): string;
-    /**
-      * `Create issue on GitHub`
-      */
-    ["com.affine.issue-feedback.confirm"](): string;
-    /**
-      * `Got feedback? We're all ears! Create an issue on GitHub to let us know your thoughts and suggestions`
-      */
-    ["com.affine.issue-feedback.description"](): string;
-    /**
-      * `Share your feedback on GitHub`
-      */
-    ["com.affine.issue-feedback.title"](): string;
     /**
       * `Journals`
       */
@@ -2173,102 +1906,6 @@ export function useAFFiNEI18N(): {
       * `Rename`
       */
     ["com.affine.menu.rename"](): string;
-    /**
-      * `No results found`
-      */
-    ["com.affine.mobile.search.empty"](): string;
-    /**
-      * `App version`
-      */
-    ["com.affine.mobile.setting.about.appVersion"](): string;
-    /**
-      * `About`
-      */
-    ["com.affine.mobile.setting.about.title"](): string;
-    /**
-      * `Font style`
-      */
-    ["com.affine.mobile.setting.appearance.font"](): string;
-    /**
-      * `Display language`
-      */
-    ["com.affine.mobile.setting.appearance.language"](): string;
-    /**
-      * `Color mode`
-      */
-    ["com.affine.mobile.setting.appearance.theme"](): string;
-    /**
-      * `Appearance`
-      */
-    ["com.affine.mobile.setting.appearance.title"](): string;
-    /**
-      * `Experimental features`
-      */
-    ["com.affine.mobile.setting.experimental.features"](): string;
-    /**
-      * `Experimental`
-      */
-    ["com.affine.mobile.setting.experimental.title"](): string;
-    /**
-      * `Settings`
-      */
-    ["com.affine.mobile.setting.header-title"](): string;
-    /**
-      * `Star us on GitHub`
-      */
-    ["com.affine.mobile.setting.others.github"](): string;
-    /**
-      * `Discord group`
-      */
-    ["com.affine.mobile.setting.others.discord"](): string;
-    /**
-      * `Privacy`
-      */
-    ["com.affine.mobile.setting.others.privacy"](): string;
-    /**
-      * `Terms of use`
-      */
-    ["com.affine.mobile.setting.others.terms"](): string;
-    /**
-      * `Privacy & others`
-      */
-    ["com.affine.mobile.setting.others.title"](): string;
-    /**
-      * `Official website`
-      */
-    ["com.affine.mobile.setting.others.website"](): string;
-    /**
-      * `Delete Account`
-      */
-    ["com.affine.mobile.setting.others.delete-account"](): string;
-    /**
-      * `Danger Zone`
-      */
-    ["com.affine.mobile.setting.danger-zone.title"](): string;
-    /**
-      * `Invite a friend`
-      */
-    ["com.affine.mobile.setting.support.invite"](): string;
-    /**
-      * `Check out Atlas Wiki for notes, whiteboards, docs, and AI.`
-      */
-    ["com.affine.mobile.setting.support.invite-message"](): string;
-    /**
-      * `Rate Atlas Wiki`
-      */
-    ["com.affine.mobile.setting.support.rate"](): string;
-    /**
-      * `Support us`
-      */
-    ["com.affine.mobile.setting.support.title"](): string;
-    /**
-      * `Want to keep data local?`
-      */
-    ["com.affine.mobile.sign-in.skip.hint"](): string;
-    /**
-      * `Start Atlas Wiki without an account`
-      */
-    ["com.affine.mobile.sign-in.skip.link"](): string;
     /**
       * `Older than a month`
       */
@@ -2682,89 +2319,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.pageMode.page"](): string;
     /**
-      * `Workspaces created by {{planName}} users are limited to {{quota}} members. To add more collaborators, you can:`
-      */
-    ["com.affine.payment.member-limit.description"](options: Readonly<{
-        planName: string;
-        quota: string;
-    }>): string;
-    /**
-      * `Upgrade to Atlas Wiki Pro for expanded member capacity`
-      */
-    ["com.affine.payment.member-limit.description.tips-for-free-plan"](): string;
-    /**
-      * `Convert to a Team Workspace for unlimited collaboration`
-      */
-    ["com.affine.payment.member-limit.description.tips-1"](): string;
-    /**
-      * `Or create a new workspace`
-      */
-    ["com.affine.payment.member-limit.description.tips-2"](): string;
-    /**
-      * `You have reached the limit`
-      */
-    ["com.affine.payment.member-limit.title"](): string;
-    /**
-      * `Invite team members`
-      */
-    ["com.affine.payment.member.team.invite.title"](): string;
-    /**
-      * `Invite new members to join your workspace via email or share an invite link`
-      */
-    ["com.affine.payment.member.team.invite.description"](): string;
-    /**
-      * `Email Invite`
-      */
-    ["com.affine.payment.member.team.invite.email-invite"](): string;
-    /**
-      * `Invite Link`
-      */
-    ["com.affine.payment.member.team.invite.invite-link"](): string;
-    /**
-      * `Enter email addresses (separated by commas)`
-      */
-    ["com.affine.payment.member.team.invite.email-placeholder"](): string;
-    /**
-      * `Send Invites`
-      */
-    ["com.affine.payment.member.team.invite.send-invites"](): string;
-    /**
-      * `Link expiration`
-      */
-    ["com.affine.payment.member.team.invite.link-expiration"](): string;
-    /**
-      * `{{number}} days`
-      */
-    ["com.affine.payment.member.team.invite.expiration-date"](options: {
-        readonly number: string;
-    }): string;
-    /**
-      * `To expire at: {{expireTime}}`
-      */
-    ["com.affine.payment.member.team.invite.expire-at"](options: {
-        readonly expireTime: string;
-    }): string;
-    /**
-      * `Invitation link`
-      */
-    ["com.affine.payment.member.team.invite.invitation-link"](): string;
-    /**
-      * `Generate a link to invite members to your workspace`
-      */
-    ["com.affine.payment.member.team.invite.invitation-link.description"](): string;
-    /**
-      * `Generate`
-      */
-    ["com.affine.payment.member.team.invite.generate"](): string;
-    /**
-      * `Copy`
-      */
-    ["com.affine.payment.member.team.invite.copy"](): string;
-    /**
-      * `Done`
-      */
-    ["com.affine.payment.member.team.invite.done"](): string;
-    /**
       * `Cancel`
       */
     ["com.affine.payment.modal.change.cancel"](): string;
@@ -2828,10 +2382,6 @@ export function useAFFiNEI18N(): {
       * `Resume auto-renewal?`
       */
     ["com.affine.payment.modal.resume.title"](): string;
-    /**
-      * `Upgrade`
-      */
-    ["com.affine.payment.upgrade"](): string;
     /**
       * `Close`
       */
@@ -2920,10 +2470,6 @@ export function useAFFiNEI18N(): {
       * `Collections`
       */
     ["com.affine.rootAppSidebar.collections"](): string;
-    /**
-      * `Notifications`
-      */
-    ["com.affine.rootAppSidebar.notifications"](): string;
     /**
       * `Only doc can be placed on here`
       */
@@ -3029,16 +2575,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.organize.delete-from-folder"](): string;
     /**
-      * `Delete the folder will not delete any docs, tags, or collections.`
-      */
-    ["com.affine.rootAppSidebar.organize.delete.notify-message"](): string;
-    /**
-      * `Delete {{name}}`
-      */
-    ["com.affine.rootAppSidebar.organize.delete.notify-title"](options: {
-        readonly name: string;
-    }): string;
-    /**
       * `No folders`
       */
     ["com.affine.rootAppSidebar.organize.empty"](): string;
@@ -3063,10 +2599,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.rootAppSidebar.organize.folder.add-collections"](): string;
     /**
-      * `New doc`
-      */
-    ["com.affine.rootAppSidebar.organize.folder.new-doc"](): string;
-    /**
       * `Add docs`
       */
     ["com.affine.rootAppSidebar.organize.folder.add-docs"](): string;
@@ -3090,14 +2622,6 @@ export function useAFFiNEI18N(): {
       * `Only folder can be placed on here`
       */
     ["com.affine.rootAppSidebar.organize.root-folder-only"](): string;
-    /**
-      * `Add Folder`
-      */
-    ["com.affine.rootAppSidebar.organize.add-folder"](): string;
-    /**
-      * `New Collection`
-      */
-    ["com.affine.rootAppSidebar.collection.new"](): string;
     /**
       * `Others`
       */
@@ -3150,42 +2674,6 @@ export function useAFFiNEI18N(): {
       * `Search tags...`
       */
     ["com.affine.selector-tag.search.placeholder"](): string;
-    /**
-      * `Cannot delete account`
-      */
-    ["com.affine.setting.account.delete.team-warning-title"](): string;
-    /**
-      * `You’re the owner of a team workspace. To delete your account, please delete the workspace or transfer ownership first.`
-      */
-    ["com.affine.setting.account.delete.team-warning-description"](): string;
-    /**
-      * `Delete your account?`
-      */
-    ["com.affine.setting.account.delete.confirm-title"](): string;
-    /**
-      * `Confirm your email`
-      */
-    ["com.affine.setting.account.delete.email-confirm-title"](): string;
-    /**
-      * `Please type your email to confirm`
-      */
-    ["com.affine.setting.account.delete.input-placeholder"](): string;
-    /**
-      * `Delete`
-      */
-    ["com.affine.setting.account.delete.confirm-button"](): string;
-    /**
-      * `Account deleted`
-      */
-    ["com.affine.setting.account.delete.success-title"](): string;
-    /**
-      * `Your account and server-side data have been deleted.`
-      */
-    ["com.affine.setting.account.delete.success-description-1"](): string;
-    /**
-      * `Local data can be deleted by uninstalling app and clearing browser data.`
-      */
-    ["com.affine.setting.account.delete.success-description-2"](): string;
     /**
       * `General`
       */
@@ -3615,26 +3103,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.settings.editorSettings.page.edgeless-scroll-wheel-zoom.description"](): string;
     /**
-      * `Preferences`
-      */
-    ["com.affine.settings.editorSettings.preferences"](): string;
-    /**
-      * `You can export the entire preferences data for backup, and the exported data can be re-imported.`
-      */
-    ["com.affine.settings.editorSettings.preferences.export.description"](): string;
-    /**
-      * `Export Settings`
-      */
-    ["com.affine.settings.editorSettings.preferences.export.title"](): string;
-    /**
-      * `You can import previously exported preferences data for restoration.`
-      */
-    ["com.affine.settings.editorSettings.preferences.import.description"](): string;
-    /**
-      * `Import Settings`
-      */
-    ["com.affine.settings.editorSettings.preferences.import.title"](): string;
-    /**
       * `Configure your own editor`
       */
     ["com.affine.settings.editorSettings.subtitle"](): string;
@@ -3650,14 +3118,6 @@ export function useAFFiNEI18N(): {
       * `Email`
       */
     ["com.affine.settings.email"](): string;
-    /**
-      * `Change email`
-      */
-    ["com.affine.settings.email.action.change"](): string;
-    /**
-      * `Verify email`
-      */
-    ["com.affine.settings.email.action.verify"](): string;
     /**
       * `Meetings`
       */
@@ -4059,30 +3519,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.share-menu.option.permission.no-access"](): string;
     /**
-      * `Built with`
-      */
-    ["com.affine.share-page.footer.built-with"](): string;
-    /**
-      * `Empower your sharing with Atlas Wiki Cloud: One-click doc sharing`
-      */
-    ["com.affine.share-page.footer.description"](): string;
-    /**
-      * `Get started for free`
-      */
-    ["com.affine.share-page.footer.get-started"](): string;
-    /**
-      * `Use This Template`
-      */
-    ["com.affine.share-page.header.import-template"](): string;
-    /**
-      * `Login or Sign Up`
-      */
-    ["com.affine.share-page.header.login"](): string;
-    /**
-      * `Present`
-      */
-    ["com.affine.share-page.header.present"](): string;
-    /**
       * `Edgeless`
       */
     ["com.affine.shortcutsTitle.edgeless"](): string;
@@ -4311,14 +3747,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.workbench.tab.page-menu-open"](): string;
     /**
-      * `Sign out`
-      */
-    ["com.affine.workspace.cloud.account.logout"](): string;
-    /**
-      * `Failed to turn on Atlas Wiki Sync. Please try again.`
-      */
-    ["com.affine.workspace.enable-cloud.failed"](): string;
-    /**
       * `Import workspace`
       */
     ["com.affine.workspace.local.import"](): string;
@@ -4347,10 +3775,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.workspaceList.addWorkspace.create-cloud"](): string;
     /**
-      * `Local storage`
-      */
-    ["com.affine.workspaceList.workspaceListType.local"](): string;
-    /**
       * `All docs`
       */
     ["com.affine.workspaceSubPath.all"](): string;
@@ -4366,14 +3790,6 @@ export function useAFFiNEI18N(): {
       * `Yesterday`
       */
     ["com.affine.yesterday"](): string;
-    /**
-      * `Inactive member`
-      */
-    ["com.affine.inactive-member"](): string;
-    /**
-      * `Inactive workspace`
-      */
-    ["com.affine.inactive-workspace"](): string;
     /**
       * `Display Properties`
       */
@@ -4467,10 +3883,6 @@ export function useAFFiNEI18N(): {
       */
     dark(): string;
     /**
-      * `invited you to join`
-      */
-    ["invited you to join"](): string;
-    /**
       * `Light`
       */
     light(): string;
@@ -4495,188 +3907,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.workspace.properties"](): string;
     /**
-      * `Rename to "{{name}}"`
-      */
-    ["com.affine.m.rename-to"](options: {
-        readonly name: string;
-    }): string;
-    /**
-      * `Rename`
-      */
-    ["com.affine.m.explorer.folder.rename"](): string;
-    /**
-      * `Create Folder`
-      */
-    ["com.affine.m.explorer.folder.new-dialog-title"](): string;
-    /**
-      * `Organize`
-      */
-    ["com.affine.m.explorer.folder.root"](): string;
-    /**
-      * `Create a folder in the {{parent}}.`
-      */
-    ["com.affine.m.explorer.folder.new-tip-empty"](options: {
-        readonly parent: string;
-    }): string;
-    /**
-      * `Create "{{value}}" in the {{parent}}.`
-      */
-    ["com.affine.m.explorer.folder.new-tip-not-empty"](options: Readonly<{
-        value: string;
-        parent: string;
-    }>): string;
-    /**
-      * `Done`
-      */
-    ["com.affine.m.explorer.folder.rename-confirm"](): string;
-    /**
-      * `Rename Tag`
-      */
-    ["com.affine.m.explorer.tag.rename-menu-title"](): string;
-    /**
-      * `Create Tag`
-      */
-    ["com.affine.m.explorer.tag.new-dialog-title"](): string;
-    /**
-      * `Done`
-      */
-    ["com.affine.m.explorer.tag.rename-confirm"](): string;
-    /**
-      * `Create a tag in this workspace.`
-      */
-    ["com.affine.m.explorer.tag.new-tip-empty"](): string;
-    /**
-      * `Create "{{value}}" tag in this workspace.`
-      */
-    ["com.affine.m.explorer.tag.new-tip-not-empty"](options: {
-        readonly value: string;
-    }): string;
-    /**
-      * `Manage Doc(s)`
-      */
-    ["com.affine.m.explorer.tag.manage-docs"](): string;
-    /**
-      * `Rename`
-      */
-    ["com.affine.m.explorer.collection.rename"](): string;
-    /**
-      * `Rename Collection`
-      */
-    ["com.affine.m.explorer.collection.rename-menu-title"](): string;
-    /**
-      * `Create Collection`
-      */
-    ["com.affine.m.explorer.collection.new-dialog-title"](): string;
-    /**
-      * `No documents yet`
-      */
-    ["com.affine.m.explorer.empty.docs.title"](): string;
-    /**
-      * `Create your first document to start capturing ideas and organizing knowledge.`
-      */
-    ["com.affine.m.explorer.empty.docs.description"](): string;
-    /**
-      * `New Document`
-      */
-    ["com.affine.m.explorer.empty.docs.action"](): string;
-    /**
-      * `No collections yet`
-      */
-    ["com.affine.m.explorer.empty.collections.title"](): string;
-    /**
-      * `Create a collection to organize related content in one place.`
-      */
-    ["com.affine.m.explorer.empty.collections.description"](): string;
-    /**
-      * `New Collection`
-      */
-    ["com.affine.m.explorer.empty.collections.action"](): string;
-    /**
-      * `No tags yet`
-      */
-    ["com.affine.m.explorer.empty.tags.title"](): string;
-    /**
-      * `Add tags to your documents for easier organization and discovery.`
-      */
-    ["com.affine.m.explorer.empty.tags.description"](): string;
-    /**
-      * `New Tag`
-      */
-    ["com.affine.m.explorer.empty.tags.action"](): string;
-    /**
-      * `Rename`
-      */
-    ["com.affine.m.explorer.doc.rename"](): string;
-    /**
-      * `Doc`
-      */
-    ["com.affine.m.selector.type-doc"](): string;
-    /**
-      * `Tag`
-      */
-    ["com.affine.m.selector.type-tag"](): string;
-    /**
-      * `Collection`
-      */
-    ["com.affine.m.selector.type-collection"](): string;
-    /**
-      * `Tag`
-      */
-    ["com.affine.m.selector.where-tag"](): string;
-    /**
-      * `Apply`
-      */
-    ["com.affine.m.selector.confirm-default"](): string;
-    /**
-      * `Manage {{type}}(s)`
-      */
-    ["com.affine.m.selector.title"](options: {
-        readonly type: string;
-    }): string;
-    /**
-      * `{{total}} item(s)`
-      */
-    ["com.affine.m.selector.info-total"](options: {
-        readonly total: string;
-    }): string;
-    /**
-      * `Add {{count}} {{type}}(s)`
-      */
-    ["com.affine.m.selector.info-added"](options: Readonly<{
-        count: string;
-        type: string;
-    }>): string;
-    /**
-      * `Remove {{count}} {{type}}(s)`
-      */
-    ["com.affine.m.selector.info-removed"](options: Readonly<{
-        count: string;
-        type: string;
-    }>): string;
-    /**
-      * `Remove items`
-      */
-    ["com.affine.m.selector.remove-warning.title"](): string;
-    /**
-      * `You unchecked {{type}} that already exist in the current {{where}}, which means you will remove them from this {{where}}. The item will not be deleted.`
-      */
-    ["com.affine.m.selector.remove-warning.message"](options: Readonly<{
-        type: string;
-        where: string;
-    }>): string;
-    /**
-      * `Do not ask again`
-      */
-    ["com.affine.m.selector.remove-warning.confirm"](): string;
-    /**
-      * `Cancel`
-      */
-    ["com.affine.m.selector.remove-warning.cancel"](): string;
-    /**
-      * `Today's activity`
-      */
-    ["com.affine.m.selector.journal-menu.today-activity"](): string;
-    /**
       * `Duplicate Entries in Today's Journal`
       */
     ["com.affine.m.selector.journal-menu.conflicts"](): string;
@@ -4692,10 +3922,6 @@ export function useAFFiNEI18N(): {
       * `Failed to render page.`
       */
     ["com.affine.pdf.page.render.error"](): string;
-    /**
-      * `Duplicate Entries in Today's Journal`
-      */
-    ["com.affine.editor.journal-conflict.title"](): string;
     /**
       * `Search for "{{query}}"`
       */
@@ -4817,10 +4043,6 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.cmdk.affine.category.affine.date-picker"](): string;
     /**
-      * `Delete Server`
-      */
-    ["com.affine.server.delete"](): string;
-    /**
       * `Start`
       */
     ["com.affine.page-starter-bar.start"](): string;
@@ -4833,37 +4055,9 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.page-starter-bar.edgeless"](): string;
     /**
-      * `Unsupported message`
-      */
-    ["com.affine.notification.unsupported"](): string;
-    /**
       * `What are your thoughts?`
       */
     ["com.affine.notification.comment-prompt"](): string;
-    /**
-      * `No new notifications`
-      */
-    ["com.affine.notification.empty"](): string;
-    /**
-      * `Loading more...`
-      */
-    ["com.affine.notification.loading-more"](): string;
-    /**
-      * `You'll be notified here for @mentions and workspace invites.`
-      */
-    ["com.affine.notification.empty.description"](): string;
-    /**
-      * `Open workspace`
-      */
-    ["com.affine.notification.invitation-review-approved.open-workspace"](): string;
-    /**
-      * `Accept & Join`
-      */
-    ["com.affine.notification.invitation.accept"](): string;
-    /**
-      * `Delete all notifications`
-      */
-    ["com.affine.notification.delete-all"](): string;
     /**
       * `Tips`
       */
@@ -4952,42 +4146,6 @@ export function useAFFiNEI18N(): {
       * `Some blob files could not be deleted. Failed items remain selected.`
       */
     ["com.affine.settings.workspace.storage.unused-blobs.delete.failed"](): string;
-    /**
-      * `Join Failed`
-      */
-    ["com.affine.fail-to-join-workspace.title"](): string;
-    /**
-      * `This invitation is for another account`
-      */
-    ["com.affine.invitation.account-mismatch.title"](): string;
-    /**
-      * `You're signed in with an account that wasn't invited. Sign in with the account that received this invitation to continue.`
-      */
-    ["com.affine.invitation.account-mismatch.description"](): string;
-    /**
-      * `Sign in with another account`
-      */
-    ["com.affine.invitation.account-mismatch.switch-account"](): string;
-    /**
-      * `Back to Atlas Wiki`
-      */
-    ["com.affine.invitation.account-mismatch.back-to-affine"](): string;
-    /**
-      * `Please contact your workspace owner to add more seats.`
-      */
-    ["com.affine.fail-to-join-workspace.description-2"](): string;
-    /**
-      * `Request to join`
-      */
-    ["com.affine.request-to-join-workspace.button"](): string;
-    /**
-      * `Request Sent successfully`
-      */
-    ["com.affine.sent-request-to-join-workspace.title"](): string;
-    /**
-      * `Request failed to send`
-      */
-    ["com.affine.failed-to-send-request.title"](): string;
     /**
       * `Readwise`
       */
@@ -5168,50 +4326,6 @@ export function useAFFiNEI18N(): {
       * `Add icon`
       */
     ["com.affine.docIconPicker.placeholder"](): string;
-    /**
-      * `Devices`
-      */
-    ["com.affine.settings.devices.title"](): string;
-    /**
-      * `current`
-      */
-    ["com.affine.settings.devices.current"](): string;
-    /**
-      * `Last used {{time}}`
-      */
-    ["com.affine.settings.devices.last-used"](options: {
-        readonly time: string;
-    }): string;
-    /**
-      * `Sign out`
-      */
-    ["com.affine.settings.devices.sign-out"](): string;
-    /**
-      * `Sign out all devices`
-      */
-    ["com.affine.settings.devices.sign-out-all"](): string;
-    /**
-      * `Sign out {{device}}?`
-      */
-    ["com.affine.settings.devices.confirm"](options: {
-        readonly device: string;
-    }): string;
-    /**
-      * `Sign out every device?`
-      */
-    ["com.affine.settings.devices.confirm-all"](): string;
-    /**
-      * `Failed to load devices`
-      */
-    ["com.affine.settings.devices.load-failed"](): string;
-    /**
-      * `Failed to sign out device`
-      */
-    ["com.affine.settings.devices.sign-out-failed"](): string;
-    /**
-      * `Failed to sign out devices`
-      */
-    ["com.affine.settings.devices.sign-out-all-failed"](): string;
     /**
       * `Real-time connection failed`
       */
@@ -6044,33 +5158,6 @@ export const TypedTrans: {
         ["1"]: JSX.Element;
     }>>;
     /**
-      * `To continue signing in, please enter the code that was sent to <a>{{email}}</a>.`
-      */
-    ["com.affine.auth.sign.auth.code.hint"]: ComponentType<TypedTransProps<{
-        readonly email: string;
-    }, {
-        a: JSX.Element;
-    }>>;
-    /**
-      * `Or <1>sign in with password</1> instead.`
-      */
-    ["com.affine.auth.sign.auth.code.message.password"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `This is an Atlas Wiki server hosted by you or your team. After signing in, workspace data is saved to the Atlas Wiki server you enter, not to Atlas Wiki Cloud. <1>Learn more about self-hosting.</1>`
-      */
-    ["com.affine.auth.sign.add-selfhosted.description"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `By clicking “Continue with Google/Email” above, you acknowledge that you agree to Atlas Wiki's <1>Terms of Conditions</1> and <3>Privacy Policy</3>.`
-      */
-    ["com.affine.auth.sign.message"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-        ["3"]: JSX.Element;
-    }>>;
-    /**
       * `<0>{{count}}</0> selected`
     
       * - com.affine.collection.toolbar.selected_one: `<0>{{count}}</0> collection selected`
@@ -6186,28 +5273,6 @@ export const TypedTrans: {
         ["1"]: JSX.Element;
     }>>;
     /**
-      * `Are you sure you want to delete your account from <1>{{server}}</1>?`
-      */
-    ["com.affine.setting.account.delete.confirm-delete-description-1"]: ComponentType<TypedTransProps<{
-        readonly server: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `Your account will be inaccessible, and your personal space on the server will be permanently deleted. You can remove local data by uninstalling the app or clearing your browser storage. <1>This action is irreversible.</1>`
-      */
-    ["com.affine.setting.account.delete.confirm-delete-description-2"]: ComponentType<TypedTransProps<Readonly<{}>, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `Type <1>{{email}}</1> to confirm account deletion.`
-      */
-    ["com.affine.setting.account.delete.email-confirm-description"]: ComponentType<TypedTransProps<{
-        readonly email: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
       * `Settings changed; please restart the app. <1>Restart</1>`
       */
     ["com.affine.settings.editorSettings.general.spell-check.restart-hint"]: ComponentType<TypedTransProps<Readonly<{}>, {
@@ -6299,122 +5364,5 @@ export const TypedTrans: {
       */
     recommendBrowser: ComponentType<TypedTransProps<Readonly<{}>, {
         ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `<1>{{username}}</1> mentioned you in <2>{{docTitle}}</2>`
-      */
-    ["com.affine.notification.mention"]: ComponentType<TypedTransProps<Readonly<{
-        username: string;
-        docTitle: string;
-    }>, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-    }>>;
-    /**
-      * `<1>{{username}}</1> commented in <2>{{docTitle}}</2>`
-      */
-    ["com.affine.notification.comment"]: ComponentType<TypedTransProps<Readonly<{
-        username: string;
-        docTitle: string;
-    }>, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-    }>>;
-    /**
-      * `<1>{{username}}</1> mentioned you in a comment in <2>{{docTitle}}</2>`
-      */
-    ["com.affine.notification.comment-mention"]: ComponentType<TypedTransProps<Readonly<{
-        username: string;
-        docTitle: string;
-    }>, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-    }>>;
-    /**
-      * `<1>{{username}}</1> has accepted your invitation`
-      */
-    ["com.affine.notification.invitation-accepted"]: ComponentType<TypedTransProps<{
-        readonly username: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `<1>{{username}}</1> has requested to join <2>{{workspaceName}}</2>`
-      */
-    ["com.affine.notification.invitation-review-request"]: ComponentType<TypedTransProps<Readonly<{
-        username: string;
-        workspaceName: string;
-    }>, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-    }>>;
-    /**
-      * `<1>{{username}}</1> has declined your request to join <2>{{workspaceName}}</2>`
-      */
-    ["com.affine.notification.invitation-review-declined"]: ComponentType<TypedTransProps<Readonly<{
-        username: string;
-        workspaceName: string;
-    }>, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-    }>>;
-    /**
-      * `<1>{{username}}</1> has approved your request to join <2>{{workspaceName}}</2>`
-      */
-    ["com.affine.notification.invitation-review-approved"]: ComponentType<TypedTransProps<Readonly<{
-        username: string;
-        workspaceName: string;
-    }>, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-    }>>;
-    /**
-      * `There is an issue regarding your invitation to <1>{{workspaceName}}</1> `
-      */
-    ["com.affine.notification.invitation-blocked"]: ComponentType<TypedTransProps<{
-        readonly workspaceName: string;
-    }, {
-        ["1"]: JSX.Element;
-    }>>;
-    /**
-      * `<1>{{username}}</1> invited you to join <2>{{workspaceName}}</2>`
-      */
-    ["com.affine.notification.invitation"]: ComponentType<TypedTransProps<Readonly<{
-        username: string;
-        workspaceName: string;
-    }>, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-    }>>;
-    /**
-      * `Unable to join <1/> <2>{{workspaceName}}</2> due to insufficient seats available.`
-      */
-    ["com.affine.fail-to-join-workspace.description-1"]: ComponentType<TypedTransProps<{
-        readonly workspaceName: string;
-    }, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-    }>>;
-    /**
-      * `You requested to join <1/> <2>{{workspaceName}}</2> with <3>{{userEmail}}</3>, the workspace owner and team admins will review your request.`
-      */
-    ["com.affine.sent-request-to-join-workspace.description"]: ComponentType<TypedTransProps<Readonly<{
-        workspaceName: string;
-        userEmail: string;
-    }>, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-        ["3"]: JSX.Element;
-    }>>;
-    /**
-      * `Unable to process your request to join <1/> <2>{{workspaceName}}</2> with <3>{{userEmail}}</3>, the workspace has reached its member limit. Please contact the workspace owner for available seats.`
-      */
-    ["com.affine.failed-to-send-request.description"]: ComponentType<TypedTransProps<Readonly<{
-        workspaceName: string;
-        userEmail: string;
-    }>, {
-        ["1"]: JSX.Element;
-        ["2"]: JSX.Element;
-        ["3"]: JSX.Element;
     }>>;
 } = /*#__PURE__*/ createProxy(createComponent);

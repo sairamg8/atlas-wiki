@@ -14,7 +14,7 @@ const missing = {
   id: 'saved' as string | undefined,
   listed: false,
   listLoading: false,
-  localOnly: true,
+  leaves: true,
 };
 const open = (state: Partial<typeof missing> = {}) =>
   renderHook(useLeaveMissingWorkspace, {
@@ -54,7 +54,7 @@ it('gives the next workspace its own time to appear', () => {
 it.each([
   ['the workspace is on this device', { listed: true }],
   ['the list is still loading', { listLoading: true }],
-  ['the link names a server', { localOnly: false }],
+  ['it is the web build', { leaves: false }],
   ['the address has no workspace', { id: undefined }],
 ])('stays when %s', (_, state) => {
   open(state);

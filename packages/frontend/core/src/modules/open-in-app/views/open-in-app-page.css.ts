@@ -22,18 +22,6 @@ export const topNav = style({
   justifyContent: 'space-between',
   padding: '16px 120px',
 });
-export const topNavLinks = style({
-  display: 'flex',
-  columnGap: 4,
-});
-export const topNavLink = style({
-  color: cssVar('textPrimaryColor'),
-  fontSize: cssVar('fontSm'),
-  fontWeight: 500,
-  textDecoration: 'none',
-  padding: '4px 18px',
-});
-
 export const promptLinks = style({
   display: 'flex',
   columnGap: 16,

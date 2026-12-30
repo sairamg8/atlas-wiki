@@ -34,15 +34,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@affine-test/affine-mobile@workspace:tests/affine-mobile":
-  version: 0.0.0-use.local
-  resolution: "@affine-test/affine-mobile@workspace:tests/affine-mobile"
-  dependencies:
-    "@affine-test/kit": "workspace:*"
-    "@playwright/test": "npm:=1.58.2"
-  languageName: unknown
-  linkType: soft
-
 "@affine-test/blocksuite@workspace:tests/blocksuite":
   version: 0.0.0-use.local
   resolution: "@affine-test/blocksuite@workspace:tests/blocksuite"
@@ -517,26 +508,6 @@ __metadata:
     "@capacitor/core": "npm:^8.4.2"
     typescript: "npm:@typescript/typescript6@6.0.2"
     vitest: "npm:^4.1.11"
-  languageName: unknown
-  linkType: soft
-
-"@affine/mobile@workspace:packages/frontend/apps/mobile":
-  version: 0.0.0-use.local
-  resolution: "@affine/mobile@workspace:packages/frontend/apps/mobile"
-  dependencies:
-    "@affine/component": "workspace:*"
-    "@affine/core": "workspace:*"
-    "@affine/env": "workspace:*"
-    "@affine/nbstore": "workspace:*"
-    "@affine/track": "workspace:*"
-    "@blocksuite/affine": "workspace:*"
-    "@toeverything/infra": "workspace:*"
-    "@types/react": "npm:^19.0.1"
-    "@types/react-dom": "npm:^19.0.2"
-    react: "npm:^19.2.1"
-    react-dom: "npm:^19.2.1"
-    react-router-dom: "npm:^7.18.4"
-    typescript: "npm:@typescript/typescript6@6.0.2"
   languageName: unknown
   linkType: soft
 

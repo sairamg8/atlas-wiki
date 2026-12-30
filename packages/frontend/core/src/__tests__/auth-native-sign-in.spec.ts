@@ -4,7 +4,6 @@ import { FetchService } from '@affine/core/modules/cloud/services/fetch';
 import { ServerRealtimeService } from '@affine/core/modules/cloud/services/realtime';
 import { ServerService } from '@affine/core/modules/cloud/services/server';
 import { AuthStore } from '@affine/core/modules/cloud/stores/auth';
-import { GlobalDialogService } from '@affine/core/modules/dialogs/services/dialog';
 import { UrlService } from '@affine/core/modules/url/services/url';
 import { ServerDeploymentType } from '@affine/graphql';
 import { Framework } from '@toeverything/infra';
@@ -40,7 +39,6 @@ describe('AuthService native password sign-in', () => {
         setCachedSignInUser: vi.fn(),
       } as any);
       framework.service(UrlService, { getClientScheme: () => null } as any);
-      framework.service(GlobalDialogService, { open: vi.fn() } as any);
       framework.service(ServerRealtimeService, {
         subscribe: () => of(),
       } as any);
@@ -58,7 +56,6 @@ describe('AuthService native password sign-in', () => {
         FetchService,
         AuthStore,
         UrlService,
-        GlobalDialogService,
         ServerRealtimeService,
         ServerService,
       ]);

@@ -7,7 +7,6 @@ export const PackageToDistribution = new Map<
   ['@affine/web', 'web'],
   ['@affine/electron-renderer', 'desktop'],
   ['@affine/electron', 'desktop'],
-  ['@affine/mobile', 'mobile'],
   ['@affine/android', 'android'],
 ]);
 
@@ -16,7 +15,6 @@ export const AliasToPackage = new Map<string, PackageName>([
   ['electron', '@affine/electron'],
   ['desktop', '@affine/electron-renderer'],
   ['renderer', '@affine/electron-renderer'],
-  ['mobile', '@affine/mobile'],
   ['android', '@affine/android'],
   ['gql', '@affine/graphql'],
   ...PackageList.map(

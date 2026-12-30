@@ -9,7 +9,6 @@ export class DevCommand extends PackageSelectorCommand {
     '@affine/web',
     '@affine/electron',
     '@affine/electron-renderer',
-    '@affine/mobile',
     '@affine/android',
   ];
 

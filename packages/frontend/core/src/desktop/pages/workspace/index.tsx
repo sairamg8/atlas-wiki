@@ -1,11 +1,5 @@
 import { DNDContext } from '@affine/component';
 import { AffineOtherPageLayout } from '@affine/component/affine-other-page-layout';
-import { workbenchRoutes } from '@affine/core/desktop/workbench-router';
-import {
-  DefaultServerService,
-  ServersService,
-} from '@affine/core/modules/cloud';
-import { GlobalDialogService } from '@affine/core/modules/dialogs';
 import { DndService } from '@affine/core/modules/dnd/services';
 import { GlobalContextService } from '@affine/core/modules/global-context';
 import { OpenInAppGuard } from '@affine/core/modules/open-in-app';
@@ -26,12 +20,7 @@ import {
 } from '@toeverything/infra';
 import type { PropsWithChildren, ReactElement } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  matchPath,
-  useLocation,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { map } from 'rxjs';
 import * as _Y from 'yjs';
 
@@ -42,7 +31,6 @@ import { WorkbenchRoot } from '../../../modules/workbench';
 import { AppContainer } from '../../components/app-container';
 import { PageNotFound } from '../404';
 import { WorkspaceLayout } from './layouts/workspace-layout';
-import { SharePage } from './share/share-page';
 import { useLeaveMissingWorkspace } from './use-leave-missing-workspace';
 
 declare global {
@@ -65,47 +53,9 @@ declare global {
 globalThis.Y = _Y;
 
 export const Component = (): ReactElement => {
-  const {
-    workspacesService,
-    globalDialogService,
-    serversService,
-    defaultServerService,
-    globalContextService,
-  } = useServices({
-    WorkspacesService,
-    GlobalDialogService,
-    ServersService,
-    DefaultServerService,
-    GlobalContextService,
-  });
+  const workspacesService = useService(WorkspacesService);
 
   const params = useParams();
-  const location = useLocation();
-  const [searchParams] = useSearchParams();
-
-  // check if we are in detail doc route, if so, maybe render share page
-  const detailDocRoute = useMemo(() => {
-    const match = matchPath(
-      '/workspace/:workspaceId/:docId',
-      location.pathname
-    );
-    if (
-      match &&
-      match.params.docId &&
-      match.params.workspaceId &&
-      // TODO(eyhn): need a better way to check if it's a docId
-      workbenchRoutes.find(route =>
-        matchPath(route.path, '/' + match.params.docId)
-      )?.path === '/:pageId'
-    ) {
-      return {
-        docId: match.params.docId,
-        workspaceId: match.params.workspaceId,
-      };
-    } else {
-      return null;
-    }
-  }, [location.pathname]);
 
   const [workspaceNotFound, setWorkspaceNotFound] = useState(false);
   const listLoading = useLiveData(workspacesService.list.isRevalidating$);
@@ -145,96 +95,26 @@ export const Component = (): ReactElement => {
     return;
   }, [listLoading, meta, workspaceNotFound, workspacesService]);
 
-  // server search params
-  const serverFromSearchParams = useLiveData(
-    searchParams.has('server')
-      ? serversService.serverByBaseUrl$(searchParams.get('server') as string)
-      : undefined
-  );
-  // server from workspace
-  const serverFromWorkspace = useLiveData(
-    meta?.flavour && meta.flavour !== 'local'
-      ? serversService.server$(meta?.flavour)
-      : undefined
-  );
-  const server = serverFromWorkspace ?? serverFromSearchParams;
-
-  useEffect(() => {
-    if (server) {
-      globalContextService.globalContext.serverId.set(server.id);
-      return () => {
-        globalContextService.globalContext.serverId.set(
-          defaultServerService.server.id
-        );
-      };
-    }
-    return;
-  }, [
-    defaultServerService.server.id,
-    globalContextService.globalContext.serverId,
-    server,
-  ]);
-
-  // if server is not found, and we have server in search params, we should show add selfhosted dialog
-  const needAddSelfhosted = server === undefined && searchParams.has('server');
-  // use ref to avoid useEffect trigger twice
-  const addSelfhostedDialogOpened = useRef<boolean>(false);
-
-  useEffect(() => {
-    if (addSelfhostedDialogOpened.current) {
-      return;
-    }
-    addSelfhostedDialogOpened.current = true;
-    if (BUILD_CONFIG.isElectron && needAddSelfhosted) {
-      globalDialogService.open('sign-in', {
-        server: searchParams.get('server') as string,
-      });
-    }
-    return;
-  }, [
-    globalDialogService,
-    needAddSelfhosted,
-    searchParams,
-    serverFromSearchParams,
-  ]);
-
-  // A link to a named server may still open a page shared there.
-  const localOnly = BUILD_CONFIG.isNative && !searchParams.has('server');
+  const leaves = BUILD_CONFIG.isNative;
   useLeaveMissingWorkspace({
     id: params.workspaceId,
     listed: !!meta,
     listLoading,
-    localOnly,
+    leaves,
   });
 
-  if (workspaceNotFound && !localOnly) {
-    if (detailDocRoute) {
-      return (
-        <FrameworkScope scope={server?.scope}>
-          <SharePage
-            docId={detailDocRoute.docId}
-            workspaceId={detailDocRoute.workspaceId}
-          />
-        </FrameworkScope>
-      );
-    }
+  if (workspaceNotFound && !leaves) {
     return (
-      <FrameworkScope scope={server?.scope}>
-        <AffineOtherPageLayout>
-          <PageNotFound noPermission />
-        </AffineOtherPageLayout>
-      </FrameworkScope>
+      <AffineOtherPageLayout>
+        <PageNotFound noPermission />
+      </AffineOtherPageLayout>
     );
   }
   if (!meta) {
     return <AppContainer fallback />;
   }
 
-  return (
-    <FrameworkScope scope={server?.scope}>
-      <WorkspacePage meta={meta} />
-    </FrameworkScope>
-  );
+  return <WorkspacePage meta={meta} />;
 };
 
 const DNDContextProvider = ({ children }: PropsWithChildren) => {

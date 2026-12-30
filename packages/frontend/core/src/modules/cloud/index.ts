@@ -88,7 +88,6 @@ import { WorkspacePermissionService } from '../permissions';
 import { NbstoreService } from '../storage';
 import { DocScope, DocService, DocsService } from '../doc';
 import { DocCreatedByUpdatedBySyncStore } from './stores/doc-created-by-updated-by-sync';
-import { GlobalDialogService } from '../dialogs';
 import { McpCredentialService } from './services/mcp-credential';
 import { McpCredentialStore } from './stores/mcp-credential';
 
@@ -123,7 +122,6 @@ export function configureCloudModule(framework: Framework) {
       FetchService,
       AuthStore,
       UrlService,
-      GlobalDialogService,
       ServerRealtimeService,
       ServerService,
     ])
