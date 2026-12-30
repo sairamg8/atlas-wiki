@@ -223,3 +223,6 @@ that only a web app store reads. `static/newIssue.mp4` and `static/templates` ar
   the Android app never used, and the windows for an AFFiNE account and shared pages: sign in, change
   password, verify email, enable cloud, deleted account, share page, notifications. 328 source files that no app
   loads any more, found by following every import from the starting points of the desktop, Android and web build.
+- 30 December 2026: the last login pages (`component/auth-components`), the page for AFFiNE's web clipper
+  (`/clipper/import`, `modules/import-clipper`), the "Local" mark of a workspace, and the list filters "Shared"
+  and "Integration". No workspace of Atlas Wiki has members, a server or an integration.
