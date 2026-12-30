@@ -1685,6 +1685,12 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.journal.updated-today"](): string;
     /**
+      * `Another journal for this day, started at {{time}}`
+      */
+    ["com.affine.journal.other"](options: {
+        readonly time: string;
+    }): string;
+    /**
       * `No journal for this day`
       */
     ["com.affine.journal.placeholder.title"](): string;

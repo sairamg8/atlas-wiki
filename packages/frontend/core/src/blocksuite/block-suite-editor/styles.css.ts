@@ -65,6 +65,14 @@ export const titleTodayTag = style([
     color: cssVar('brandColor'),
   },
 ]);
+export const otherJournal = style({
+  display: 'block',
+  width: 'fit-content',
+  fontSize: cssVar('fontBase'),
+  fontWeight: 400,
+  lineHeight: '24px',
+  color: cssVar('linkColor'),
+});
 export const pageReferenceIcon = style({
   verticalAlign: 'middle',
   fontSize: '1.1em',

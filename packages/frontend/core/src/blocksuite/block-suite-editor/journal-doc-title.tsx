@@ -4,21 +4,31 @@ import type { Store } from '@blocksuite/affine/store';
 import { useLocalDayKey } from '@tessera/module/hooks/useLocalDayKey';
 import { useLiveData, useService } from '@toeverything/infra';
 import dayjs from 'dayjs';
+import type { ReactNode } from 'react';
 
+import { OtherJournals } from './other-journals';
 import * as styles from './styles.css';
 
 export const BlocksuiteEditorJournalDocTitle = ({ page }: { page: Store }) => {
   const journalService = useService(JournalService);
   const journalDateStr = useLiveData(journalService.journalDate$(page.id));
 
-  return <BlocksuiteEditorJournalDocTitleUI date={journalDateStr} />;
+  return (
+    <BlocksuiteEditorJournalDocTitleUI date={journalDateStr}>
+      {journalDateStr ? (
+        <OtherJournals docId={page.id} date={journalDateStr} />
+      ) : null}
+    </BlocksuiteEditorJournalDocTitleUI>
+  );
 };
 
 export const BlocksuiteEditorJournalDocTitleUI = ({
   date: dateStr,
   overrideClassName,
+  children,
 }: {
   date?: string;
+  children?: ReactNode;
   /**
    * The `doc-title-container` class style is defined in editor,
    * which means if we use this component outside editor, the style will not work,
@@ -50,6 +60,7 @@ export const BlocksuiteEditorJournalDocTitleUI = ({
       ) : (
         <span className={styles.titleDayTag}>{day}</span>
       )}
+      {children}
     </div>
   );
 };

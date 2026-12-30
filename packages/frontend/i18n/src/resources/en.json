@@ -410,6 +410,7 @@
   "com.affine.journal.daily-count-created-empty-tips": "You haven't created anything yet",
   "com.affine.journal.daily-count-updated-empty-tips": "You haven't updated anything yet",
   "com.affine.journal.updated-today": "Updated",
+  "com.affine.journal.other": "Another journal for this day, started at {{time}}",
   "com.affine.journal.placeholder.title": "No journal for this day",
   "com.affine.journal.placeholder.description": "Create one to start writing.",
   "com.affine.journal.placeholder.create": "Create journal",
