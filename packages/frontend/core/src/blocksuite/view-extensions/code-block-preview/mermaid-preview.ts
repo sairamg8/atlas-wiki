@@ -103,6 +103,10 @@ export class MermaidPreview extends SignalWatcher(
       fill: ${unsafeCSSVarV2('text/primary')} !important;
     }
 
+    .mermaid-preview-svg foreignObject {
+      overflow: visible;
+    }
+
     .mermaid-preview-svg foreignObject div,
     .mermaid-preview-svg foreignObject span,
     .mermaid-preview-svg foreignObject p {
@@ -416,7 +420,8 @@ export class MermaidPreview extends SignalWatcher(
           fastText: true,
           svgOnly: true,
           theme: this.mermaidTheme,
-          fontFamily: 'IBM Plex Mono',
+          // The native renderer knows how wide `monospace` is, not our font.
+          fontFamily: 'IBM Plex Mono, monospace',
         },
       });
 
