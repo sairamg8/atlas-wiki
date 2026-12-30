@@ -1,6 +1,7 @@
 import { apis } from '@affine/electron-api';
 
 import { renderClassicMermaidSvg } from './classic-mermaid';
+import { renderNativeMermaid } from './native-mermaid';
 import { isMermaidWasmNativeRendererEnabled } from './runtime-config';
 import type { PreviewRenderRequestMap, PreviewRenderResultMap } from './types';
 
@@ -42,7 +43,10 @@ export async function renderMermaidSvgBackend(
     return renderClassicMermaidSvg(request);
   }
 
-  return getRequiredDesktopHandler('renderMermaidSvg')(request);
+  return renderNativeMermaid(
+    getRequiredDesktopHandler('renderMermaidSvg'),
+    request
+  );
 }
 
 export async function renderTypstSvgBackend(

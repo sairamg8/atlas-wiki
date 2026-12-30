@@ -1,3 +1,4 @@
+import { renderNativeMermaid } from './native-mermaid';
 import { getNativePreviewHandlers } from './runtime-config';
 import type { PreviewRenderRequestMap, PreviewRenderResultMap } from './types';
 
@@ -14,7 +15,10 @@ function getRequiredNativeHandler<
 export async function renderMermaidSvgBackend(
   request: PreviewRenderRequestMap['mermaid']
 ): Promise<PreviewRenderResultMap['mermaid']> {
-  return getRequiredNativeHandler('renderMermaidSvg')(request);
+  return renderNativeMermaid(
+    getRequiredNativeHandler('renderMermaidSvg'),
+    request
+  );
 }
 
 export async function renderTypstSvgBackend(

@@ -10,6 +10,8 @@ import type DOMPurifyDefault from 'dompurify';
 import type { Mermaid } from 'mermaid';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
+import { mermaidPreviewStyles } from '../../blocksuite/view-extensions/code-block-preview/mermaid-preview-styles';
+
 const workspaceRoot = resolve('.');
 
 let server: Server;
@@ -172,6 +174,58 @@ describe('mermaid preview integration', () => {
       expect(result.sanitized).toMatch(/<svg[\s>]/i);
       expect(result.sanitized).toMatch(/<(?:rect|path|circle|polygon)\b/i);
       expect(result.hasLabelText).toBe(true);
+    } finally {
+      await page.close();
+    }
+  }, 30_000);
+
+  test('a diagram keeps the colours of its words, and a round node has them in its middle', async () => {
+    const page = await browser.newPage();
+
+    try {
+      await page.goto(serverUrl);
+      await page.addStyleTag({ content: String(mermaidPreviewStyles) });
+
+      const words = await page.evaluate(async () => {
+        const browserImport = new Function('url', 'return import(url)') as <T>(
+          url: string
+        ) => Promise<T>;
+        const mermaid = (
+          await browserImport<{ default: Mermaid }>(
+            '/node_modules/mermaid/dist/mermaid.esm.mjs'
+          )
+        ).default;
+        mermaid.initialize({ startOnLoad: false, htmlLabels: false });
+        const box = document.createElement('div');
+        box.className = 'mermaid-preview-svg';
+        document.body.append(box);
+
+        const draw = async (code: string, node: string) => {
+          box.innerHTML = (await mermaid.render('diagram', code)).svg;
+          const element = box.querySelector(node) as SVGElement;
+          const text = element.querySelector('text') as SVGElement;
+          const middle = (of: Element) => {
+            const { left, width } = of.getBoundingClientRect();
+            return left + width / 2;
+          };
+          return {
+            fill: getComputedStyle(text.querySelector('tspan') ?? text).fill,
+            offCentre: Math.abs(middle(text) - middle(element.children[0])),
+          };
+        };
+        return [
+          await draw(
+            'flowchart LR\n A[Start]:::dark\n classDef dark fill:#222,color:#fff',
+            '.node'
+          ),
+          await draw('mindmap\n root((Atlas))\n  Todos', '.section-root'),
+        ];
+      });
+
+      for (const { fill, offCentre } of words) {
+        expect(fill).toBe('rgb(255, 255, 255)');
+        expect(offCentre).toBeLessThan(2);
+      }
     } finally {
       await page.close();
     }
