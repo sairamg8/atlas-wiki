@@ -71,6 +71,12 @@ if (newest && versionCode(newest) > versionCode(version))
   fail(`Atlas ${newest} is public already`);
 
 const tag = 'v' + version;
+const notesPath = `docs/atlas/release-notes/${version}.md`;
+const notes = execFileSync('git', ['show', 'HEAD:' + notesPath], {
+  cwd: root,
+  encoding: 'utf8',
+}).trim();
+if (!notes) fail('Empty release notes: ' + notesPath);
 const hasGh =
   !dry && spawnSync('gh', ['--version'], { stdio: 'ignore' }).status === 0;
 const gh = (...args) => {
@@ -101,9 +107,7 @@ if (!resume) {
     '--title',
     `Atlas Wiki ${version}`,
     '--notes',
-    'Download the package for your device and install it over the version you have: everything you wrote stays. Corresponding AGPL-3.0-only source archive: ' +
-      sourceName +
-      '.'
+    `${notes}\n\nCorresponding AGPL-3.0-only source archive: ${sourceName}.`
   );
 }
 if (!dry) {

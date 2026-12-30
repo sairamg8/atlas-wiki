@@ -4,7 +4,15 @@ Use Node 22. Start with a clean committed tree, and with the Android release
 keystore and the Google configuration in `.env.local`. Back up the keystore: a
 phone accepts a new version only with the same key.
 
-1. Raise the version with `node tools/atlas/version.mjs patch` (or a higher X.Y.Z)
+Before building, write `docs/atlas/release-notes/X.Y.Z.md` and link it from
+[the changelog](../../CHANGELOG.md). Cover user-visible changes, package names,
+upgrade steps and known limitations. Use absolute links for GitHub Releases.
+Commit the notes with the version. Publication reads the matching file from
+HEAD and appends the source archive name. Missing or empty notes stop publication.
+Review the dry run before publishing. A retry reuses its original draft body.
+
+1. If the manifests already name the intended unpublished version, keep it.
+   Otherwise raise the version with `node tools/atlas/version.mjs patch` (or a higher X.Y.Z)
    and commit the files. Android gets its version code from the same number.
 2. `npm run release` makes the Linux RPM and DEB, the signed Android ARM64 APK, a
    source archive and `SHA256SUMS.txt` in `releases/`. Before it builds, every
