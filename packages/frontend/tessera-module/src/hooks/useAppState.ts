@@ -47,43 +47,48 @@ export const DEFAULT_TONES: ToneSettings = {
   overtimeNudge15m: false,
 };
 
+const resolve = <T>(action: SetStateAction<T>, current: T): T =>
+  typeof action === 'function'
+    ? (action as (current: T) => T)(current)
+    : action;
+
 export function useAppState() {
-  const [{ snapshot, syncState }, setData] = useState(() => ({
+  const [{ snapshot, syncState }, setShown] = useState(() => ({
     snapshot: loadSnapshot(),
     syncState: loadSyncState(),
   }));
-  const setRawSnapshot = useCallback(
-    (action: SetStateAction<TesseraSnapshot>) => {
-      setData(prev => ({
-        ...prev,
-        snapshot: typeof action === 'function' ? action(prev.snapshot) : action,
-      }));
+  // The newest data, also before React shows it: a sync result that arrives in
+  // that moment must see the edit, and that it still has to be sent.
+  const snapshotRef = useRef(snapshot);
+  const syncStateRef = useRef(syncState);
+  const setData = useCallback(
+    (nextSnapshot: TesseraSnapshot, nextSyncState: PersistedSyncState) => {
+      snapshotRef.current = nextSnapshot;
+      syncStateRef.current = nextSyncState;
+      setShown({ snapshot: nextSnapshot, syncState: nextSyncState });
     },
     []
+  );
+  const setRawSnapshot = useCallback(
+    (action: SetStateAction<TesseraSnapshot>) =>
+      setData(resolve(action, snapshotRef.current), syncStateRef.current),
+    [setData]
   );
   const setSyncState = useCallback(
-    (action: SetStateAction<PersistedSyncState>) => {
-      setData(prev => ({
-        ...prev,
-        syncState:
-          typeof action === 'function' ? action(prev.syncState) : action,
-      }));
-    },
-    []
+    (action: SetStateAction<PersistedSyncState>) =>
+      setData(snapshotRef.current, resolve(action, syncStateRef.current)),
+    [setData]
   );
-  // React can defer or replay an updater. Commit the edit and its pending
-  // sequence in one pure update so batched edits cannot silently skip sync.
-  const setSnapshot = useCallback((action: SetStateAction<TesseraSnapshot>) => {
-    setData(prev => {
-      const next =
-        typeof action === 'function' ? action(prev.snapshot) : action;
-      if (next === prev.snapshot) return prev;
-      return {
-        snapshot: next,
-        syncState: { ...prev.syncState, localSeq: prev.syncState.localSeq + 1 },
-      };
-    });
-  }, []);
+  // The edit and its pending sequence in one step, so that no edit skips sync.
+  const setSnapshot = useCallback(
+    (action: SetStateAction<TesseraSnapshot>) => {
+      const next = resolve(action, snapshotRef.current);
+      if (next === snapshotRef.current) return;
+      const sync = syncStateRef.current;
+      setData(next, { ...sync, localSeq: sync.localSeq + 1 });
+    },
+    [setData]
+  );
   const [prefs, setPrefs] = useState(() => loadPreferences());
   const [activeFocus, setActiveFocus] = useState<ActiveFocusState | null>(
     () => {
@@ -123,8 +128,6 @@ export function useAppState() {
     expiresAt: number;
   } | null>(null);
 
-  const syncStateRef = useRef(syncState);
-  syncStateRef.current = syncState;
   const pendingSync = syncState.localSeq > syncState.lastSyncedSeq;
   const syncInFlightRef = useRef(false);
   const pendingResyncRef = useRef(false);
@@ -135,8 +138,6 @@ export function useAppState() {
     loadActiveFocusUpdatedAt(snapshot.activeFocusUpdatedAt ?? 0)
   );
   const activeFocusUpdatedAtRef = useRef(initialFocusTime);
-  const snapshotRef = useRef(snapshot);
-  snapshotRef.current = snapshot;
   const [pendingConflicts, setPendingConflicts] = useState<SyncConflict[]>([]);
 
   const [toast, setToast] = useState<ToastPayload | null>(null);

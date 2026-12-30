@@ -121,14 +121,18 @@ export function mergeItems3Way(
     }
 
     // Both local and remote exist
-    const settled = settleCarryForward(b, l!, r!);
+    const bHash = canonicalItemContent(b);
+    const bothChanged =
+      canonicalItemContent(l) !== bHash && canonicalItemContent(r) !== bHash;
+    const settled = bothChanged
+      ? settleCarryForward(b, l!, r!)
+      : { local: l!, remote: r!, yieldedAt: null };
     const localItem = settled.local;
     const remoteItem = settled.remote;
     if (settled.yieldedAt !== null) yieldedAtById.set(id, settled.yieldedAt);
     const sessionSum = sessionMinutesByItem.get(id) ?? 0;
     const lHash = canonicalItemContent(localItem);
     const rHash = canonicalItemContent(remoteItem);
-    const bHash = canonicalItemContent(b);
     const localChanged = !b || lHash !== bHash;
     const remoteChanged = !b || rHash !== bHash;
     const hasTombSession = hasTombstonedSessionByItem.has(id);

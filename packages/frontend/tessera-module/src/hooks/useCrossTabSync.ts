@@ -127,8 +127,9 @@ export function useCrossTabSync(ctx: PersistenceCtx) {
     const readFromIdb = async (withSnapshot: boolean) => {
       // Else it could read back an older save of this tab.
       await idbWritesDone();
-      const before = snapshotRef.current;
-      const syncBefore = syncStateRef.current;
+      // An edit that is not saved yet is newer than both.
+      const before = storedSnapshotRef.current ?? snapshotRef.current;
+      const syncBefore = storedSyncStateRef.current ?? syncStateRef.current;
       const saves = localSaves;
       const [snap, sync] = await Promise.all([
         withSnapshot ? loadSnapshotFromIdb() : null,
@@ -138,7 +139,6 @@ export function useCrossTabSync(ctx: PersistenceCtx) {
       if (!active || localSaves !== saves) return;
       // Edited here while it was read? Then keep both, and let the result be saved.
       if (snap) {
-        if (snapshotRef.current === before) snapshotRef.current = snap;
         setRawSnapshot(cur => {
           if (cur !== before)
             return mergeSnapshots3Way(before, cur, snap).merged;
@@ -148,7 +148,6 @@ export function useCrossTabSync(ctx: PersistenceCtx) {
         reloadFocusOfMissingTodo(snap);
       }
       if (sync) {
-        if (syncStateRef.current === syncBefore) syncStateRef.current = sync;
         setSyncState(cur => {
           if (cur !== syncBefore)
             return {

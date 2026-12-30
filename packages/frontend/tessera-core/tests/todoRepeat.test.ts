@@ -216,3 +216,18 @@ test('a repeating todo starts every focus with its full estimate', () => {
     25 * 60
   );
 });
+
+test('completing on one device alone is not a change from Drive', () => {
+  const base = todo({
+    repeat: 'daily',
+    items: [{ id: 's', text: 'Shop', done: true }],
+  });
+  const done = { ...base, ...completeRepeating(base, FRIDAY), updatedAt: 2 };
+  const { items, stats } = mergeItems3Way([base], [done], [base], 'auto');
+  assert.deepEqual(items, [done]);
+  assert.deepEqual(stats, {
+    cloudToLocal: 0,
+    localToCloud: 1,
+    autoResolved: 0,
+  });
+});

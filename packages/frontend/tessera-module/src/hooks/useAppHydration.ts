@@ -63,6 +63,8 @@ export function useAppHydration(ctx: PersistenceCtx) {
             loadSyncStateFromNative(),
           ]);
         if (!active) return;
+        // Edits made while it was read count up from `mountSeq`.
+        const seqBefore = syncStateRef.current.localSeq;
         if (
           idbPrefs &&
           !prefsDirtyBeforeHydrationRef.current &&
@@ -83,7 +85,7 @@ export function useAppHydration(ctx: PersistenceCtx) {
             : idbSync;
         if (
           bestPersistedSync &&
-          ((syncStateIsOld && syncStateRef.current.localSeq === mountSeq) ||
+          ((syncStateIsOld && seqBefore === mountSeq) ||
             shouldHydrateSyncState(
               syncStateRef.current,
               bestPersistedSync,
@@ -103,7 +105,7 @@ export function useAppHydration(ctx: PersistenceCtx) {
           snapshotRef.current,
           bestPersistedSnap,
           hadLocalSnapshotOnMount,
-          syncStateRef.current.localSeq,
+          seqBefore,
           mountSeq,
           snapshotIsOld ? mountSnapshot : null
         );
@@ -133,7 +135,7 @@ export function useAppHydration(ctx: PersistenceCtx) {
           (!hadLocalSnapshotOnMount || snapshotIsOld) &&
           !bestPersistedSnap &&
           readError &&
-          syncStateRef.current.localSeq === mountSeq
+          seqBefore === mountSeq
         ) {
           // Do not mark storage hydrated with an empty or old snapshot when IndexedDB could
           // not be read, so auto-persistence cannot overwrite the newer data in there.
