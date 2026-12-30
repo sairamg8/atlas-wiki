@@ -13,6 +13,8 @@ import {
 } from '@blocksuite/affine-shared/adapters';
 import { nanoid } from '@blocksuite/store';
 
+import { exportedFile } from './exported-file.js';
+
 const isAttachmentFootnoteDefinitionNode = (node: MarkdownAST) => {
   if (!isFootnoteDefinitionNode(node)) return false;
   const footnoteDefinition = getFootnoteDefinitionText(node);
@@ -76,7 +78,24 @@ export const attachmentBlockMarkdownAdapterMatcher: BlockMarkdownAdapterMatcher 
         }
       },
     },
-    fromBlockSnapshot: {},
+    fromBlockSnapshot: {
+      enter: async (o, context) => {
+        const file = await exportedFile(o.node, context);
+        if (!file) return;
+        context.walkerContext
+          .openNode({ type: 'paragraph', children: [] }, 'children')
+          .openNode(
+            {
+              type: 'link',
+              url: file.url,
+              children: [{ type: 'text', value: file.name }],
+            },
+            'children'
+          )
+          .closeNode()
+          .closeNode();
+      },
+    },
   };
 
 export const AttachmentBlockMarkdownAdapterExtension =

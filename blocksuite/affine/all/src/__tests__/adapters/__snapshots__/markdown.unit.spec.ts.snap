@@ -19,8 +19,11 @@ Body line",
                 "type": "text",
               },
             ],
-            "emoji": "💡",
             "flavour": "affine:callout",
+            "icon": {
+              "type": "emoji",
+              "unicode": "💡",
+            },
           },
           {
             "flavour": "affine:attachment",

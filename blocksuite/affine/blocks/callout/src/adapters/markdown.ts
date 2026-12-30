@@ -1,4 +1,7 @@
-import { CalloutBlockSchema } from '@blocksuite/affine-model';
+import {
+  CalloutBlockSchema,
+  type CalloutProps,
+} from '@blocksuite/affine-model';
 import {
   BlockMarkdownAdapterExtension,
   type BlockMarkdownAdapterMatcher,
@@ -12,6 +15,7 @@ import {
   getCalloutEmoji,
   isCalloutNode,
 } from '@blocksuite/affine-shared/adapters';
+import { IconType } from '@blocksuite/affine-shared/services';
 import { type DeltaInsert, nanoid } from '@blocksuite/store';
 
 // Currently, the callout block children can only be paragraph block or list block
@@ -70,7 +74,9 @@ export const calloutBlockMarkdownAdapterMatcher: BlockMarkdownAdapterMatcher = {
           id: nanoid(),
           flavour: CalloutBlockSchema.model.flavour,
           props: {
-            emoji: calloutEmoji,
+            icon: calloutEmoji
+              ? { type: IconType.Emoji, unicode: calloutEmoji }
+              : undefined,
           },
           children: [],
         },
@@ -86,7 +92,8 @@ export const calloutBlockMarkdownAdapterMatcher: BlockMarkdownAdapterMatcher = {
   },
   fromBlockSnapshot: {
     enter: (o, context) => {
-      const emoji = o.node.props.emoji as string;
+      const icon = o.node.props.icon as CalloutProps['icon'];
+      const emoji = icon?.type === IconType.Emoji ? icon.unicode : '';
       const { walkerContext, configs } = context;
 
       const exportOptions = getCalloutExportOptions(configs);

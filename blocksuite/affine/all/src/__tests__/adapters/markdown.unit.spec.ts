@@ -190,7 +190,7 @@ function simplifyBlockForSnapshot(
   }
 
   if (block.flavour === 'affine:callout') {
-    simplified.emoji = block.props.emoji;
+    simplified.icon = block.props.icon;
   }
 
   if (block.flavour === 'affine:attachment') {
@@ -3500,7 +3500,7 @@ World!
                 id: 'block:8hOLxad5Fv',
                 flavour: 'affine:callout',
                 props: {
-                  emoji: '💡',
+                  icon: { type: 'emoji', unicode: '💡' },
                 },
                 children: [
                   {
@@ -3523,7 +3523,7 @@ World!
                 id: 'block:8hOLxadvdv',
                 flavour: 'affine:callout',
                 props: {
-                  emoji: '',
+                  icon: undefined,
                 },
                 children: [
                   {
@@ -3617,7 +3617,7 @@ World!
                 id: 'block:8hOLxad5Fv',
                 flavour: 'affine:callout',
                 props: {
-                  emoji: '💡',
+                  icon: { type: 'emoji', unicode: '💡' },
                 },
                 children: [
                   {
@@ -3642,7 +3642,7 @@ World!
                 id: 'block:8hOLxadvdv',
                 flavour: 'affine:callout',
                 props: {
-                  emoji: '',
+                  icon: undefined,
                 },
                 children: [
                   {
@@ -3683,7 +3683,7 @@ World!
                 id: 'block:8hOLxad5Fv',
                 flavour: 'affine:callout',
                 props: {
-                  emoji: '💡',
+                  icon: { type: 'emoji', unicode: '💡' },
                 },
                 children: [
                   {
@@ -5660,7 +5660,7 @@ hhh
           id: 'matchesReplaceMap[1]',
           flavour: 'affine:callout',
           props: {
-            emoji: '💬',
+            icon: { type: 'emoji', unicode: '💬' },
           },
           children: [
             {

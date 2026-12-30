@@ -23,8 +23,7 @@ case ${1:-all} in
     yarn vitest --run \
       src/__tests__/section-keymap.unit.spec.ts \
       src/__tests__/update-block-align.unit.spec.ts \
-      src/__tests__/adapters/markdown-copy.unit.spec.ts \
-      src/__tests__/adapters/markdown-paste.unit.spec.ts \
+      src/__tests__/adapters \
       src/__tests__/database \
       src/__tests__/edgeless \
       src/__tests__/utils
