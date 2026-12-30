@@ -1256,8 +1256,12 @@ export class ConnectorPathGenerator extends PathGenerator {
       const [cx, cy] = model.getPointByOffsetDistance(
         model.labelOffset.distance
       );
-      const [, , w, h] = model.labelXYWH!;
-      model.labelXYWH = [cx - w / 2, cy - h / 2, w, h];
+      const [oldX, oldY, w, h] = model.labelXYWH!;
+      const [x, y] = [cx - w / 2, cy - h / 2];
+      // Writing it is a change of the doc: opening a canvas or a redo must not make one.
+      if (Math.abs(x - oldX) > 0.01 || Math.abs(y - oldY) > 0.01) {
+        model.labelXYWH = [x, y, w, h];
+      }
     }
 
     connector.updatingPath = false;
