@@ -34,7 +34,8 @@ logs and screenshots. Never upload a profile or workspace backup. Follow
 Every PR to `main` from another author needs approval from @sairamg8 on the
 latest commit. New commits require fresh approval. A dismissed approval or
 request for changes blocks merging. Owner-authored PRs still require all 13
-tests. If a review event is delayed, maintainers can run **Atlas owner approval**
+tests. The status refreshes when Atlas tests finish or a review changes.
+If an event is delayed, maintainers can run **Atlas owner approval**
 on `main` to refresh the status from GitHub.
 
 ## Choose checks
