@@ -158,11 +158,10 @@ and affected file notices. Flag unclear redistribution rights before importing c
 ## Verification and recovery
 
 Use [Atlas CI](../../.github/workflows/atlas-test.yml) for code tests. Check
-the workflow at the candidate SHA. With permission to push, use a
-`sweep/<topic>` branch for full browser coverage under the current workflow.
-Ordinary branches skip the browser sweep. Changes confined to `docs/**` are
-ignored. Verify the exact SHA, job results and skipped jobs. Without push
-approval, leave CI pending.
+the workflow at the candidate SHA. With permission, push a topic branch and open
+a pull request targeting `main`. All 13 checks run on the PR, including for
+documentation changes. Verify the exact SHA, job results and skipped jobs.
+Without authorization to open a PR, leave CI pending.
 
 - Require release fixtures, types, lint, unit shards, desktop, native, editor,
   Todos, browser previews, mobile Rust and Android alarms. Check all five

@@ -42,10 +42,11 @@ From the repository root, use `tools/atlas/all-tests.sh` with a group name.
 | Shared code | `types`, `lint` and the affected groups above |
 
 The default script excludes browser tests. See [the workflow](.github/workflows/atlas-test.yml)
-for prerequisites and Android checks. It runs on pushes to this repository,
-skips docs-only changes under `docs/` and reserves the browser sweep for
-`sweep/` branches. A fork PR alone may show no checks. Maintainers should
-review contributions before running them and verify the exact tested commit.
+for prerequisites and Android checks. Every pull request targeting
+`main` must pass all 13 checks, including the five browser sweeps. This includes
+forks and documentation changes. GitHub may ask a maintainer to approve a
+first-time contributor's run. The workflow also checks the merged commit on
+`main`. Resolve review discussions before merging.
 
 ## Upstream changes
 
