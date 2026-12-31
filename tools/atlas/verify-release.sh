@@ -47,6 +47,7 @@ printf '#!/bin/sh\nshift 3\nexec "$@"\n' > "$fixture/bin/distrobox"
 cat > "$fixture/bin/curl" <<'STUB'
 #!/bin/sh
 while [ $# -gt 1 ]; do [ "$1" != -o ] || out=$2; shift; done
+test -d "$(dirname "$out")" || exit 23
 file="$CALLS.public/${1#https://github.com/sairamg8/atlas-wiki/releases/}"
 if [ -e "$file" ]; then cp "$file" "$out"; printf 200; else printf 404; fi
 STUB
@@ -154,6 +155,8 @@ sed -i 's/KEYSTORE_PASSWORD=incorrect/KEYSTORE_PASSWORD=fixture/' .env.local
 reject "${publish[@]}"
 "${build[@]}" --skip-web
 (cd releases && sha256sum -c SHA256SUMS.txt)
+# The publish job starts on a fresh runner without build logs.
+mv .release-logs "$fixture/build-logs"
 "${publish[@]}"
 cp releases/Atlas-Wiki-1.0.0-source.tar.gz "$fixture/source"
 echo changed >> releases/Atlas-Wiki-1.0.0-source.tar.gz

@@ -44,6 +44,7 @@ const LOGS = path.join(ROOT, '.release-logs');
 const ELECTRON = path.join(ROOT, 'packages/frontend/apps/electron');
 const ANDROID = path.join(ROOT, 'packages/frontend/apps/android');
 const BOX_NAME = 'ubuntu';
+const hosted = process.env.ATLAS_RELEASE_CI === '1';
 const IN_BOX = fs.existsSync('/run/.containerenv');
 const { doDesktop, doAndroid, skipWeb, parallel } = releaseOptions();
 const lock = lockRelease(ROOT);
@@ -53,8 +54,9 @@ const NAME = 'Atlas-Wiki';
 // Node 22 through nvm on both sides (repo engines: >=22.12 <23). Corepack keeps its yarn cache
 // under the real HOME and never prompts: the rpm step swaps HOME, and a fresh HOME made corepack
 // ask "download yarn? [Y/n]" on a closed stdin, which killed the 2026-12-17 release.
-const NODE =
-  'source ~/.nvm/nvm.sh >/dev/null && nvm use 22 >/dev/null && export COREPACK_HOME="${COREPACK_HOME:-$HOME/.cache/node/corepack}" COREPACK_ENABLE_DOWNLOAD_PROMPT=0';
+const NODE = hosted
+  ? 'export COREPACK_HOME="$RUNNER_TEMP/corepack" COREPACK_ENABLE_DOWNLOAD_PROMPT=0'
+  : 'source ~/.nvm/nvm.sh >/dev/null && nvm use 22 >/dev/null && export COREPACK_HOME="${COREPACK_HOME:-$HOME/.cache/node/corepack}" COREPACK_ENABLE_DOWNLOAD_PROMPT=0';
 
 function q(s) {
   return `'${String(s).replace(/'/g, `'\\''`)}'`;
@@ -67,7 +69,9 @@ async function run(where, log, script) {
   const wrapped = `nice -n 10 bash -c ${q(body)} > ${q(logFile)} 2>&1`;
   let cmd;
   let cmdArgs;
-  if (where === 'host') {
+  if (hosted) {
+    [cmd, cmdArgs] = ['bash', ['-c', wrapped]];
+  } else if (where === 'host') {
     [cmd, cmdArgs] = IN_BOX
       ? ['distrobox-host-exec', ['bash', '-lc', wrapped]]
       : ['bash', ['-lc', wrapped]];
@@ -134,7 +138,7 @@ console.log(
 
 /** What people have now. Only a full release can be published. */
 const full = doDesktop && doAndroid;
-const before = full ? newestRelease(LOGS) : undefined;
+const before = full || hosted ? newestRelease(LOGS) : undefined;
 if (before && versionCode(before.version) >= versionCode(version))
   throw new Error(
     `Atlas ${before.version} is public already. Raise the version first: node tools/atlas/version.mjs patch`
@@ -286,8 +290,9 @@ async function buildAndroid() {
       `set -a; source ${q(path.join(ROOT, '.env.local'))}; set +a`,
       `cd ${q(path.join(ANDROID, 'App'))}`,
       'export RUSTUP_TOOLCHAIN=stable',
-      'export JAVA_HOME=$HOME/.gradle/jdks/jetbrains_s_r_o_-21-amd64-linux.2',
-      'export ANDROID_HOME=$HOME/Android/Sdk PATH=$HOME/.cargo/bin:$PATH',
+      hosted
+        ? 'export PATH=$HOME/.cargo/bin:$PATH'
+        : 'export JAVA_HOME=$HOME/.gradle/jdks/jetbrains_s_r_o_-21-amd64-linux.2 ANDROID_HOME=$HOME/Android/Sdk PATH=$HOME/.cargo/bin:$PATH',
       `export AFFINE_ANDROID_NATIVE_TARGET=arm64 AFFINE_ANDROID_CARGO_PROFILE=release VERSION_NAME=v${version}`,
       './gradlew assembleStableRelease --max-workers=2 --no-daemon --build-cache --console=plain',
     ].join('; ')

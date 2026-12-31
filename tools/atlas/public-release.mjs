@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 import { packagesOf, readSums, sha256 } from './release-checks.mjs';
@@ -20,6 +21,7 @@ function get(address, file) {
 
 /** The version that people have now. Nothing before the first release. */
 export function newestRelease(dir) {
+  mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'public-sums.txt');
   if (!get(RELEASES + 'latest/download/SHA256SUMS.txt', file)) return;
   const sums = readSums(file);
