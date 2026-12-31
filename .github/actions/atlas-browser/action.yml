@@ -1,0 +1,24 @@
+name: 'Atlas browser'
+description: 'The headless Chromium of Playwright, for atlas-test.yml'
+runs:
+  using: 'composite'
+  steps:
+    - name: Find the Playwright version
+      id: playwright
+      shell: bash
+      run: |
+        version=$(sed -n 's/^"playwright-core@npm:\([^"]*\)":$/\1/p' yarn.lock)
+        [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      id: cache
+      with:
+        path: ~/.cache/ms-playwright
+        key: atlas-chromium-${{ steps.playwright.outputs.version }}
+    # Without "--with-deps": the runner has the libraries, and a slow mirror once took 6 minutes for some fonts.
+    - name: Install the browser
+      if: ${{ steps.cache.outputs.cache-hit != 'true' }}
+      shell: bash
+      run: npx --yes "playwright@$VERSION" install --only-shell chromium
+      env:
+        VERSION: ${{ steps.playwright.outputs.version }}

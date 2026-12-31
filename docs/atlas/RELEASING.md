@@ -8,14 +8,14 @@ on GitHub-hosted runners. Use the same Android signing key for every release.
    Add `docs/atlas/release-notes/X.Y.Z.md` and link it from [the changelog](../../CHANGELOG.md).
    Describe changes, download names, upgrade steps and limitations. Use absolute
    links in the notes. Never commit signing files or private settings.
-2. Merge after all 14 PR checks pass. Use a merge commit for fast verification.
+2. Merge after all 19 PR checks pass. Use a merge commit for fast verification.
    On `main`, **Atlas tests** checks that the PR tested the exact Git tree of
-   its head and that the merge has the same tree. It verifies all 14 job names
+   its head and that the merge has the same tree. It verifies all 19 job names
    and results through GitHub Actions. If verified, the duplicate jobs skip.
    Squash merges, rebases, changed trees and missing evidence run the full suite.
-   The release gate rechecks the successful main run and the 14 results before
+   The release gate rechecks the successful main run and the 19 results before
    building and publishing. No PR artifacts or credentials enter the release.
-3. A version increase on `main` automatically starts publication after all 14
+3. A version increase on `main` automatically starts publication after all 19
    checks pass. Ordinary merges with an unchanged version publish nothing.
    Include the version bump and its matching release notes in the same PR.
    The runner checks both app manifests against the root version.
