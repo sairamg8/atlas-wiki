@@ -10,9 +10,13 @@ on GitHub-hosted runners. Use the same Android signing key for every release.
    links in the notes. Never commit signing files or private settings.
 2. Merge after all 13 PR checks pass. Wait for all 13 **Atlas tests** jobs on
    the resulting main commit. Resolve any failures before starting a release.
-3. In Actions, choose **Publish Atlas Wiki → Run workflow**, select **main**
-   and enter the exact version without a leading v. This publishes publicly
-   after validation. Do not dispatch a release just to test a change.
+3. A version increase on `main` automatically starts publication after all 13
+   checks pass. Ordinary merges with an unchanged version publish nothing.
+   Include the version bump and its matching release notes in the same PR.
+   The runner checks both app manifests against the root version.
+   For recovery or the first release from an existing version, use **Publish
+   Atlas Wiki → Run workflow** on **main** with the exact version without a
+   leading v. This publishes publicly after validation.
 4. Check the [public release](https://github.com/sairamg8/atlas-wiki/releases)
    for the correct tag, notes, RPM, DEB, signed ARM64 APK, matching source
    archive and SHA256SUMS.txt. Follow [installation instructions](INSTALLING.md).

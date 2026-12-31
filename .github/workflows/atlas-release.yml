@@ -1,5 +1,9 @@
 name: Publish Atlas Wiki
 on:
+  workflow_run:
+    workflows: [Atlas tests]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       version:
@@ -17,20 +21,49 @@ concurrency:
 
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main' && github.repository == 'sairamg8/atlas-wiki'
+    if: >-
+      github.ref == 'refs/heads/main' && github.repository == 'sairamg8/atlas-wiki' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_sha == github.sha &&
+        github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.select.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Select a version bump or an explicit manual release
+        id: select
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            previous=$(git show HEAD^1:package.json | jq -r .version)
+            if [[ "$previous" == "$version" ]]; then
+              echo "No version change. Nothing to publish."
+              exit 0
+            fi
+            test "$(printf '%s\n' "$previous" "$version" | sort -V | tail -1)" = "$version"
+          else
+            test "$REQUESTED" = "$version"
+          fi
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Verify release version and all 13 main checks
+        if: steps.select.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.select.outputs.version }}
         run: bash tools/atlas/release-gate.sh
 
   build:
     needs: verify
+    if: needs.verify.outputs.version != ''
     environment: release
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -100,7 +133,7 @@ jobs:
           compression-level: 0
 
   publish:
-    needs: build
+    needs: [verify, build]
     environment: release
     runs-on: ubuntu-24.04
     permissions:
@@ -130,7 +163,7 @@ jobs:
       - name: Recheck main and publish verified assets
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
           bash tools/atlas/release-gate.sh
           node tools/atlas/publish-release.mjs
