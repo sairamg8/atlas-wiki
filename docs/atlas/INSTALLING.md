@@ -1,6 +1,6 @@
 # Installing Atlas Wiki
 
-Version 1.1.0 is the first one called Atlas Wiki. Up to 1.0.2 the app was called Tessera Atlas.
+Atlas Wiki 1.1.2 is the first public release. It replaces earlier 1.1.0 and 1.1.1 builds. Up to 1.0.2 the app was called Tessera Atlas.
 
 | System         | Command                                      |
 | -------------- | -------------------------------------------- |
@@ -13,7 +13,7 @@ A newer package goes over the installed one in the same way. Workspaces, todos, 
 ## From Tessera Atlas 1.0.2
 
 - The new package removes the old one by itself and keeps its data. Then start "Atlas Wiki" from the menu. A pinned icon of Tessera Atlas no longer works: pin the new one.
-- A computer that has the folder `~/.config/TesseraAtlas` keeps using it, and a Drive that has the folder "Tessera Atlas Sync" keeps that name, so nothing has to move. You may rename the folder in Drive once every device has 1.1.0.
+- A computer that has the folder `~/.config/TesseraAtlas` keeps using it, and a Drive that has the folder "Tessera Atlas Sync" keeps that name, so nothing has to move. You may rename the folder in Drive once every device has 1.1.0 or later.
 - Only for the 1.0.2 **deb**: its own removal script stops the new one. This gets it out of the way, then install the new deb again:
 
 ```bash

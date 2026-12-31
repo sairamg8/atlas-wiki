@@ -1,6 +1,6 @@
 {
   "name": "@affine/android",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "license": "AGPL-3.0-only",
   "description": "The Android app of Atlas Wiki",
   "private": true,
