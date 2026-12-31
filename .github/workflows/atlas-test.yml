@@ -16,7 +16,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  reuse:
+    name: Check for tested merge
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      verified: ${{ steps.check.outputs.verified }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if bash tools/atlas/verified-run.sh pull_request; then
+            echo 'verified=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'No identical verified PR. Running the full suite.'
+          fi
+
   release:
+    needs: reuse
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.reuse.outputs.verified != 'true') }}
     name: Release fixtures
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -24,12 +50,28 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 2
+      # PR workflows test GitHub's temporary merge, which can differ from the head.
+      - id: tree
+        if: github.event_name == 'pull_request'
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$(git rev-parse HEAD^{tree})" == "$(git rev-parse "$PR_HEAD^{tree}")" ]]; then
+            echo 'same=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: PR head matches tested tree
+        if: steps.tree.outputs.same == 'true'
+        run: git rev-parse HEAD^{tree}
       - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
       - run: tools/atlas/verify-release.sh
+      - run: bash tools/atlas/test-verified-run.sh
 
   sweep:
+    needs: reuse
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.reuse.outputs.verified != 'true') }}
     name: Browser sweep (${{ matrix.part }})
     strategy:
       fail-fast: false
@@ -46,6 +88,8 @@ jobs:
       - run: bash tools/atlas/sweep-browser.sh ${{ matrix.part }}
 
   check:
+    needs: reuse
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.reuse.outputs.verified != 'true') }}
     name: Types and lint
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -61,6 +105,8 @@ jobs:
         run: yarn lint:ox
 
   unit:
+    needs: reuse
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.reuse.outputs.verified != 'true') }}
     name: Unit tests
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -76,6 +122,8 @@ jobs:
         run: tools/atlas/all-tests.sh unit ${{ matrix.part }}/${{ strategy.job-total }}
 
   mobile-native:
+    needs: reuse
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.reuse.outputs.verified != 'true') }}
     name: Mobile Rust library
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -90,6 +138,8 @@ jobs:
           CC: clang -D_BSD_SOURCE
 
   desktop:
+    needs: reuse
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.reuse.outputs.verified != 'true') }}
     name: Desktop, reminders, editor
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -146,6 +196,8 @@ jobs:
           yarn vitest --run --retry=2 preview.integration
 
   android:
+    needs: reuse
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.reuse.outputs.verified != 'true') }}
     name: Android alarms
     runs-on: ubuntu-24.04
     timeout-minutes: 30

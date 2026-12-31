@@ -45,8 +45,9 @@ The default script excludes browser tests. See [the workflow](.github/workflows/
 for prerequisites and Android checks. Every pull request targeting
 `main` must pass all 13 checks, including the five browser sweeps. This includes
 forks and documentation changes. GitHub may ask a maintainer to approve a
-first-time contributor's run. The workflow also checks the merged commit on
-`main`. Resolve review discussions before merging.
+first-time contributor's run. For a merge commit with the identical tested Git tree,
+`main` verifies the 13 PR results instead of repeating the suite. Otherwise
+the full suite runs again. Resolve review discussions before merging.
 
 ## Upstream changes
 
