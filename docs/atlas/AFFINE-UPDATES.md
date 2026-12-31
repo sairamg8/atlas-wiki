@@ -79,7 +79,6 @@ start at the historical reference and verify each relevant file independently.
    For a named release substitute its tag before resolving the commit. Stop
    on failed lookups, unexpected tag changes or missing evidence. Report
    unavailable sources and the last verified point. Never guess a version.
-
 3. Compare **upstream against upstream** first. Set `base` to the last fully
    reviewed upstream SHA or the starting reference above. Inspect ancestry,
    commits, linked PRs, tests and release notes.
@@ -94,7 +93,6 @@ start at the historical reference and verify each relevant file independently.
    A compare page can omit files. For large ranges inspect individual commits
    and package histories. If needed, request a separate upstream checkout for
    exhaustive local comparison. Never configure Atlas to track AFFiNE.
-
 4. Compare each candidate's **before, after and current Atlas** implementations.
    Follow renamed files, callers, tests and dependencies. Check whether Atlas
    already solves the bug differently. For example, inspect a tracked path
@@ -122,13 +120,13 @@ start at the historical reference and verify each relevant file independently.
 Use this map to find affected code. Both Atlas-specific and inherited files
 can contain local fixes. A conflict-free patch can still remove behavior.
 
-| Area                        | Inspect first                                                                                                                                | Preserve and verify                                                                                          |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Docs, canvas and databases  | `blocksuite/affine/`, `blocksuite/framework/`, `packages/frontend/core/`                                                                     | Existing blocks, links, images, tables, selection, undo, clipboard, canvas geometry, import and export       |
-| Todos, habits and calendar  | `packages/frontend/tessera-core/`, `tessera-module/` and `atlas-shared/` under the same parent, `packages/frontend/core/src/modules/habits/` | Recurrence, reminders, timers, calendar dates, streaks, year view, timezone boundaries and persisted history |
-| Offline storage and Drive   | `packages/common/nbstore/`, especially `src/impls/gdrive/`, native storage and Yjs patches                                                   | Existing workspaces, concurrent edits, attachments, deletions, reconnect, offline queue, backup and restore  |
-| Desktop and Android         | `packages/frontend/apps/`, `packages/frontend/native/`, `packages/frontend/mobile-native/`                                                   | Package identity, existing profiles, sign-in, alarms, permissions, startup and resume                        |
-| Navigation and presentation | `packages/frontend/core/`, `packages/frontend/atlas-theme/`, shared components                                                               | Atlas branding, tabs, keyboard and touch, small screens, dark mode, contrast and layout                      |
+| Area | Inspect first | Preserve and verify |
+| --- | --- | --- |
+| Docs, canvas and databases | `blocksuite/affine/`, `blocksuite/framework/`, `packages/frontend/core/` | Existing blocks, links, images, tables, selection, undo, clipboard, canvas geometry, import and export |
+| Todos, habits and calendar | `packages/frontend/tessera-core/`, `tessera-module/` and `atlas-shared/` under the same parent, `packages/frontend/core/src/modules/habits/` | Recurrence, reminders, timers, calendar dates, streaks, year view, timezone boundaries and persisted history |
+| Offline storage and Drive | `packages/common/nbstore/`, especially `src/impls/gdrive/`, native storage and Yjs patches | Existing workspaces, concurrent edits, attachments, deletions, reconnect, offline queue, backup and restore |
+| Desktop and Android | `packages/frontend/apps/`, `packages/frontend/native/`, `packages/frontend/mobile-native/` | Package identity, existing profiles, sign-in, alarms, permissions, startup and resume |
+| Navigation and presentation | `packages/frontend/core/`, `packages/frontend/atlas-theme/`, shared components | Atlas branding, tabs, keyboard and touch, small screens, dark mode, contrast and layout |
 
 Read [removed features](REMOVED.md) before accepting dependencies. Keep offline
 operation and optional Google Drive sync. Reject changes that restore unwanted
