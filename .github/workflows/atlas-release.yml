@@ -1,0 +1,136 @@
+name: Publish Atlas Wiki
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version on main (X.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: atlas-wiki-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'sairamg8/atlas-wiki'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify release version and all 13 main checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: bash tools/atlas/release-gate.sh
+
+  build:
+    needs: verify
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [desktop, android]
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare disposable build runner
+        run: |
+          echo "COREPACK_HOME=$RUNNER_TEMP/corepack" >> "$GITHUB_ENV"
+          sudo apt-get update -qq
+          sudo apt-get install -y rpm cpio fakeroot dpkg-dev xvfb xauth libarchive-tools libnss3 libgtk-3-0t64 libasound2t64
+          df -h /
+      - uses: actions/setup-java@v5
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare Android toolchain
+        if: matrix.platform == 'android'
+        run: |
+          rustup target add --toolchain stable aarch64-linux-android
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - uses: ./.github/actions/atlas-setup
+      - name: Prepare Electron sandbox
+        if: matrix.platform == 'desktop'
+        run: |
+          sandbox=node_modules/electron/dist/chrome-sandbox
+          sudo chown root:root "$sandbox"
+          sudo chmod 4755 "$sandbox"
+      - name: Build and verify packages
+        env:
+          ATLAS_RELEASE_CI: '1'
+          ATLAS_GOOGLE_CLIENT_ID: ${{ secrets.ATLAS_GOOGLE_CLIENT_ID }}
+          ATLAS_GOOGLE_CLIENT_SECRET: ${{ secrets.ATLAS_GOOGLE_CLIENT_SECRET }}
+          KEYSTORE: ${{ matrix.platform == 'android' && secrets.ATLAS_ANDROID_KEYSTORE_BASE64 || '' }}
+          ATLAS_ANDROID_KEYSTORE_PASSWORD: ${{ matrix.platform == 'android' && secrets.ATLAS_ANDROID_KEYSTORE_PASSWORD || '' }}
+          ATLAS_ANDROID_KEY_ALIAS: ${{ matrix.platform == 'android' && secrets.ATLAS_ANDROID_KEY_ALIAS || '' }}
+          ATLAS_ANDROID_KEY_PASSWORD: ${{ matrix.platform == 'android' && secrets.ATLAS_ANDROID_KEY_PASSWORD || '' }}
+        run: |
+          set -eu
+          test -n "$ATLAS_GOOGLE_CLIENT_ID" && test -n "$ATLAS_GOOGLE_CLIENT_SECRET" || exit 1
+          touch .env.local
+          if [[ "${{ matrix.platform }}" == android ]]; then
+            export ATLAS_ANDROID_KEYSTORE="$RUNNER_TEMP/atlas.jks"
+            (umask 077; printf %s "$KEYSTORE" | base64 -d > "$ATLAS_ANDROID_KEYSTORE")
+            unset KEYSTORE
+            trap 'rm -f "$ATLAS_ANDROID_KEYSTORE"' EXIT
+          else
+            export CC='clang -D_BSD_SOURCE'
+          fi
+          npm run release -- --${{ matrix.platform }}-only
+          (cd releases && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: releases/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  publish:
+    needs: build
+    environment: release
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages-out
+      - name: Verify both builds against the same source
+        run: |
+          for platform in desktop android; do
+            (cd "packages-out/$platform" && sha256sum -c SHA256SUMS.txt)
+          done
+          cmp packages-out/{desktop,android}/Atlas-Wiki-*source.tar.gz
+          mkdir releases
+          cp packages-out/desktop/Atlas-Wiki-*rpm packages-out/desktop/Atlas-Wiki_*deb releases/
+          cp packages-out/android/Atlas-Wiki-*apk packages-out/android/Atlas-Wiki-*source.tar.gz releases/
+          (cd releases && sha256sum Atlas-Wiki* > SHA256SUMS.txt)
+          node tools/atlas/publish-release.mjs --dry
+      - name: Recheck main and publish verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          bash tools/atlas/release-gate.sh
+          node tools/atlas/publish-release.mjs

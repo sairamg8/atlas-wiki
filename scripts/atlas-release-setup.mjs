@@ -137,8 +137,12 @@ export function promote(logs, dest) {
   }
 }
 
+const hosted = process.env.ATLAS_RELEASE_CI === '1';
+const jdk = hosted ? '$JAVA_HOME' : '$HOME/.gradle/jdks/jetbrains_s_r_o_-21-amd64-linux.2';
+const sdk = hosted ? '$ANDROID_HOME' : '$HOME/Android/Sdk';
+
 export const signingCommand = `set -a; source ./.env.local; set +a
-  "$HOME/.gradle/jdks/jetbrains_s_r_o_-21-amd64-linux.2/bin/keytool" -certreq -file /dev/null -keystore "$ATLAS_ANDROID_KEYSTORE" -alias "$ATLAS_ANDROID_KEY_ALIAS" -storepass:env ATLAS_ANDROID_KEYSTORE_PASSWORD -keypass:env ATLAS_ANDROID_KEY_PASSWORD`;
+  "${jdk}/bin/keytool" -certreq -file /dev/null -keystore "$ATLAS_ANDROID_KEYSTORE" -alias "$ATLAS_ANDROID_KEY_ALIAS" -storepass:env ATLAS_ANDROID_KEYSTORE_PASSWORD -keypass:env ATLAS_ANDROID_KEY_PASSWORD`;
 
 export function findOne(dir, ext) {
   if (!fs.existsSync(dir)) return null;
@@ -168,8 +172,8 @@ export function collect(out, src, destName) {
 export function verifyApk(file, version) {
   const code = version.split('.').reduce((n, v) => n * 1000 + Number(v), 0);
   return `set -a; source ./.env.local; set +a
-    export JAVA_HOME="$HOME/.gradle/jdks/jetbrains_s_r_o_-21-amd64-linux.2"
-    tools=$(ls -d "$HOME"/Android/Sdk/build-tools/* | sort -V | tail -1)
+    export JAVA_HOME="${jdk}"
+    tools=$(ls -d "${sdk}"/build-tools/* | sort -V | tail -1)
     expected=$("$JAVA_HOME/bin/keytool" -exportcert -keystore "$ATLAS_ANDROID_KEYSTORE" -alias "$ATLAS_ANDROID_KEY_ALIAS" -storepass:env ATLAS_ANDROID_KEYSTORE_PASSWORD | sha256sum | cut -d' ' -f1)
     "$tools/apksigner" verify --print-certs ${file} | grep -F "certificate SHA-256 digest: $expected"
     "$tools/aapt" dump badging ${file} | grep -F "package: name='com.tessera.atlas.app' versionCode='${code}' versionName='${version}'"`;

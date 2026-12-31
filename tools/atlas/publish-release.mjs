@@ -104,6 +104,8 @@ if (!resume) {
     '--repo',
     RELEASE_REPO,
     '--draft',
+    '--target',
+    execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root }).toString().trim(),
     '--title',
     `Atlas Wiki ${version}`,
     '--notes',
