@@ -1,0 +1,62 @@
+name: Atlas owner approval
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review, closed]
+  workflow_run:
+    workflows: [Atlas review event]
+    types: [completed]
+  workflow_dispatch:
+
+# Always use the default branch workflow. Never check out or execute PR code.
+permissions:
+  pull-requests: read
+  statuses: write
+concurrency:
+  group: atlas-owner-approval
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.repository == 'sairamg8/atlas-wiki'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const repo = context.repo;
+            const ownerId = 102772549; // @sairamg8
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              ...repo, base: 'main', state: 'open', per_page: 100
+            });
+            // Commit statuses are shared by all PRs at the same SHA.
+            const heads = new Map();
+            for (const pr of pulls) {
+              if (!heads.has(pr.head.sha)) heads.set(pr.head.sha, []);
+              if (pr.user.id !== ownerId) heads.get(pr.head.sha).push(pr.number);
+            }
+            for (const [sha, numbers] of heads) {
+              const status = (state, description) => github.rest.repos.createCommitStatus({
+                ...repo, sha, state, description, context: 'Owner approval'
+              });
+              if (!numbers.length) {
+                await status('success', 'Owner-authored PR. All required tests still apply.');
+                continue;
+              }
+              await status('pending', 'Waiting for @sairamg8 to approve the current commit');
+              let approved = true;
+              for (const pull_number of numbers) {
+                const reviews = await github.paginate(github.rest.pulls.listReviews, {
+                  ...repo, pull_number, per_page: 100
+                });
+                const latest = reviews.filter(review =>
+                  review.user?.id === ownerId &&
+                  ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)
+                ).at(-1);
+                if (latest?.state !== 'APPROVED' || latest.commit_id !== sha) {
+                  approved = false;
+                  break;
+                }
+              }
+              if (approved) await status('success', '@sairamg8 approved the current commit');
+            }

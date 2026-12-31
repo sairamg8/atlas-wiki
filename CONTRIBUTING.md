@@ -29,6 +29,14 @@ logs and screenshots. Never upload a profile or workspace backup. Follow
    explain the behavior change and list checks run, failures and skipped checks.
    Keep private settings, signing material and generated packages out of Git.
 
+## Owner review
+
+Every PR to `main` from another author needs approval from @sairamg8 on the
+latest commit. New commits require fresh approval. A dismissed approval or
+request for changes blocks merging. Owner-authored PRs still require all 13
+tests. If a review event is delayed, maintainers can run **Atlas owner approval**
+on `main` to refresh the status from GitHub.
+
 ## Choose checks
 
 From the repository root, use `tools/atlas/all-tests.sh` with a group name.
