@@ -4,8 +4,8 @@
 versions, downloadable packages, checksums and corresponding source archives.
 Entries here can be prepared before a version ships.
 
-## [1.1.0](docs/atlas/release-notes/1.1.0.md)
+## [1.1.2](docs/atlas/release-notes/1.1.2.md)
 
-The first version under the Atlas Wiki name improves Markdown imports, concurrent
+The initial public release improves Markdown imports, concurrent
 workspace writes and Android exports. See the [upgrade instructions](docs/atlas/INSTALLING.md)
 before moving from Tessera Atlas.
