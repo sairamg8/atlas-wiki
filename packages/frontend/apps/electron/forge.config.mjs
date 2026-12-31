@@ -454,10 +454,14 @@ export default {
           force: true,
         });
 
-        await symlink(
-          path.join(__dirname, '..', '..', '..', 'node_modules'),
-          path.join(__dirname, 'node_modules')
-        );
+        // The target does not exist. Linux skips such a link, but Windows
+        // reports it as present and the native module step fails on it.
+        if (platform !== 'win32') {
+          await symlink(
+            path.join(__dirname, '..', '..', '..', 'node_modules'),
+            path.join(__dirname, 'node_modules')
+          );
+        }
       }
     },
     generateAssets: async (_, platform, arch) => {
