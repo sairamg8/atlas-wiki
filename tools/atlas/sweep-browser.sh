@@ -74,6 +74,7 @@ case "$1" in
     ;;
   screens)
     run_row HA9 sweep-screens
+    run_row ED10 sweep-diagrams
     run_row ED29 sweep-shortcuts
     run_row CA26 sweep-canvas
     run_row CA8 sweep-canvas-menus

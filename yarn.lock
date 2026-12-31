@@ -290,6 +290,7 @@ __metadata:
     "@types/semver": "npm:^7"
     "@vanilla-extract/css": "npm:^1.21.3"
     "@vanilla-extract/dynamic": "npm:^2.1.2"
+    aasvg: "npm:^0.5.7"
     animejs: "npm:^4.0.0"
     bytes: "npm:^3.1.2"
     clsx: "npm:^2.1.1"
@@ -12572,6 +12573,15 @@ __metadata:
   version: 4.2.2
   resolution: "@xtuc/long@npm:4.2.2"
   checksum: 10/7217bae9fe240e0d804969e7b2af11cb04ec608837c78b56ca88831991b287e232a0b7fce8d548beaff42aaf0197ffa471d81be6ac4c4e53b0148025a2c076ec
+  languageName: node
+  linkType: hard
+
+"aasvg@npm:^0.5.7":
+  version: 0.5.7
+  resolution: "aasvg@npm:0.5.7"
+  bin:
+    aasvg: main.js
+  checksum: 10/9c0be80b518244ee9111a0afe2eb43d05255fb9b7aa6c5339028e0ff277a48d32bd8f82c1e83a33d447a0a425e8f4d0b677299bc872ec04d8a8131ae5877e841
   languageName: node
   linkType: hard
 

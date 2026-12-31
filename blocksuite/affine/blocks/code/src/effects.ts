@@ -8,6 +8,7 @@ import { LanguageListButton } from './code-toolbar/components/lang-button';
 import { AffineCodeMoreMenu } from './code-toolbar/components/more-menu';
 import { PreviewButton } from './code-toolbar/components/preview-button';
 import { AffineCodeUnit } from './highlight/affine-code-unit';
+import { CodePreviewActions } from './preview/preview-actions';
 
 export function effects() {
   customElements.define('language-list-button', LanguageListButton);
@@ -17,6 +18,7 @@ export function effects() {
   customElements.define('affine-code-unit', AffineCodeUnit);
   customElements.define('affine-code', CodeBlockComponent);
   customElements.define('preview-button', PreviewButton);
+  customElements.define('code-preview-actions', CodePreviewActions);
 }
 
 declare global {
@@ -25,6 +27,7 @@ declare global {
     'affine-code-toolbar': AffineCodeToolbar;
     'affine-code-more-menu': AffineCodeMoreMenu;
     'preview-button': PreviewButton;
+    'code-preview-actions': CodePreviewActions;
     [AFFINE_CODE_TOOLBAR_WIDGET]: AffineCodeToolbarWidget;
   }
 }

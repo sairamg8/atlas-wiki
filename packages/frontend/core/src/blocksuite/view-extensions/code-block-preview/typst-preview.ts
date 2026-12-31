@@ -12,9 +12,17 @@ import { typstPreviewStyles } from './typst-preview-styles';
 
 const RENDER_DEBOUNCE_MS = 200;
 
+async function drawTypst(code: string) {
+  const { svg } = await renderTypstSvg({ code });
+  // Typst adds every word once more, for selecting it. The preview has no
+  // selection, and the words would show as tiny text above the real ones.
+  return svg.replace(/<foreignObject\b.*?<\/foreignObject>/gs, '');
+}
+
 export const CodeBlockTypstPreview = CodeBlockPreviewExtension(
   'typst',
-  model => html`<typst-preview .model=${model}></typst-preview>`
+  model => html`<typst-preview .model=${model}></typst-preview>`,
+  code => drawTypst(code.trim())
 );
 
 export class TypstPreview extends SignalWatcher(
@@ -46,6 +54,7 @@ export class TypstPreview extends SignalWatcher(
 
   private renderTimeout: ReturnType<typeof setTimeout> | null = null;
   private isRendering = false;
+  private pendingRender = false;
   private scale = 1;
   private translateX = 0;
   private translateY = 0;
@@ -245,9 +254,14 @@ ${this.errorMessage}</pre>
   }
 
   private async _render() {
-    if (this.isRendering) return;
+    if (this.isRendering) {
+      this.pendingRender = true;
+      return;
+    }
     this.isRendering = true;
-    this.state = 'loading';
+    this.pendingRender = false;
+    // The last picture stays while the code below it is edited.
+    if (!this.svgContent) this.state = 'loading';
     this.errorMessage = null;
 
     const code = this.normalizedCode.trim();
@@ -259,8 +273,7 @@ ${this.errorMessage}</pre>
     }
 
     try {
-      const { svg } = await renderTypstSvg({ code });
-      this.svgContent = svg;
+      this.svgContent = await drawTypst(code);
       this.state = 'finish';
       this._resetView();
     } catch (error) {
@@ -275,6 +288,7 @@ ${this.errorMessage}</pre>
           : 'error';
     } finally {
       this.isRendering = false;
+      if (this.pendingRender) this._scheduleRender();
     }
   }
 

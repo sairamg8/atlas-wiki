@@ -29,11 +29,12 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import { bundledLanguagesInfo, type ThemedToken } from 'shiki';
+import type { ThemedToken } from 'shiki';
 
 import { CodeBlockConfigExtension } from './code-block-config.js';
 import { CodeBlockInlineManagerExtension } from './code-block-inline.js';
 import { CodeBlockHighlighter } from './code-block-service.js';
+import { CODE_BLOCK_LANGUAGES } from './code-languages.js';
 import { CodeBlockPreviewIdentifier } from './code-preview-extension.js';
 import { codeBlockStyles } from './styles.js';
 
@@ -52,6 +53,16 @@ export class CodeBlockComponent extends CaptionedBlockComponent<CodeBlockModel> 
       return this._localPreview$.value ?? modelPreview;
     }
     return modelPreview;
+  });
+
+  private readonly _localPreviewCode$ = signal<boolean | null>(null);
+
+  previewCode$: Signal<boolean> = computed(() => {
+    const modelPreviewCode = !!this.model.props.previewCode$.value;
+    if (this.store.readonly) {
+      return this._localPreviewCode$.value ?? modelPreviewCode;
+    }
+    return modelPreviewCode;
   });
 
   collapsed$: Signal<boolean> = computed(
@@ -92,7 +103,7 @@ export class CodeBlockComponent extends CaptionedBlockComponent<CodeBlockModel> 
   get langs() {
     return (
       this.std.getOptional(CodeBlockConfigExtension.identifier)?.langs ??
-      bundledLanguagesInfo
+      CODE_BLOCK_LANGUAGES
     );
   }
 
@@ -456,6 +467,9 @@ export class CodeBlockComponent extends CaptionedBlockComponent<CodeBlockModel> 
     );
     const shouldRenderPreview = preview && previewContext;
     const collapsed = this.collapsed$.value;
+    const isDiagram = shouldRenderPreview && !!previewContext.renderSvg;
+    const hideCode =
+      shouldRenderPreview && !(isDiagram && this.previewCode$.value);
 
     return html`
       <div
@@ -468,10 +482,27 @@ export class CodeBlockComponent extends CaptionedBlockComponent<CodeBlockModel> 
           collapsed,
         })}
       >
+        <div
+          style=${styleMap({
+            display: shouldRenderPreview && !collapsed ? undefined : 'none',
+          })}
+          contenteditable="false"
+          class="affine-code-block-preview"
+        >
+          ${shouldRenderPreview && previewContext?.renderer(this.model)}
+          ${
+            isDiagram
+              ? html`<code-preview-actions
+                  .blockComponent=${this}
+                  .previewContext=${previewContext}
+                ></code-preview-actions>`
+              : nothing
+          }
+        </div>
         <rich-text
           spellcheck="false"
           style=${styleMap({
-            display: shouldRenderPreview ? 'none' : undefined,
+            display: hideCode ? 'none' : undefined,
           })}
           .yText=${this.model.props.text.yText}
           .inlineEventSource=${this.topContenteditableElement ?? nothing}
@@ -499,15 +530,6 @@ export class CodeBlockComponent extends CaptionedBlockComponent<CodeBlockModel> 
             ? html`<div class="code-collapsed-fade" aria-hidden="true"></div>`
             : nothing
         }
-        <div
-          style=${styleMap({
-            display: shouldRenderPreview && !collapsed ? undefined : 'none',
-          })}
-          contenteditable="false"
-          class="affine-code-block-preview"
-        >
-          ${shouldRenderPreview && previewContext?.renderer(this.model)}
-        </div>
         ${this.renderChildren(this.model)} ${Object.values(this.widgets)}
       </div>
     `;
@@ -537,6 +559,14 @@ export class CodeBlockComponent extends CaptionedBlockComponent<CodeBlockModel> 
       this._localPreview$.value = preview;
     } else {
       this.store.updateBlock(this.model, { preview });
+    }
+  }
+
+  setPreviewCodeState(previewCode: boolean) {
+    if (this.store.readonly) {
+      this._localPreviewCode$.value = previewCode;
+    } else {
+      this.store.updateBlock(this.model, { previewCode });
     }
   }
 }

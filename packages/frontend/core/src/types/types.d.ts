@@ -10,6 +10,13 @@ declare module '*.assets.svg' {
   export default url;
 }
 
+declare module 'aasvg' {
+  export default function aasvg(
+    diagram: string,
+    options?: { compatible?: boolean }
+  ): string;
+}
+
 declare module '*.zip' {
   const url: string;
   export default url;

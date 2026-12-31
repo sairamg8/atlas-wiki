@@ -13,6 +13,8 @@ type CodeBlockProps = {
   wrap: boolean;
   caption: string;
   preview?: boolean;
+  /** Keeps the code visible below the picture of a diagram. */
+  previewCode?: boolean;
   lineNumber?: boolean;
   collapsed?: boolean;
   comments?: Record<string, boolean>;
@@ -27,6 +29,7 @@ export const CodeBlockSchema = defineBlockSchema({
       wrap: false,
       caption: '',
       preview: undefined,
+      previewCode: undefined,
       lineNumber: undefined,
       collapsed: undefined,
       comments: undefined,
