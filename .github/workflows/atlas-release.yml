@@ -54,7 +54,7 @@ jobs:
           fi
           [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Verify release version and all 13 checks for this tree
+      - name: Verify release version and all 18 checks for this tree
         if: steps.select.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}

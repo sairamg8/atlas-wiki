@@ -33,8 +33,9 @@ STUB
 chmod +x gh
 export PATH="$dir:$PATH"
 jq -n '{jobs: (["Release fixtures","Types and lint","Desktop, reminders, editor",
-  "Android alarms","Mobile Rust library","Browser sweep (sync)","Browser sweep (habits)",
-  "Browser sweep (todos)","Browser sweep (screens)","Browser sweep (shell)",
+  "Android alarms","Mobile Rust library",
+  "Browser sweep (1)","Browser sweep (2)","Browser sweep (3)","Browser sweep (4)","Browser sweep (5)",
+  "Browser sweep (6)","Browser sweep (7)","Browser sweep (8)","Browser sweep (9)","Browser sweep (10)",
   "Unit tests (1)","Unit tests (2)","Unit tests (3)"] |
   map({name: ., conclusion:"success", steps:[]}))} |
   .jobs[0].steps = [{name:"PR head matches tested tree",conclusion:"success"}]' > complete

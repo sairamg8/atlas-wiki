@@ -20,10 +20,10 @@ run=$(gh api "$repo/actions/workflows/atlas-test.yml/runs?event=$event&head_sha=
 [[ "$run" =~ ^[0-9]+$ ]]
 gh api "$repo/actions/runs/$run/jobs?filter=latest&per_page=100" | jq -e --arg event "$event" '
   (["Release fixtures","Types and lint","Desktop, reminders, editor","Android alarms","Mobile Rust library",
-    "Browser sweep (sync)","Browser sweep (habits)","Browser sweep (todos)",
-    "Browser sweep (screens)","Browser sweep (shell)",
+    "Browser sweep (1)","Browser sweep (2)","Browser sweep (3)","Browser sweep (4)","Browser sweep (5)",
+    "Browser sweep (6)","Browser sweep (7)","Browser sweep (8)","Browser sweep (9)","Browser sweep (10)",
     "Unit tests (1)","Unit tests (2)","Unit tests (3)"] | sort) as $required |
   ($event == "push" or any(.jobs[]; .name == "Release fixtures" and
     any(.steps[]; .name == "PR head matches tested tree" and .conclusion == "success"))) and
   ([.jobs[] | select(.conclusion == "success" and .name != "Check for tested merge") | .name] | sort) == $required' >/dev/null
-echo "Verified 13 checks from $event run $run at $sha for $GITHUB_SHA"
+echo "Verified 18 checks from $event run $run at $sha for $GITHUB_SHA"
