@@ -1,10 +1,7 @@
 name: Atlas owner approval
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, edited, ready_for_review, closed]
   workflow_run:
-    workflows: [Atlas review event]
+    workflows: [Atlas tests, Atlas review event]
     types: [completed]
   workflow_dispatch:
 
@@ -26,6 +23,26 @@ jobs:
           script: |
             const repo = context.repo;
             const ownerId = 102772549; // @sairamg8
+            function hasApproval(sha, reviews) {
+              const latest = reviews.filter(review =>
+                review.user?.id === ownerId &&
+                ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)
+              ).at(-1);
+              return latest?.state === 'APPROVED' && latest.commit_id === sha;
+            }
+
+            // Exercise the contributor decision without posting synthetic statuses.
+            const assert = require('node:assert/strict');
+            const approval = {user: {id: ownerId}, state: 'APPROVED', commit_id: 'head'};
+            assert.equal(hasApproval('head', []), false);
+            assert.equal(hasApproval('head', [{...approval, user: {id: 1}}]), false);
+            assert.equal(hasApproval('new-head', [approval]), false);
+            for (const state of ['CHANGES_REQUESTED', 'DISMISSED']) {
+              assert.equal(hasApproval('head', [approval, {...approval, state}]), false);
+            }
+            assert.equal(hasApproval('head', [approval]), true);
+            core.info('Contributor approval scenarios passed');
+
             const pulls = await github.paginate(github.rest.pulls.list, {
               ...repo, base: 'main', state: 'open', per_page: 100
             });
@@ -49,11 +66,7 @@ jobs:
                 const reviews = await github.paginate(github.rest.pulls.listReviews, {
                   ...repo, pull_number, per_page: 100
                 });
-                const latest = reviews.filter(review =>
-                  review.user?.id === ownerId &&
-                  ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)
-                ).at(-1);
-                if (latest?.state !== 'APPROVED' || latest.commit_id !== sha) {
+                if (!hasApproval(sha, reviews)) {
                   approved = false;
                   break;
                 }
