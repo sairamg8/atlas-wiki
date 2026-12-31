@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request stops its old run. A release build is never stopped.
+concurrency:
+  group: atlas-windows-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   installer:
     runs-on: windows-2025
