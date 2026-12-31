@@ -93,11 +93,12 @@ jobs:
         if: matrix.platform == 'android'
         run: |
           rustup target add --toolchain stable aarch64-linux-android
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - uses: ./.github/actions/atlas-setup
       - name: Prepare Electron sandbox
         if: matrix.platform == 'desktop'
         run: |
+          node node_modules/electron/install.js
           sandbox=node_modules/electron/dist/chrome-sandbox
           sudo chown root:root "$sandbox"
           sudo chmod 4755 "$sandbox"
