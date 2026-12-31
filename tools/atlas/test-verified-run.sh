@@ -35,7 +35,7 @@ export PATH="$dir:$PATH"
 jq -n '{jobs: (["Release fixtures","Types and lint","Desktop, reminders, editor",
   "Android alarms","Mobile Rust library","Browser sweep (sync)","Browser sweep (habits)",
   "Browser sweep (todos)","Browser sweep (screens)","Browser sweep (shell)",
-  "Unit tests (1)","Unit tests (2)","Unit tests (3)"] |
+  "Unit tests (1)","Unit tests (2)","Unit tests (3)","Windows / installer"] |
   map({name: ., conclusion:"success", steps:[]}))} |
   .jobs[0].steps = [{name:"PR head matches tested tree",conclusion:"success"}]' > complete
 reject() {

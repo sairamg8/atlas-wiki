@@ -33,7 +33,7 @@ logs and screenshots. Never upload a profile or workspace backup. Follow
 
 Every PR to `main` from another author needs approval from @sairamg8 on the
 latest commit. New commits require fresh approval. A dismissed approval or
-request for changes blocks merging. Owner-authored PRs still require all 13
+request for changes blocks merging. Owner-authored PRs still require all 14
 tests. The status refreshes when Atlas tests finish or a review changes.
 If an event is delayed, maintainers can run **Atlas owner approval**
 on `main` to refresh the status from GitHub.
@@ -52,10 +52,11 @@ From the repository root, use `tools/atlas/all-tests.sh` with a group name.
 
 The default script excludes browser tests. See [the workflow](.github/workflows/atlas-test.yml)
 for prerequisites and Android checks. Every pull request targeting
-`main` must pass all 13 checks, including the five browser sweeps. This includes
+`main` must pass all 14 checks, including the five browser sweeps
+and the Windows installer. This includes
 forks and documentation changes. GitHub may ask a maintainer to approve a
 first-time contributor's run. For a merge commit with the identical tested Git tree,
-`main` verifies the 13 PR results instead of repeating the suite. Otherwise
+`main` verifies the 14 PR results instead of repeating the suite. Otherwise
 the full suite runs again. Resolve review discussions before merging.
 
 ## Upstream changes

@@ -1,6 +1,6 @@
 name: Atlas tests
 
-# All 13 checks are required on main, including for documentation changes.
+# All 14 checks are required on main, including for documentation changes.
 on:
   pull_request:
     branches: [main]
@@ -231,3 +231,9 @@ jobs:
       - name: Tests
         working-directory: packages/frontend/apps/android/App
         run: ./gradlew :app:testStableDebugUnitTest --console=plain $SKIP
+
+  windows:
+    needs: reuse
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.reuse.outputs.verified != 'true') }}
+    name: Windows
+    uses: ./.github/workflows/atlas-windows.yml

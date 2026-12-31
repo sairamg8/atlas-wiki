@@ -1,22 +1,21 @@
 name: Atlas Windows
+# A part of Atlas tests and of the release. It never starts by itself.
 on:
-  pull_request:
-    branches: [main]
   workflow_call:
+    inputs:
+      release:
+        description: Build with the real Google client instead of a test value
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-
-# A new push to a pull request stops its old run. A release build is never stopped.
-concurrency:
-  group: atlas-windows-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
 
 jobs:
   installer:
     runs-on: windows-2025
     timeout-minutes: 100
-    environment: ${{ github.event_name == 'pull_request' && 'windows-test' || 'release' }}
+    environment: ${{ inputs.release && 'release' || 'windows-test' }}
     env:
       BUILD_TYPE: stable
       CARGO_INCREMENTAL: '0'
@@ -38,8 +37,8 @@ jobs:
       - name: Build Windows installer
         shell: bash
         env:
-          ATLAS_GOOGLE_CLIENT_ID: ${{ github.event_name == 'pull_request' && 'test' || secrets.ATLAS_GOOGLE_CLIENT_ID }}
-          ATLAS_GOOGLE_CLIENT_SECRET: ${{ github.event_name == 'pull_request' && 'test' || secrets.ATLAS_GOOGLE_CLIENT_SECRET }}
+          ATLAS_GOOGLE_CLIENT_ID: ${{ !inputs.release && 'test' || secrets.ATLAS_GOOGLE_CLIENT_ID }}
+          ATLAS_GOOGLE_CLIENT_SECRET: ${{ !inputs.release && 'test' || secrets.ATLAS_GOOGLE_CLIENT_SECRET }}
         run: |
           set -eo pipefail
           test -n "$ATLAS_GOOGLE_CLIENT_ID" && test -n "$ATLAS_GOOGLE_CLIENT_SECRET" || exit 1
