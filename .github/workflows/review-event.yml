@@ -1,0 +1,13 @@
+name: Atlas review event
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+# Fork review events have read-only tokens. Signal the trusted workflow without
+# passing code, credentials, artifacts or a claimed review decision to it.
+permissions: {}
+jobs:
+  signal:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'Refresh owner approval from GitHub'
