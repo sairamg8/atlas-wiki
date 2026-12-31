@@ -125,9 +125,21 @@ export class LanguageListButton extends WithDisposable(
       aliases: ['plain', 'text', 'plaintext', 'txt', 'none'],
     };
 
+    const mappedLanguages = this.blockComponent.langs.map(lang => ({
+      label: lang.name,
+      name: lang.id,
+      aliases: lang.aliases,
+    }));
+
     const langList = localStorage.getItem('blocksuite:code-block:lang-list');
     if (langList) {
-      this._sortedBundledLanguages = JSON.parse(langList);
+      const saved: FilterableListItem[] = JSON.parse(langList);
+      const savedNames = new Set(saved.map(item => item.name));
+      // The saved list does not know the languages that came with an update.
+      this._sortedBundledLanguages = [
+        ...mappedLanguages.filter(lang => !savedNames.has(lang.name)),
+        ...saved,
+      ];
       // Ensure Plain Text item is always in the list
       if (
         !this._sortedBundledLanguages.some(item => item.name === PLAIN_TEXT_ID)
@@ -135,11 +147,6 @@ export class LanguageListButton extends WithDisposable(
         this._sortedBundledLanguages.unshift(plainTextItem);
       }
     } else {
-      const mappedLanguages = this.blockComponent.langs.map(lang => ({
-        label: lang.name,
-        name: lang.id,
-        aliases: lang.aliases,
-      }));
       this._sortedBundledLanguages = [plainTextItem, ...mappedLanguages];
     }
 

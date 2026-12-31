@@ -7,9 +7,14 @@ export type CodeBlockPreviewRenderer = (
   model: CodeBlockModel
 ) => HTMLTemplateResult | null;
 
+/** Draws the code as an SVG file with dark lines, for a white background. */
+export type CodeBlockSvgRenderer = (code: string) => Promise<string>;
+
 export type CodeBlockPreviewContext = {
   renderer: CodeBlockPreviewRenderer;
   lang: string;
+  /** Only diagrams have it: they can show their code below and be downloaded. */
+  renderSvg?: CodeBlockSvgRenderer;
 };
 
 export const CodeBlockPreviewIdentifier =
@@ -17,11 +22,16 @@ export const CodeBlockPreviewIdentifier =
 
 export function CodeBlockPreviewExtension(
   lang: string,
-  renderer: CodeBlockPreviewRenderer
+  renderer: CodeBlockPreviewRenderer,
+  renderSvg?: CodeBlockSvgRenderer
 ): ExtensionType {
   return {
     setup: di => {
-      di.addImpl(CodeBlockPreviewIdentifier(lang), { renderer, lang });
+      di.addImpl(CodeBlockPreviewIdentifier(lang), {
+        renderer,
+        lang,
+        renderSvg,
+      });
     },
   };
 }

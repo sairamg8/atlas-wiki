@@ -11,9 +11,24 @@ import { styleMap } from 'lit/directives/style-map.js';
 
 import { mermaidPreviewStyles } from './mermaid-preview-styles';
 
+async function drawMermaid(code: string, theme: MermaidRenderTheme) {
+  const { svg } = await renderMermaidSvg({
+    code,
+    options: {
+      fastText: true,
+      svgOnly: true,
+      theme,
+      // The native renderer knows how wide `monospace` is, not our font.
+      fontFamily: 'IBM Plex Mono, monospace',
+    },
+  });
+  return svg;
+}
+
 export const CodeBlockMermaidPreview = CodeBlockPreviewExtension(
   'mermaid',
-  model => html`<mermaid-preview .model=${model}></mermaid-preview>`
+  model => html`<mermaid-preview .model=${model}></mermaid-preview>`,
+  code => drawMermaid(code.trim(), 'default')
 );
 
 export class MermaidPreview extends SignalWatcher(
@@ -258,7 +273,8 @@ export class MermaidPreview extends SignalWatcher(
 
     this.isRendering = true;
     this.pendingRender = false;
-    this.state = 'loading';
+    // The last picture stays while the code below it is edited.
+    if (!this.svgContent) this.state = 'loading';
 
     const code = this.normalizedMermaidCode?.trim();
 
@@ -270,19 +286,8 @@ export class MermaidPreview extends SignalWatcher(
     }
 
     try {
-      const { svg } = await renderMermaidSvg({
-        code,
-        options: {
-          fastText: true,
-          svgOnly: true,
-          theme: this.mermaidTheme,
-          // The native renderer knows how wide `monospace` is, not our font.
-          fontFamily: 'IBM Plex Mono, monospace',
-        },
-      });
-
       // update SVG content
-      this.svgContent = svg;
+      this.svgContent = await drawMermaid(code, this.mermaidTheme);
       this.state = 'finish';
       this.retryCount = 0; // reset retry count
 
