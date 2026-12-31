@@ -25,17 +25,13 @@ export default defineConfig({
      * Return `false` to ignore the log.
      */
     onConsoleLog(log, type) {
-      if (
-        log.includes('lit.dev/msg/dev-mode') ||
-        log.includes(
-          `KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.`
-        )
-      ) {
+      if (log.includes('lit.dev/msg/dev-mode')) {
         return false;
       }
       console.warn(`Unexpected ${type} log`, log);
       throw new Error(log);
     },
     environment: 'happy-dom',
+    setupFiles: ['../../../scripts/vitest-happy-dom.js'],
   },
 });

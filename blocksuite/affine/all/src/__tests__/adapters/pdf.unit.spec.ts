@@ -2,7 +2,7 @@ import { DefaultTheme, NoteDisplayMode } from '@blocksuite/affine-model';
 import { PdfAdapter } from '@blocksuite/affine-shared/adapters';
 import type { BlockSnapshot, DocSnapshot } from '@blocksuite/store';
 import { AssetsManager, MemoryBlobCRUD } from '@blocksuite/store';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { createJob } from '../utils/create-job.js';
 import { getProvider } from '../utils/get-provider.js';
@@ -1139,7 +1139,9 @@ describe('snapshot to pdf', () => {
       expect(svgContent.svg).toContain('<svg');
     });
 
-    test('image with missing asset', async () => {
+    test('image with missing asset', async ({ onTestFinished }) => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      onTestFinished(() => error.mockRestore());
       const blockSnapshot = createBaseSnapshot([
         {
           type: 'block',
@@ -1167,6 +1169,9 @@ describe('snapshot to pdf', () => {
             item.text.includes('Image'))
       );
       expect(fallbackContent).toBeDefined();
+      expect(error.mock.calls).toEqual([
+        ['Blob nonexistent-blob-id not found in blob manager'],
+      ]);
     });
 
     test('image with width and height', async () => {

@@ -1,10 +1,11 @@
 name: Atlas tests
 
-# The tests of Atlas Wiki, on every push.
+# All 13 checks are required on main, including for documentation changes.
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches: ['**']
-    paths-ignore: ['docs/**']
+    branches: [main]
 
 permissions:
   contents: read
@@ -34,7 +35,6 @@ jobs:
       fail-fast: false
       matrix:
         part: [sync, habits, todos, screens, shell]
-    if: startsWith(github.ref, 'refs/heads/sweep/')
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:

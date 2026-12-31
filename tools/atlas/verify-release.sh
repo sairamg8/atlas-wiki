@@ -110,6 +110,9 @@ STUB
 chmod +x "$sdk"/* "$android/App/gradlew"
 printf '%s\n' .atlas-sync/ .env.local .release-logs/ releases/ target/ node_modules/ '*.node' dist/ web-static/ out/ build/ > .gitignore
 git add -- .gitignore scripts tools package.json "$electron/package.json" "$android/package.json" "$android/App/gradlew"
+mkdir -p docs/atlas/release-notes
+echo 'First release notes' > docs/atlas/release-notes/1.0.0.md
+git add -- docs/atlas/release-notes/1.0.0.md
 git commit -qm base
 
 fresh='install --immutable
@@ -174,6 +177,8 @@ const [cmd, sub, tag, ...args] = process.argv.slice(2);
 const state = process.env.CALLS + '.draft';
 if (cmd === '--version') process.exit(0);
 if (sub === 'create') {
+  const notes = args[args.indexOf('--notes') + 1];
+  if (!notes.startsWith('First release notes') || !notes.includes('Atlas-Wiki-1.0.0-source.tar.gz')) process.exit(4);
   fs.writeFileSync(state, JSON.stringify({databaseId:1,isDraft:true,tagName:tag,assets:[]}), {flag:'wx'});
   process.exit(0);
 }
@@ -208,7 +213,8 @@ cp -R releases "$fixture/first"
 reject "${build[@]}" > "$fixture/public" 2>&1
 grep -Fq 'Atlas 1.0.0 is public already' "$fixture/public"
 echo new > feature.txt
-git add feature.txt
+echo 'Second release notes' > docs/atlas/release-notes/1.1.0.md
+git add -- feature.txt docs/atlas/release-notes/1.1.0.md
 node tools/atlas/version.mjs 1.1.0
 git commit -qam next
 earlier=Atlas-Wiki-1.0.0-1.x86_64.rpm
@@ -220,7 +226,8 @@ for step in tests app; do
 done
 "${build[@]}"
 grep -Fxq "app $earlier atlas.rpm" "$CALLS"
-"${publish[@]}"
+"${publish[@]}" > "$fixture/plan"
+grep -Fq 'Second release notes' "$fixture/plan"
 echo changed >> "$public/download/v1.0.0/$earlier"
 reject "${build[@]}"
 sed -i "s/Atlas-Wiki-1.0.0-1/Atlas-Wiki-1.2.0-1/" "$public/latest/download/SHA256SUMS.txt"
