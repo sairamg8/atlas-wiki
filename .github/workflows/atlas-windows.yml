@@ -1,0 +1,64 @@
+name: Atlas Windows
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-2025
+    timeout-minutes: 100
+    environment: ${{ github.event_name == 'pull_request' && 'windows-test' || 'release' }}
+    env:
+      BUILD_TYPE: stable
+      CARGO_INCREMENTAL: '0'
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/atlas-setup
+      - name: Build native module and templates
+        shell: bash
+        run: |
+          set -eo pipefail
+          node node_modules/electron/install.js
+          yarn affine init
+          yarn workspace @affine/templates build
+          cargo build --locked --release -p affine_native --lib --target x86_64-pc-windows-msvc
+          cp target/x86_64-pc-windows-msvc/release/affine_native.dll packages/frontend/native/affine.win32-x64-msvc.node
+      - name: Build Windows installer
+        shell: bash
+        env:
+          ATLAS_GOOGLE_CLIENT_ID: ${{ github.event_name == 'pull_request' && 'test' || secrets.ATLAS_GOOGLE_CLIENT_ID }}
+          ATLAS_GOOGLE_CLIENT_SECRET: ${{ github.event_name == 'pull_request' && 'test' || secrets.ATLAS_GOOGLE_CLIENT_SECRET }}
+        run: |
+          set -eo pipefail
+          test -n "$ATLAS_GOOGLE_CLIENT_ID" && test -n "$ATLAS_GOOGLE_CLIENT_SECRET" || exit 1
+          yarn affine @affine/electron generate-assets
+          export SKIP_WEB_BUILD=1 SKIP_GENERATE_ASSETS=1
+          yarn affine @affine/electron package --platform win32 --arch x64
+          yarn affine @affine/electron make-squirrel
+          version=$(node -p 'require("./package.json").version')
+          mkdir windows
+          cp packages/frontend/apps/electron/out/stable/make/squirrel.windows/x64/*Setup.exe "windows/Atlas-Wiki-$version-windows-x64.exe"
+          (cd windows && sha256sum *.exe > SHA256SUMS.txt)
+      - name: Install and test the packaged application
+        timeout-minutes: 6
+        run: |
+          $setup = Get-Item windows/*.exe
+          $process = Start-Process $setup.FullName -ArgumentList '--silent' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer failed with $($process.ExitCode)" }
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $app = Get-Item "$env:LOCALAPPDATA/AtlasWiki/app-$version/AtlasWiki.exe"
+          node tools/atlas/app-check/windows.mjs $app.FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: windows/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0

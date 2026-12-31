@@ -155,6 +155,14 @@ sed -i 's/KEYSTORE_PASSWORD=incorrect/KEYSTORE_PASSWORD=fixture/' .env.local
 reject "${publish[@]}"
 "${build[@]}" --skip-web
 (cd releases && sha256sum -c SHA256SUMS.txt)
+add_windows() {
+  (cd releases
+   file="Atlas-Wiki-$1-windows-x64.exe"
+   echo installer > "$file"
+   sha256sum "$file" >> SHA256SUMS.txt)
+}
+reject "${publish[@]}"
+add_windows 1.0.0
 # The publish job starts on a fresh runner without build logs.
 mv .release-logs "$fixture/build-logs"
 "${publish[@]}"
@@ -169,6 +177,7 @@ reject env FAIL="$native" "${build[@]}"
 echo corrupt >> releases/Atlas-Wiki-1.0.0-android-arm64.apk
 reject "${publish[@]}"
 "${build[@]}" --parallel
+add_windows 1.0.0
 "${publish[@]}"
 # Exercise draft recovery without GitHub. Only the stub is named gh.
 cat > "$fixture/bin/gh" <<'STUB'
@@ -196,7 +205,7 @@ else if (sub === 'upload') {
     fs.writeFileSync(state, JSON.stringify(draft));
     if (process.env.INTERRUPT) process.exit(1);
   }
-} else if (sub === 'edit' && draft.assets.length === 5) fs.writeFileSync(state + '.ready', 'ok');
+} else if (sub === 'edit' && draft.assets.length === 6) fs.writeFileSync(state + '.ready', 'ok');
 else process.exit(3);
 STUB
 chmod +x "$fixture/bin/gh"
@@ -215,6 +224,10 @@ first=$(git rev-parse HEAD)
 cp -R releases "$fixture/first"
 reject "${build[@]}" > "$fixture/public" 2>&1
 grep -Fq 'Atlas 1.0.0 is public already' "$fixture/public"
+"${build[@]}" --local
+reject "${publish[@]}"
+add_windows 1.0.0
+cp -R releases/. "$fixture/first/"
 echo new > feature.txt
 echo 'Second release notes' > docs/atlas/release-notes/1.1.0.md
 git add -- feature.txt docs/atlas/release-notes/1.1.0.md
@@ -229,6 +242,7 @@ for step in tests app; do
 done
 "${build[@]}"
 grep -Fxq "app $earlier atlas.rpm" "$CALLS"
+add_windows 1.1.0
 "${publish[@]}" > "$fixture/plan"
 grep -Fq 'Second release notes' "$fixture/plan"
 echo changed >> "$public/download/v1.0.0/$earlier"
