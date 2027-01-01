@@ -417,7 +417,7 @@ export class PdfAdapter extends BaseAdapter<PdfAdapterFile> {
     if (type === 'numbered') {
       const number =
         order !== null && order !== undefined ? order : listNestingLevel + 1;
-      prefixText = `${getNumberPrefix(number, listNestingLevel)} `;
+      prefixText = `${getNumberPrefix(number, listNestingLevel, props.numberStyle)} `;
     } else if (type === 'todo') {
       prefixSvg = getCheckboxIconSvg(checked);
     } else if (type === 'toggle') {

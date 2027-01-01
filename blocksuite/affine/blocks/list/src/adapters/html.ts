@@ -20,6 +20,7 @@ export const listBlockHtmlAdapterMatcher: BlockHtmlAdapterMatcher = {
       }
 
       const parentList = o.parent?.node as Element;
+      const style = parentList.properties.type;
       let listType = 'bulleted';
       if (parentList.tagName === 'ol') {
         listType = 'numbered';
@@ -76,6 +77,9 @@ export const listBlockHtmlAdapterMatcher: BlockHtmlAdapterMatcher = {
                   firstElementChild.properties.open === undefined
                 : false,
             order: listNumber,
+            ...(listType === 'numbered' && (style === 'a' || style === 'A')
+              ? { numberStyle: style }
+              : {}),
           },
           children: [],
         },
@@ -94,6 +98,7 @@ export const listBlockHtmlAdapterMatcher: BlockHtmlAdapterMatcher = {
       };
       const { deltaConverter, walkerContext } = context;
       const currentTNode = walkerContext.currentNode();
+      const numberStyle = o.node.props.numberStyle;
       const liChildren = deltaConverter.deltaToAST(text.delta);
       if (o.node.props.type === 'todo') {
         liChildren.unshift({
@@ -119,6 +124,7 @@ export const listBlockHtmlAdapterMatcher: BlockHtmlAdapterMatcher = {
       if (
         walkerContext.getNodeContext('affine:list:parent') === o.parent &&
         currentTNode.type === 'element' &&
+        currentTNode.properties.type === numberStyle &&
         currentTNode.tagName ===
           (o.node.props.type === 'numbered' ? 'ol' : 'ul') &&
         !(
@@ -153,6 +159,9 @@ export const listBlockHtmlAdapterMatcher: BlockHtmlAdapterMatcher = {
                   ? 'list-style-type: none; padding-inline-start: 18px;'
                   : null,
               className: [o.node.props.type + '-list'],
+              ...(numberStyle === 'a' || numberStyle === 'A'
+                ? { type: numberStyle }
+                : {}),
               ...(start ? { start } : {}),
             },
             children: [],
@@ -197,7 +206,8 @@ export const listBlockHtmlAdapterMatcher: BlockHtmlAdapterMatcher = {
         walkerContext.closeNode();
         if (
           o.next?.flavour !== 'affine:list' ||
-          o.next.props.type !== o.node.props.type
+          o.next.props.type !== o.node.props.type ||
+          o.next.props.numberStyle !== o.node.props.numberStyle
         ) {
           // If the next node is not a list or different type of list, close the list
           walkerContext.closeNode();

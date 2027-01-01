@@ -50,7 +50,7 @@ export function getListIcon(
         class="affine-list-block__prefix affine-list-block__numbered"
         @click=${onClick}
       >
-        ${model.props.order ? getNumberPrefix(model.props.order, deep) : '1.'}
+        ${getNumberPrefix(model.props.order || 1, deep, model.props.numberStyle)}
       </div>`;
     case 'todo':
       return html`<div
