@@ -196,6 +196,13 @@ jobs:
       - name: Previews in a browser
         if: ${{ !cancelled() }}
         run: yarn vitest --run --retry=2 preview.integration
+      - name: AppImage and tar.gz
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y squashfs-tools fuse3 xvfb xauth desktop-file-utils libnss3 libgtk-3-0t64 libasound2t64
+          node node_modules/electron/install.js
+          tools/atlas/verify-linux-packages.sh
 
   android:
     needs: reuse

@@ -22,6 +22,7 @@ import { MessageEventChannel } from '../shared/utils';
 import { beforeAppQuit, isAppQuitting } from './cleanup';
 import { sendNothing } from './last-changes';
 import { logger } from './logger';
+import { relaunch } from './relaunch';
 import { openExternalSafely } from './security/open-external';
 
 const HELPER_PROCESS_PATH = path.join(__dirname, './helper.js');
@@ -51,7 +52,7 @@ async function askForRestart(code: number) {
     buttons: ['Restart', 'Quit'],
   });
   sendNothing();
-  if (response === 0) app.relaunch();
+  if (response === 0) relaunch();
   app.quit();
 }
 

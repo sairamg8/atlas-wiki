@@ -59,6 +59,8 @@ export function sha256(file) {
 export const packagesOf = version => [
   `Atlas-Wiki-${version}-1.x86_64.rpm`,
   `Atlas-Wiki_${version}_amd64.deb`,
+  `Atlas-Wiki-${version}-linux-x64.AppImage`,
+  `Atlas-Wiki-${version}-linux-x64.tar.gz`,
   `Atlas-Wiki-${version}-android-arm64.apk`,
   `Atlas-Wiki-${version}-windows-x64.exe`,
 ];

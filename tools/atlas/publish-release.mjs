@@ -46,7 +46,7 @@ const packages = packagesOf(version);
 const sourceName = sourceOf(version);
 const names = [...packages, sourceName];
 if (sums.size !== names.length || names.some(name => !sums.has(name)))
-  fail('Publishing requires the full RPM, DEB, APK, Windows installer and source release');
+  fail(`Publishing requires all of these files: ${names.join(', ')}`);
 for (const name of names) {
   const path = join(out, name);
   if (!existsSync(path) || sha256(path) !== sums.get(name))

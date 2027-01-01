@@ -1,8 +1,8 @@
 # Atlas Wiki
 
-Atlas Wiki is an offline-first workspace for Linux and Android. Write a journal,
-sketch ideas on an infinite canvas, plan recurring tasks and track habits in one
-place. Your work stays on your device unless you choose to sync through your own
+Atlas Wiki is an offline-first workspace for Linux, Windows and Android. Write
+a journal, sketch ideas on an infinite canvas, plan recurring tasks and track habits
+in one place. Your work stays on your device unless you choose to sync through your own
 Google Drive. No Atlas account, server or telemetry.
 
 [Release notes](CHANGELOG.md) · [Installation guide](docs/atlas/INSTALLING.md) · [Contribute](CONTRIBUTING.md)
@@ -22,15 +22,24 @@ Google Drive. No Atlas account, server or telemetry.
 Find published packages in the
 [releases of this repository](https://github.com/sairamg8/atlas-wiki/releases):
 
-| System             | File                               | Command                                   |
-| ------------------ | ---------------------------------- | ----------------------------------------- |
-| Fedora, RHEL, SUSE | `Atlas-Wiki-<version>-1.x86_64.rpm` | `sudo dnf install ./Atlas-Wiki-*.rpm` |
-| Debian, Ubuntu     | `Atlas-Wiki_<version>_amd64.deb` | `sudo apt install ./Atlas-Wiki_*.deb` |
-| Android (arm64)    | `Atlas-Wiki-<version>-android-arm64.apk` | open the file on the phone |
+| System | File | Install |
+| --- | --- | --- |
+| Fedora, RHEL, openSUSE | `Atlas-Wiki-<version>-1.x86_64.rpm` | `sudo dnf install ./Atlas-Wiki-*.x86_64.rpm` |
+| Debian, Ubuntu | `Atlas-Wiki_<version>_amd64.deb` | `sudo apt install ./Atlas-Wiki_*_amd64.deb` |
+| Linux x86-64, portable | `Atlas-Wiki-<version>-linux-x64.AppImage` | `chmod +x` the file, then start it |
+| Linux x86-64, system-wide | `Atlas-Wiki-<version>-linux-x64.tar.gz` | unpack it, then `sudo ./install.sh` in its folder |
+| Windows (x64) | `Atlas-Wiki-<version>-windows-x64.exe` | open the file |
+| Android (arm64) | `Atlas-Wiki-<version>-android-arm64.apk` | open the file on the phone |
 
-Versions up to 1.0.2 were called Tessera Atlas. The new package replaces the old
-one and keeps its data, its sign-in and its Drive folder. See
-[Installing Atlas Wiki](docs/atlas/INSTALLING.md).
+The file that ends in `-source.tar.gz` has only the source code. It is not for
+installing. On Ubuntu, prefer the deb. Some systems restrict the user namespaces
+that the AppImage needs. Windows may warn you about the unsigned installer.
+
+See [Installing Atlas Wiki](docs/atlas/INSTALLING.md) for checksums, updates,
+removal, switching packages and troubleshooting.
+
+Versions up to 1.0.2 were called Tessera Atlas. The new rpm or deb replaces the old
+package and keeps its data, its sign-in and its Drive folder.
 
 ## Contribute
 

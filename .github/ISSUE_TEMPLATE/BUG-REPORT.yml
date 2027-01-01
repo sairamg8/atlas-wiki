@@ -27,8 +27,11 @@ body:
       label: Platform
       description: Where do you use Atlas Wiki?
       options:
-        - Linux, rpm (Fedora)
+        - Linux, rpm (Fedora, RHEL, openSUSE)
         - Linux, deb (Debian, Ubuntu)
+        - Linux, AppImage
+        - Linux, tar.gz (install.sh)
+        - Windows
         - Android
         - Browser
     validations:

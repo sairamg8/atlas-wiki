@@ -1,7 +1,7 @@
 # Contributing to Atlas Wiki
 
-Atlas Wiki is an offline-first Linux and Android app. You can work on it without
-a Google account. Start with a small reproducible problem or a focused proposal.
+Atlas Wiki is an offline-first app for Linux, Windows and Android. You can work on
+it without a Google account. Start with a small reproducible problem or a focused proposal.
 
 ## Report a problem
 

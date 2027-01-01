@@ -5,6 +5,10 @@ import path from 'node:path';
 
 import { sha256 } from '../tools/atlas/release-checks.mjs';
 
+export function q(s) {
+  return `'${String(s).replace(/'/g, `'\\''`)}'`;
+}
+
 export function checkSigning(root, doAndroid) {
   const tracked = execFileSync(
     'git',

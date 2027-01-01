@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Atlas Wiki
+GenericName=Notes, Todos and Habits
+Comment=Notes, canvas, todos and habits that work offline
+Exec=AtlasWiki %U
+Icon=atlas-wiki
+StartupNotify=true
+StartupWMClass=atlas-wiki
+Categories=Office;
+MimeType=x-scheme-handler/atlas-wiki;

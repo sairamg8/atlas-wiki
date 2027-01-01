@@ -1,6 +1,6 @@
 # Known bugs and open checks
 
-State: 30 December 2026. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
+Updated 1 January 2027. This is the one todo list for bugs in Atlas. The details stay in the reports of the hunts: [23 December](bug-hunt-2026-12-23/RESULTS.md), [24 December](bug-hunt-2026-12-24/RESULTS.md), [24 December, cloud](bug-hunt-2026-12-24-cloud/RESULTS.md), [24 December, last hunt](bug-hunt-2026-12-24-final/RESULTS.md) and [25 December](bug-hunt-2026-12-25/RESULTS.md).
 
 How to use it: fix a bug with a test that fails on the old code, then delete its line here and name the ID in the commit. Numbers with `#` are records in the shared memory (`mem read 496`).
 
@@ -65,7 +65,7 @@ New with the sweep of 28 December. Its fixes are the commits from `2a51eeeb79` t
 
 - [ ] Todos after the style fixes of 28 December: checkboxes can be seen, long words stay in their box, long menus scroll. No test looks at these.
 - [ ] Import from OneNote. There was no file to try it with.
-- [ ] Google sign-in and `affine:` links in the installed rpm and deb, not only in the development build (E12).
+- [ ] **E12** Google sign-in and `atlas-wiki://` links in the installed rpm and deb. See also [checks for the AppImage, tar.gz and Windows installer](RELEASING.md#manual-package-checks).
 - [ ] **L10** Two tabs with two workspaces: Done on a habit alarm in one tab ticks the habit in the other one at once.
 - [ ] **E1** Start Atlas while the keyring is locked, for example with automatic login. A message says so, and after unlocking and a restart Drive works without a new sign-in.
 - [ ] **E5**, **E9**, **E10** The window that offers a restart when the helper process ended, Ctrl+W without a tray icon, a middle click on the last tab.

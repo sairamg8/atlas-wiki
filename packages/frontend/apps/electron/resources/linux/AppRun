@@ -1,0 +1,22 @@
+#!/bin/sh
+# Starts Atlas Wiki inside its AppImage.
+app=$(dirname "$0")/AtlasWiki
+restricted=$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)
+[ "$restricted" = 1 ] || exec "$app" "$@"
+
+# Some systems restrict user namespaces. Explain a likely sandbox failure
+# when Chromium aborts during startup.
+started=$(date +%s)
+"$app" "$@"
+code=$?
+case $code in
+  132 | 133 | 134) ;;
+  *) exit $code ;;
+esac
+# This system has a rule that allows it, and the app crashed later.
+[ $(($(date +%s) - started)) -lt 10 ] || exit $code
+text='Atlas Wiki could not start. Your system may block the AppImage sandbox. Install the .deb or the .tar.gz instead: https://github.com/sairamg8/atlas-wiki/releases'
+echo "$text" >&2
+zenity --error --title='Atlas Wiki' --text="$text" 2>/dev/null ||
+  kdialog --title 'Atlas Wiki' --error "$text" 2>/dev/null
+exit $code
