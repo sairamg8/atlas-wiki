@@ -195,6 +195,7 @@ export function releaseOptions() {
           '--android-only',
           '--skip-web',
           '--parallel',
+          '--local',
         ].includes(a)
     )
   )

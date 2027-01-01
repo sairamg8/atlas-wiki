@@ -138,7 +138,8 @@ console.log(
 
 /** What people have now. Only a full release can be published. */
 const full = doDesktop && doAndroid;
-const before = full || hosted ? newestRelease(LOGS) : undefined;
+const local = process.argv.slice(2).includes('--local');
+const before = hosted || (full && !local) ? newestRelease(LOGS) : undefined;
 if (before && versionCode(before.version) >= versionCode(version))
   throw new Error(
     `Atlas ${before.version} is public already. Raise the version first: node tools/atlas/version.mjs patch`
@@ -231,7 +232,7 @@ async function makeLinux(make) {
   fs.mkdirSync(rpmHome, { recursive: true });
   fs.writeFileSync(
     path.join(rpmHome, '.rpmmacros'),
-    '%_builddir %{_topdir}/BUILD\n'
+    '%_builddir %{_topdir}/BUILD\n%_build_id_links none\n'
   );
   await run(
     'host',
@@ -249,7 +250,9 @@ async function makeLinux(make) {
   await run(
     'host',
     'verify-rpm',
-    `test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' ${q(rpm)})" = 'atlas-wiki ${version} x86_64'`
+    `test "$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' ${q(rpm)})" = 'atlas-wiki ${version} x86_64' &&
+     files=$(rpm -qpl ${q(rpm)}) &&
+     ! grep -q '^/usr/lib/[.]build-id/' <<< "$files"`
   );
   await run(
     'box',

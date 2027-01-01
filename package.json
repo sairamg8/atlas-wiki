@@ -1,6 +1,6 @@
 {
   "name": "@affine/monorepo",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "private": true,
   "author": "Atlas Wiki",
   "license": "AGPL-3.0-only",
@@ -31,6 +31,7 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -b tsconfig.json --verbose",
+    "build:local": "node scripts/atlas-release.mjs --local",
     "release": "node scripts/atlas-release.mjs",
     "release:publish": "node tools/atlas/publish-release.mjs",
     "postinstall": "yarn affine init && yarn husky"

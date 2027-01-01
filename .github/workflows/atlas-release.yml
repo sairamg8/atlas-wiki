@@ -54,7 +54,7 @@ jobs:
           fi
           [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Verify release version and all 13 checks for this tree
+      - name: Verify release version and all 19 checks for this tree
         if: steps.select.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -133,8 +133,15 @@ jobs:
           retention-days: 3
           compression-level: 0
 
+  windows:
+    needs: verify
+    if: needs.verify.outputs.version != ''
+    uses: ./.github/workflows/atlas-windows.yml
+    with:
+      release: true
+
   publish:
-    needs: [verify, build]
+    needs: [verify, build, windows]
     environment: release
     runs-on: ubuntu-24.04
     permissions:
@@ -151,13 +158,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: packages-out
-      - name: Verify both builds against the same source
+      - name: Verify all builds against the same source
         run: |
-          for platform in desktop android; do
+          for platform in desktop android windows; do
             (cd "packages-out/$platform" && sha256sum -c SHA256SUMS.txt)
           done
           cmp packages-out/{desktop,android}/Atlas-Wiki-*source.tar.gz
           mkdir releases
+          cp packages-out/windows/Atlas-Wiki-*-windows-x64.exe releases/
           cp packages-out/desktop/Atlas-Wiki-*rpm packages-out/desktop/Atlas-Wiki_*deb releases/
           cp packages-out/android/Atlas-Wiki-*apk packages-out/android/Atlas-Wiki-*source.tar.gz releases/
           (cd releases && sha256sum Atlas-Wiki* > SHA256SUMS.txt)

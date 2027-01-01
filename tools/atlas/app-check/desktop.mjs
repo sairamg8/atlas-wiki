@@ -28,7 +28,7 @@ export async function until(what, look, limit = 20_000) {
   throw new Error(`${what}: not after ${limit / 1000} s (${last})`);
 }
 
-const freePort = () =>
+export const freePort = () =>
   new Promise(done => {
     const server = net.createServer().listen(0, '127.0.0.1', () => {
       const { port } = server.address();
@@ -77,7 +77,7 @@ async function mainProcess(port) {
 }
 
 /** The tab on the screen. Each tab of the app is a page of its own. */
-const activeTab = browser =>
+export const activeTab = browser =>
   until(
     'window',
     async () => {

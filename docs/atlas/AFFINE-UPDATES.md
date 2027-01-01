@@ -159,13 +159,13 @@ and affected file notices. Flag unclear redistribution rights before importing c
 
 Use [Atlas CI](../../.github/workflows/atlas-test.yml) for code tests. Check
 the workflow at the candidate SHA. With permission, push a topic branch and open
-a pull request targeting `main`. All 13 checks run on the PR, including for
+a pull request targeting `main`. All 19 checks run on the PR, including for
 documentation changes. Verify the exact SHA, job results and skipped jobs.
 Without authorization to open a PR, leave CI pending.
 
 - Require release fixtures, types, lint, unit shards, desktop, native, editor,
-  Todos, browser previews, mobile Rust and Android alarms. Check all five
-  browser groups (sync, habits, todos, screens and shell).
+  Todos, browser previews, mobile Rust, Android alarms and the Windows installer.
+  Check all ten browser sweeps.
   [all-tests.sh](../../tools/atlas/all-tests.sh) excludes its separate browser
   mode from the default run.
 - Follow [known checks](KNOWN-BUGS.md) and [Android sync checks](ANDROID-SYNC.md).

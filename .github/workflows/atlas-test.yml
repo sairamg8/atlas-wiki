@@ -1,6 +1,6 @@
 name: Atlas tests
 
-# All 13 checks are required on main, including for documentation changes.
+# All 19 checks are required on main, including for documentation changes.
 on:
   pull_request:
     branches: [main]
@@ -39,6 +39,9 @@ jobs:
           else
             echo 'No identical verified PR. Running the full suite.'
           fi
+      # A PR can read the caches of main only, and main skips the jobs that would save this one.
+      - uses: ./.github/actions/atlas-browser
+        continue-on-error: true
 
   release:
     needs: reuse
@@ -76,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [sync, habits, todos, screens, shell]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -84,8 +87,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/atlas-setup
-      - run: yarn playwright install --with-deps --only-shell chromium
-      - run: bash tools/atlas/sweep-browser.sh ${{ matrix.part }}
+      - uses: ./.github/actions/atlas-browser
+      - run: bash tools/atlas/sweep-browser.sh ${{ matrix.part }}/${{ strategy.job-total }}
 
   check:
     needs: reuse
@@ -146,6 +149,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/atlas-setup
+      - uses: ./.github/actions/atlas-browser
       - uses: actions/cache/restore@v6
         id: native
         with:
@@ -191,9 +195,7 @@ jobs:
         run: tools/atlas/all-tests.sh editor
       - name: Previews in a browser
         if: ${{ !cancelled() }}
-        run: |
-          yarn playwright install --with-deps --only-shell chromium
-          yarn vitest --run --retry=2 preview.integration
+        run: yarn vitest --run --retry=2 preview.integration
 
   android:
     needs: reuse
@@ -231,3 +233,9 @@ jobs:
       - name: Tests
         working-directory: packages/frontend/apps/android/App
         run: ./gradlew :app:testStableDebugUnitTest --console=plain $SKIP
+
+  windows:
+    needs: reuse
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.reuse.outputs.verified != 'true') }}
+    name: Windows
+    uses: ./.github/workflows/atlas-windows.yml
