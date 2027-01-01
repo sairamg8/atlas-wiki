@@ -56,7 +56,7 @@ export type WorkbenchViewMeta = z.infer<typeof workbenchViewMetaSchema>;
 export type WorkbenchViewModule = z.infer<typeof workbenchViewIconNameSchema>;
 
 export const SpellCheckStateSchema = z.object({
-  enabled: z.boolean().optional(),
+  enabled: z.boolean().default(true),
 });
 
 export const SpellCheckStateKey = 'spellCheckState' as const;

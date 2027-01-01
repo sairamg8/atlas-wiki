@@ -4,6 +4,7 @@ import type {
 } from '@affine/electron/main/shared-state-schema';
 import type { Language } from '@affine/i18n';
 import { LiveData, Service } from '@toeverything/infra';
+import { map } from 'rxjs';
 
 import type { DesktopApiService } from '../../desktop-api';
 import type { I18n } from '../../i18n';
@@ -30,10 +31,10 @@ export class SpellCheckSettingService extends Service {
   }
 
   enabled$ = LiveData.from(
-    this.globalStateService.globalState.watch<
-      SpellCheckStateSchema | undefined
-    >(SPELL_CHECK_SETTING_KEY),
-    { enabled: false }
+    this.globalStateService.globalState
+      .watch<SpellCheckStateSchema | undefined>(SPELL_CHECK_SETTING_KEY)
+      .pipe(map(state => ({ enabled: state?.enabled ?? true }))),
+    { enabled: true }
   );
 
   setEnabled(enabled: boolean) {
