@@ -31,6 +31,8 @@ const expandDropIndicator = keyframes({
 
 export const splitViewPanel = style({
   flexShrink: 0,
+  // Never as wide as its content: a phone would cut that off.
+  flexBasis: 0,
   flexGrow: fallbackVar(size, '1'),
   position: 'relative',
   order: panelOrder,

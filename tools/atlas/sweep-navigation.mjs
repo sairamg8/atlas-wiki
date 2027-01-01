@@ -57,6 +57,16 @@ async function missingPages(p, ws, restart) {
     await p.getByTestId('sidebar-new-page-button').waitFor();
     assert.equal(wsPath(p), ws);
   }
+
+  const size = p.viewportSize();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await go(p, `/workspace/${ws}/unknown-document`);
+  await hint.waitFor();
+  for (const part of [hint, missing.getByRole('button')]) {
+    const { x, width } = await part.boundingBox();
+    assert(x >= 0 && x + width <= 390, `From ${x} to ${x + width} of 390`);
+  }
+  await p.setViewportSize(size);
 }
 
 async function homePage(p, ws, restart) {
