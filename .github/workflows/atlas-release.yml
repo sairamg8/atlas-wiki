@@ -35,31 +35,29 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          fetch-depth: 2
-      - name: Select a version bump or an explicit manual release
+          fetch-depth: 0
+      - name: Plan a release for this tested revision
         id: select
         env:
           REQUESTED: ${{ inputs.version }}
         run: |
-          version=$(node -p 'require("./package.json").version')
-          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
-            previous=$(git show HEAD^1:package.json | jq -r .version)
-            if [[ "$previous" == "$version" ]]; then
-              echo "No version change. Nothing to publish."
-              exit 0
-            fi
-            test "$(printf '%s\n' "$previous" "$version" | sort -V | tail -1)" = "$version"
-          else
-            test "$REQUESTED" = "$version"
+          set -euo pipefail
+          bash .github/release-plan.sh "$(jq -r .version package.json)" > "$RUNNER_TEMP/plan.log"
+          cat "$RUNNER_TEMP/plan.log"
+          tag=$(grep '^tag=' "$GITHUB_OUTPUT" | cut -d= -f2 || true)
+          if [[ -z "$tag" ]]; then exit 0; fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$REQUESTED" = "${tag#v}"
           fi
-          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
       - name: Verify release version and all 19 checks for this tree
         if: steps.select.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.select.outputs.version }}
-        run: bash tools/atlas/release-gate.sh
+        run: |
+          bash tools/atlas/stage-version.sh
+          bash tools/atlas/release-gate.sh
 
   build:
     needs: verify
@@ -78,6 +76,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Prepare matching source and notes
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: bash tools/atlas/stage-version.sh
       - name: Prepare disposable build runner
         run: |
           echo "COREPACK_HOME=$RUNNER_TEMP/corepack" >> "$GITHUB_ENV"
@@ -155,6 +157,7 @@ jobs:
     uses: ./.github/workflows/atlas-windows.yml
     with:
       release: true
+      version: ${{ needs.verify.outputs.version }}
     # A called workflow gets the secrets of its environment only if they are passed.
     secrets:
       ATLAS_GOOGLE_CLIENT_ID: ${{ secrets.ATLAS_GOOGLE_CLIENT_ID }}
@@ -178,6 +181,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: packages-out
+      - name: Prepare matching source and notes
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: bash tools/atlas/stage-version.sh
       - name: Verify all builds against the same source
         run: |
           for platform in desktop android windows; do
@@ -196,4 +203,4 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           bash tools/atlas/release-gate.sh
-          node tools/atlas/publish-release.mjs
+          ATLAS_RELEASE_TARGET="$GITHUB_SHA" node tools/atlas/publish-release.mjs

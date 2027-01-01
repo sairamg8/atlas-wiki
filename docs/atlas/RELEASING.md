@@ -3,11 +3,9 @@
 Official releases run in [Publish Atlas Wiki](https://github.com/sairamg8/atlas-wiki/actions/workflows/atlas-release.yml)
 on GitHub-hosted runners. Use the same Android signing key for every release.
 
-1. Prepare a single release PR. Update the root, Electron and Android manifests
-   together with `node tools/atlas/version.mjs X.Y.Z` when raising the version.
-   Add `docs/atlas/release-notes/X.Y.Z.md` and link it from [the changelog](../../CHANGELOG.md).
-   Describe changes, download names, upgrade steps and limitations. Use absolute
-   links in the notes. Never commit signing files or private settings.
+1. Ordinary changes get the next stable patch automatically. To specify a higher
+   version, update all three manifests with `node tools/atlas/version.mjs X.Y.Z`.
+   Optional curated notes go in `docs/atlas/release-notes/X.Y.Z.md`.
 2. Merge after all 19 PR checks pass. Use a merge commit for fast verification.
    On `main`, **Atlas tests** checks that the PR tested the exact Git tree of
    its head and that the merge has the same tree. It verifies all 19 job names
@@ -15,13 +13,10 @@ on GitHub-hosted runners. Use the same Android signing key for every release.
    Squash merges, rebases, changed trees and missing evidence run the full suite.
    The release gate rechecks the successful main run and the 19 results before
    building and publishing. No PR artifacts or credentials enter the release.
-3. A version increase on `main` automatically starts publication after all 19
-   checks pass. Ordinary merges with an unchanged version publish nothing.
-   Include the version bump and its matching release notes in the same PR.
-   The runner checks both app manifests against the root version.
-   For recovery or the first release from an existing version, use **Publish
-   Atlas Wiki → Run workflow** on **main** with the exact version without a
-   leading v. This publishes publicly after validation.
+3. Documentation-only merges and existing release tags skip publication.
+   The tag points to the tested merge. The matching source archive includes
+   the generated version manifests and notes used to build the installers.
+   For manual recovery on main, request the next eligible X.Y.Z without the v.
 4. Check the [public release](https://github.com/sairamg8/atlas-wiki/releases)
    for the correct tag, the notes and these eight files. Follow the
    [installation instructions](INSTALLING.md).

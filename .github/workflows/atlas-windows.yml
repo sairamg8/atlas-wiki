@@ -3,6 +3,9 @@ name: Atlas Windows
 on:
   workflow_call:
     inputs:
+      version:
+        type: string
+        required: false
       release:
         description: Build with the real Google client instead of a test value
         type: boolean
@@ -29,6 +32,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Set the release version
+        if: inputs.release
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$(node -p 'require("./package.json").version')" != "$VERSION" ]]; then
+            node tools/atlas/version.mjs "$VERSION"
+          fi
       - uses: ./.github/actions/atlas-setup
       - name: Build native module and templates
         shell: bash
