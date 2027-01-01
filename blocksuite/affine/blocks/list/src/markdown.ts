@@ -1,7 +1,6 @@
 import {
-  type ListBlockModel,
+  ListBlockModel,
   ListBlockSchema,
-  type ListType,
   ParagraphBlockModel,
 } from '@blocksuite/affine-model';
 import { focusTextModel } from '@blocksuite/affine-rich-text';
@@ -13,12 +12,7 @@ import { InlineMarkdownExtension } from '@blocksuite/std/inline';
 export const ListMarkdownExtension =
   InlineMarkdownExtension<AffineTextAttributes>({
     name: 'list',
-    // group 2: number
-    // group 3: bullet
-    // group 4: bullet
-    // group 5: todo
-    // group 6: todo checked
-    pattern: /^((\d+\.)|(-)|(\*)|(\[ ?\])|(\[x\]))\s$/,
+    pattern: /^(?:(\d+|[aA])\.|[-*]|(?:- )?\[([ xX]?)\])\s$/,
     action: ({ inlineEditor, pattern, inlineRange, prefixText }) => {
       if (inlineEditor.yTextString.slice(0, inlineRange.index).includes('\n')) {
         return;
@@ -27,19 +21,8 @@ export const ListMarkdownExtension =
       const match = prefixText.match(pattern);
       if (!match) return;
 
-      let type: ListType;
-
-      if (match[2]) {
-        type = 'numbered';
-      } else if (match[3] || match[4]) {
-        type = 'bulleted';
-      } else if (match[5] || match[6]) {
-        type = 'todo';
-      } else {
-        return;
-      }
-
-      const checked = match[6] !== undefined;
+      const [, marker, checkbox] = match;
+      const checked = checkbox?.toLowerCase() === 'x';
 
       if (!inlineEditor.rootElement) return;
       const blockComponent =
@@ -47,45 +30,50 @@ export const ListMarkdownExtension =
       if (!blockComponent) return;
 
       const { model, std, store } = blockComponent;
+      // Typing "- " already creates a bullet before the checkbox arrives.
+      if (
+        checkbox !== undefined &&
+        matchModels(model, [ListBlockModel]) &&
+        model.props.type === 'bulleted'
+      ) {
+        store.captureSync();
+        inlineEditor.deleteText({ index: 0, length: inlineRange.index });
+        store.updateBlock(model, { type: 'todo', checked });
+        focusTextModel(std, model.id);
+        return;
+      }
       if (!matchModels(model, [ParagraphBlockModel])) return;
 
-      if (type !== 'numbered') {
-        const parent = store.getParent(model);
-        if (!parent) return;
-        const index = parent.children.indexOf(model);
+      const parent = store.getParent(model);
+      if (!parent) return;
+      store.captureSync();
+      inlineEditor.deleteText({ index: 0, length: inlineRange.index });
 
-        store.captureSync();
-        inlineEditor.deleteText({
-          index: 0,
-          length: inlineRange.index,
-        });
-        const id = store.addBlock<ListBlockModel>(
-          ListBlockSchema.model.flavour,
-          {
-            type: type,
-            text: model.text?.clone(),
-            children: model.children,
-            ...(type === 'todo' ? { checked } : {}),
-          },
-          parent,
-          index
+      if (marker) {
+        const style = marker === 'a' || marker === 'A' ? marker : undefined;
+        const order = Number(marker);
+        const id = toNumberedList(
+          std,
+          model,
+          Number.isInteger(order) ? order : 1,
+          style
         );
-        store.deleteBlock(model, { deleteChildren: false });
-        focusTextModel(std, id);
-      } else {
-        let order = parseInt(match[2]);
-        if (!Number.isInteger(order)) order = 1;
-
-        store.captureSync();
-        inlineEditor.deleteText({
-          index: 0,
-          length: inlineRange.index,
-        });
-
-        const id = toNumberedList(std, model, order);
-        if (!id) return;
-
-        focusTextModel(std, id);
+        if (id) focusTextModel(std, id);
+        return;
       }
+
+      const id = store.addBlock<ListBlockModel>(
+        ListBlockSchema.model.flavour,
+        {
+          type: checkbox === undefined ? 'bulleted' : 'todo',
+          text: model.text?.clone(),
+          children: model.children,
+          checked,
+        },
+        parent,
+        parent.children.indexOf(model)
+      );
+      store.deleteBlock(model, { deleteChildren: false });
+      focusTextModel(std, id);
     },
   });

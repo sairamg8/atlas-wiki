@@ -1,6 +1,14 @@
 import { expect, it } from 'vitest';
 
-import { tabViewsMetaSchema } from '../../src/main/shared-state-schema';
+import {
+  SpellCheckStateSchema,
+  tabViewsMetaSchema,
+} from '../../src/main/shared-state-schema';
+
+it('enables spellcheck by default and respects an explicit opt-out', () => {
+  expect(SpellCheckStateSchema.parse({}).enabled).toBe(true);
+  expect(SpellCheckStateSchema.parse({ enabled: false }).enabled).toBe(false);
+});
 
 const tabs = (view: object) => ({
   activeWorkbenchId: 'a',

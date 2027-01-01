@@ -1,4 +1,4 @@
-import { ListBlockModel } from '@blocksuite/affine-model';
+import { ListBlockModel, type ListProps } from '@blocksuite/affine-model';
 import type { BlockStdScope } from '@blocksuite/std';
 import type { BlockModel, Store } from '@blocksuite/store';
 
@@ -20,24 +20,23 @@ export function getNextContinuousNumberedLists(
   const modelIndex = parent.children.indexOf(model);
   if (modelIndex === -1) return [];
 
-  const firstNotNumberedListIndex = parent.children.findIndex(
-    (model, i) =>
-      i > modelIndex &&
-      (!matchModels(model, [ListBlockModel]) || model.props.type !== 'numbered')
-  );
-  const newContinuousLists = parent.children.slice(
-    modelIndex + 1,
-    firstNotNumberedListIndex === -1 ? undefined : firstNotNumberedListIndex
-  );
-  if (
-    !newContinuousLists.every(
-      model =>
-        matchModels(model, [ListBlockModel]) && model.props.type === 'numbered'
+  // After exiting a list, the new paragraph separates the following run.
+  const first = matchModels(model, [ListBlockModel])
+    ? model
+    : parent.children[modelIndex + 1];
+  if (!matchModels(first, [ListBlockModel])) return [];
+  const lists: ListBlockModel[] = [];
+  for (let i = modelIndex + 1; i < parent.children.length; i++) {
+    const sibling = parent.children[i];
+    if (
+      !matchModels(sibling, [ListBlockModel]) ||
+      sibling.props.type !== 'numbered' ||
+      sibling.props.numberStyle !== first.props.numberStyle
     )
-  )
-    return [];
-
-  return newContinuousLists as ListBlockModel[];
+      break;
+    lists.push(sibling);
+  }
+  return lists;
 }
 
 /**
@@ -73,7 +72,8 @@ export function correctNumberedListsOrderToPrev(
     if (
       previousSibling &&
       matchModels(previousSibling, [ListBlockModel]) &&
-      previousSibling.props.type === 'numbered'
+      previousSibling.props.type === 'numbered' &&
+      previousSibling.props.numberStyle === model.props.numberStyle
     ) {
       if (!previousSibling.props.order) previousSibling.props.order = 1;
       model.props.order = previousSibling.props.order + 1;
@@ -100,7 +100,8 @@ export function correctNumberedListsOrderToPrev(
 export function toNumberedList(
   std: BlockStdScope,
   model: BlockModel,
-  order: number
+  order: number,
+  numberStyle?: ListProps['numberStyle']
 ) {
   const { store: doc } = std;
   if (!model.text) return;
@@ -114,7 +115,8 @@ export function toNumberedList(
   if (
     prevSibling &&
     matchModels(prevSibling, [ListBlockModel]) &&
-    prevSibling.props.type === 'numbered'
+    prevSibling.props.type === 'numbered' &&
+    prevSibling.props.numberStyle === numberStyle
   ) {
     doc.transact(() => {
       if (!prevSibling.props.order) prevSibling.props.order = 1;
@@ -129,6 +131,7 @@ export function toNumberedList(
       type: 'numbered',
       text: model.text.clone(),
       order: realOrder,
+      numberStyle,
     },
     parent,
     index

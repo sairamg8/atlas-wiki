@@ -39,6 +39,24 @@ function setup() {
   };
 }
 
+test('link suggestions include nested folders in each live root of the doc', () => {
+  const { store } = setup();
+  const a = store.createFolder(null, 'A', 'a0');
+  const b = store.createFolder(null, 'B', 'a1');
+  const child = store.createFolder(a, 'Child', 'a0');
+  store.createLink(child, 'doc', 'current', 'a0');
+  store.createLink(a, 'doc', 'peer', 'a1');
+  store.createLink(b, 'doc', 'other', 'a0');
+  expect(store.docsInSameRoot('current')).toEqual(new Set(['current', 'peer']));
+  store.createLink(b, 'doc', 'current', 'a1');
+  expect(store.docsInSameRoot('current')).toEqual(
+    new Set(['current', 'peer', 'other'])
+  );
+  store.trashFolder(b, []);
+  expect(store.docsInSameRoot('current')).toEqual(new Set(['current', 'peer']));
+  expect(store.docsInSameRoot('unfiled').size).toBe(0);
+});
+
 test('a doc that left a trashed folder is no longer listed under it', () => {
   const { db, store, tree } = setup();
   const seen: string[][] = [];

@@ -24,6 +24,7 @@ export interface TextFormatConfig {
   name: string;
   icon: TemplateResult<1>;
   hotkey?: string;
+  aliases?: string[];
   activeWhen: (host: EditorHost) => boolean;
   action: (host: EditorHost) => void;
   textChecker?: (host: EditorHost) => boolean;
@@ -98,7 +99,8 @@ export const textFormatConfigs: TextFormatConfig[] = [
     id: 'code',
     name: 'Code',
     icon: CodeIcon,
-    hotkey: 'Mod-e',
+    hotkey: 'Mod-shift-c',
+    aliases: ['Mod-e'],
     activeWhen: host => {
       const [result] = host.std.command
         .chain()

@@ -10,6 +10,7 @@ import { DocGrantedUsersService } from '../permissions/services/doc-granted-user
 import { SearchMenuService } from '../search-menu/services';
 import { WorkspaceScope } from '../workspace';
 import { AtMenuConfigService } from './services';
+import { MemberMenuService } from './services/member-menu';
 
 export function configAtMenuConfigModule(framework: Framework) {
   framework
@@ -21,6 +22,10 @@ export function configAtMenuConfigModule(framework: Framework) {
       WorkspaceDialogService,
       DocsService,
       SearchMenuService,
+      MemberMenuService,
+    ])
+    .service(MemberMenuService, [
+      DocDisplayMetaService,
       WorkspaceServerService,
       MemberSearchService,
       GuardService,

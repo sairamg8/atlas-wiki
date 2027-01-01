@@ -133,6 +133,7 @@ export const splitListCommand: Command<{
         'affine:list',
         {
           type: model.props.type,
+          numberStyle: model.props.numberStyle,
           text: afterText,
           order:
             model.props.type === 'numbered' && model.props.order !== null
@@ -177,6 +178,7 @@ export const splitListCommand: Command<{
         'affine:list',
         {
           type: model.props.type,
+          numberStyle: model.props.numberStyle,
           text: afterText,
           order: model.props.type === 'numbered' ? 1 : null,
         },
@@ -228,6 +230,7 @@ export const splitListCommand: Command<{
       'affine:list',
       {
         type: model.props.type,
+        numberStyle: model.props.numberStyle,
         text: afterText,
         order: null,
       },

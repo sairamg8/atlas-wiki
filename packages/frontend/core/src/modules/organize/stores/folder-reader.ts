@@ -54,6 +54,24 @@ export class FolderReader extends Store {
     return this.dbService.db.folders.find({ type: 'doc', data: docId });
   }
 
+  /** A doc may be linked from more than one top-level folder. */
+  docsInSameRoot(docId: string) {
+    const roots = new Set<string>();
+    for (const link of this.linksTo(docId)) {
+      let folder = link.parentId;
+      const head = this.loopHead(link.id);
+      while (folder && this.isFolder(folder)) {
+        const parent = this.parentOf(folder);
+        if (folder === head || parent === null) {
+          roots.add(folder);
+          break;
+        }
+        folder = parent;
+      }
+    }
+    return new Set([...roots].flatMap(root => this.docIdsInFolder(root)));
+  }
+
   watchIsLoading() {
     return this.dbService.db.folders.isLoading$;
   }

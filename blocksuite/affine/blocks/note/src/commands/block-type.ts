@@ -14,6 +14,7 @@ import {
   getTextSelectionCommand,
 } from '@blocksuite/affine-shared/commands';
 import {
+  correctNumberedListsOrderToPrev,
   isInsideBlockByFlavour,
   matchModels,
   mergeToCodeModel,
@@ -356,6 +357,16 @@ export const updateBlockType: Command<
           }
           if (model.flavour === flavour) {
             doc.updateBlock(model, props ?? {});
+            if (
+              matchModels(model, [ListBlockModel]) &&
+              model.props.numberStyle
+            ) {
+              // The menus have no letters: a numbered list there is 1, 2, 3.
+              doc.updateBlock(model, () => {
+                model.props.numberStyle = undefined;
+              });
+              correctNumberedListsOrderToPrev(doc, model);
+            }
             newModels.push(model);
             return;
           }

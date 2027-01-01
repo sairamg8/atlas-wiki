@@ -47,7 +47,15 @@ function getPrefix(depth: number, index: number) {
   return map[depth % map.length]();
 }
 
-export function getNumberPrefix(index: number, depth: number) {
+export function getNumberPrefix(
+  index: number,
+  depth: number,
+  style?: 'a' | 'A'
+) {
+  if (style) {
+    const letters = number2letter(index - 1);
+    return `${style === 'A' ? letters.toUpperCase() : letters}.`;
+  }
   const prefix = getPrefix(depth, index);
   return `${prefix}.`;
 }
