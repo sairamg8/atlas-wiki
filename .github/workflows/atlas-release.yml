@@ -139,6 +139,10 @@ jobs:
     uses: ./.github/workflows/atlas-windows.yml
     with:
       release: true
+    # A called workflow gets the secrets of its environment only if they are passed.
+    secrets:
+      ATLAS_GOOGLE_CLIENT_ID: ${{ secrets.ATLAS_GOOGLE_CLIENT_ID }}
+      ATLAS_GOOGLE_CLIENT_SECRET: ${{ secrets.ATLAS_GOOGLE_CLIENT_SECRET }}
 
   publish:
     needs: [verify, build, windows]

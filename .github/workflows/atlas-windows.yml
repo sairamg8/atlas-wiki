@@ -7,6 +7,11 @@ on:
         description: Build with the real Google client instead of a test value
         type: boolean
         default: false
+    secrets:
+      ATLAS_GOOGLE_CLIENT_ID:
+        required: false
+      ATLAS_GOOGLE_CLIENT_SECRET:
+        required: false
 
 permissions:
   contents: read
