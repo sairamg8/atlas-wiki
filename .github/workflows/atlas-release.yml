@@ -82,7 +82,7 @@ jobs:
         run: |
           echo "COREPACK_HOME=$RUNNER_TEMP/corepack" >> "$GITHUB_ENV"
           sudo apt-get update -qq
-          sudo apt-get install -y rpm cpio fakeroot dpkg-dev xvfb xauth libarchive-tools libnss3 libgtk-3-0t64 libasound2t64
+          sudo apt-get install -y rpm cpio fakeroot dpkg-dev xvfb xauth libarchive-tools squashfs-tools fuse3 libnss3 libgtk-3-0t64 libasound2t64
           df -h /
       - uses: actions/setup-java@v5
         if: matrix.platform == 'android'
@@ -125,6 +125,22 @@ jobs:
           fi
           npm run release -- --${{ matrix.platform }}-only
           (cd releases && sha256sum -c SHA256SUMS.txt)
+      # The app itself. Its packaging is tested with every pull request.
+      - name: Start the AppImage and the installed tar.gz
+        if: matrix.platform == 'desktop'
+        timeout-minutes: 6
+        run: |
+          start() { xvfb-run -a node tools/atlas/app-check/launch.mjs "$@" --password-store=basic; }
+          # Check both namespace policies on this disposable runner.
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          original=$(sysctl -n kernel.apparmor_restrict_unprivileged_userns)
+          trap 'sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns="$original"' EXIT
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          start releases/Atlas-Wiki-*-linux-x64.AppImage
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+          tar -C "$RUNNER_TEMP" -xzf releases/Atlas-Wiki-*-linux-x64.tar.gz
+          sudo "$RUNNER_TEMP"/Atlas-Wiki-*-linux-x64/install.sh
+          start atlas-wiki
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.platform }}
@@ -139,6 +155,10 @@ jobs:
     uses: ./.github/workflows/atlas-windows.yml
     with:
       release: true
+    # A called workflow gets the secrets of its environment only if they are passed.
+    secrets:
+      ATLAS_GOOGLE_CLIENT_ID: ${{ secrets.ATLAS_GOOGLE_CLIENT_ID }}
+      ATLAS_GOOGLE_CLIENT_SECRET: ${{ secrets.ATLAS_GOOGLE_CLIENT_SECRET }}
 
   publish:
     needs: [verify, build, windows]
@@ -166,7 +186,7 @@ jobs:
           cmp packages-out/{desktop,android}/Atlas-Wiki-*source.tar.gz
           mkdir releases
           cp packages-out/windows/Atlas-Wiki-*-windows-x64.exe releases/
-          cp packages-out/desktop/Atlas-Wiki-*rpm packages-out/desktop/Atlas-Wiki_*deb releases/
+          cp packages-out/desktop/Atlas-Wiki-*rpm packages-out/desktop/Atlas-Wiki_*deb packages-out/desktop/Atlas-Wiki-*-linux-x64.* releases/
           cp packages-out/android/Atlas-Wiki-*apk packages-out/android/Atlas-Wiki-*source.tar.gz releases/
           (cd releases && sha256sum Atlas-Wiki* > SHA256SUMS.txt)
           node tools/atlas/publish-release.mjs --dry

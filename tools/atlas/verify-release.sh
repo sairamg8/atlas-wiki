@@ -36,6 +36,7 @@ mkdir -p "$dir"
 echo native > "$dir/libaffine_native.so"
 STUB
 printf '#!/bin/sh\nexit 0\n' > "$fixture/bin/npx"
+printf '#!/bin/sh\nexit 0\n' > "$fixture/bin/mksquashfs"
 printf '#!/bin/sh\nshift 3\nexec "$@"\n' > "$fixture/bin/xvfb-run"
 version='$(node -p "require(\"./package.json\").version")'
 printf '#!/bin/sh\necho atlas-wiki %s x86_64\n' "$version" > "$fixture/bin/rpm"
@@ -66,11 +67,19 @@ sdk="$HOME/Android/Sdk/build-tools/36"
 mkdir -p scripts tools "$electron" "$android/App" packages/frontend/native "$keys" "$jdk" "$sdk"
 cp "$repo"/scripts/atlas-release*.mjs scripts/
 cp -R "$repo/tools/atlas" tools/
-# The tests and the start of the real app only say that they ran.
+# The tests, the packages for every distribution (see verify-linux-packages.sh)
+# and the start of the real app only say that they ran.
 cat > tools/atlas/all-tests.sh <<'STUB'
 #!/bin/sh
 echo tests >> "$CALLS"
 [ "$FAIL" != tests ]
+STUB
+cat > tools/atlas/linux-packages.sh <<'STUB'
+#!/bin/sh
+echo "portable $(basename "$1") $2" >> "$CALLS"
+[ "$FAIL" != portable ] || exit 1
+echo appimage > "$3/Atlas-Wiki-$2-linux-x64.AppImage"
+echo archive > "$3/Atlas-Wiki-$2-linux-x64.tar.gz"
 STUB
 cat > tools/atlas/app-check/run.mjs <<'STUB'
 import fs from 'node:fs';
@@ -205,7 +214,7 @@ else if (sub === 'upload') {
     fs.writeFileSync(state, JSON.stringify(draft));
     if (process.env.INTERRUPT) process.exit(1);
   }
-} else if (sub === 'edit' && draft.assets.length === 6) fs.writeFileSync(state + '.ready', 'ok');
+} else if (sub === 'edit' && draft.assets.length === 8) fs.writeFileSync(state + '.ready', 'ok');
 else process.exit(3);
 STUB
 chmod +x "$fixture/bin/gh"
@@ -234,7 +243,7 @@ git add -- feature.txt docs/atlas/release-notes/1.1.0.md
 node tools/atlas/version.mjs 1.1.0
 git commit -qam next
 earlier=Atlas-Wiki-1.0.0-1.x86_64.rpm
-for step in tests app; do
+for step in tests portable app; do
   : > "$CALLS"
   reject env FAIL=$step "${build[@]}"
   test "$(tail -1 "$CALLS" | cut -d' ' -f1)" = $step
@@ -242,6 +251,7 @@ for step in tests app; do
 done
 "${build[@]}"
 grep -Fxq "app $earlier atlas.rpm" "$CALLS"
+grep -Fxq 'portable AtlasWiki-linux-x64 1.1.0' "$CALLS"
 add_windows 1.1.0
 "${publish[@]}" > "$fixture/plan"
 grep -Fq 'Second release notes' "$fixture/plan"

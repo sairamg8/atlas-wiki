@@ -5,13 +5,16 @@ import { expect, it, vi } from 'vitest';
 
 import { ensureHelperProcess } from '../../src/main/helper-process';
 
-const { app, showMessageBox, fork, quitting, channel } = vi.hoisted(() => ({
-  app: { relaunch: vi.fn(), quit: vi.fn() },
-  showMessageBox: vi.fn(async () => ({ response: 0 })),
-  fork: vi.fn(),
-  quitting: vi.fn(() => false),
-  channel: vi.fn(),
-}));
+const { app, showMessageBox, fork, quitting, channel, relaunch } = vi.hoisted(
+  () => ({
+    app: { quit: vi.fn() },
+    relaunch: vi.fn(),
+    showMessageBox: vi.fn(async () => ({ response: 0 })),
+    fork: vi.fn(),
+    quitting: vi.fn(() => false),
+    channel: vi.fn(),
+  })
+);
 
 vi.mock('electron', () => ({
   app,
@@ -19,6 +22,7 @@ vi.mock('electron', () => ({
   utilityProcess: { fork },
   MessageChannelMain: channel,
 }));
+vi.mock('../../src/main/relaunch', () => ({ relaunch }));
 vi.mock('../../src/main/logger', () => ({
   logger: { info: vi.fn(), error: vi.fn() },
 }));
@@ -41,7 +45,7 @@ it('asks for a restart when the helper ends while the app runs', async () => {
   (await start()).emit('exit', 9);
   await vi.waitFor(() => expect(app.quit).toHaveBeenCalledOnce());
   expect(showMessageBox).toHaveBeenCalledOnce();
-  expect(app.relaunch).toHaveBeenCalledOnce();
+  expect(relaunch).toHaveBeenCalledOnce();
 
   quitting.mockReturnValueOnce(true).mockReturnValueOnce(true);
   (await start()).emit('exit', 0);

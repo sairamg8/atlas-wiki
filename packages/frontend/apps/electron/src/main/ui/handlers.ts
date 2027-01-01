@@ -2,6 +2,7 @@ import { app, clipboard, nativeImage, nativeTheme } from 'electron';
 import { map, shareReplay } from 'rxjs';
 
 import { isMacOS } from '../../shared/utils';
+import { relaunch } from '../relaunch';
 import { openExternalSafely } from '../security/open-external';
 import type { WorkbenchViewMeta } from '../shared-state-schema';
 import { MenubarStateKey, MenubarStateSchema } from '../shared-state-schema';
@@ -180,7 +181,7 @@ export const uiHandlers = {
     win.focus();
   },
   restartApp: async () => {
-    app.relaunch();
+    relaunch();
     app.quit();
   },
   onLanguageChange: async (e, language: string) => {
