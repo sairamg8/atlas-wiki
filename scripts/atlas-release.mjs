@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Atlas Wiki release: one command, every artifact in <repo>/releases/.
+// Atlas Wiki release: one command, every artifact in <repo>/release/.
 //
 //   npm run release                    desktop (deb, rpm, AppImage, tar.gz) + Android APK + source tarball
 //   npm run release -- --parallel      overlap Linux packaging with Android on larger hosts
@@ -39,14 +39,14 @@ import {
 } from './atlas-release-setup.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DEST = path.join(ROOT, 'releases');
+const hosted = process.env.ATLAS_RELEASE_CI === '1';
+const DEST = path.join(ROOT, hosted ? 'releases' : 'release');
 const OUT = path.join(ROOT, '.release-logs', 'candidate');
-// Logs live beside releases/, so releases/ holds only the artifacts (flat).
+// Keep logs separate from the flat package directory.
 const LOGS = path.join(ROOT, '.release-logs');
 const ELECTRON = path.join(ROOT, 'packages/frontend/apps/electron');
 const ANDROID = path.join(ROOT, 'packages/frontend/apps/android');
 const BOX_NAME = 'ubuntu';
-const hosted = process.env.ATLAS_RELEASE_CI === '1';
 const IN_BOX = fs.existsSync('/run/.containerenv');
 const { doDesktop, doAndroid, skipWeb, parallel } = releaseOptions();
 const lock = lockRelease(ROOT);

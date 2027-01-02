@@ -19,6 +19,7 @@ import { ensureSecureLinuxPasswordStore } from './secure-storage';
 import { registerSecurityRestrictions } from './security-restrictions';
 import { restoreTaskReminders } from './tessera-focus';
 import { setupTrayState } from './tray';
+import { checkForUpdate } from './update';
 import { launch } from './windows-manager/launcher';
 
 app.enableSandbox();
@@ -113,6 +114,9 @@ app
   .then(registerEvents)
   .then(initGDriveAccount)
   .then(launch)
+  .then(() => {
+    checkForUpdate().catch(error => logger.warn(error));
+  })
   .then(createApplicationMenu)
   .then(setupRecordingFeature)
   .then(setupTrayState)

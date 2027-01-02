@@ -72,6 +72,7 @@ class MainActivity : BridgeActivity(), AFFiNEThemePlugin.Callback {
         super.onCreate(savedInstanceState)
         focusHost.onCreate()
         networkWatcher.start()
+        if (savedInstanceState == null && !BuildConfig.DEBUG) checkForUpdate()
     }
 
     override fun load() {

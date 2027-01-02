@@ -107,6 +107,7 @@ storageState.json
 
 # Atlas: npm run release output (scripts/atlas-release.mjs)
 /releases/
+/release/
 /.release-logs/
 
 # Isolated upstream candidates and their verification logs
