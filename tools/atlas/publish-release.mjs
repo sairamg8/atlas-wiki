@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Publish the packages in releases/ as a release of the public GitHub repository.
+// Publish the packages in release/ as a release of the public GitHub repository.
 //
 // Usage (on a machine with `gh` signed in, e.g. the Fedora host):
-//   npm run release:publish            # publish releases/ as v<version>
+//   npm run release:publish            # publish release/ as v<version>
 //   npm run release:publish -- --dry   # verify and print the plan only
 //
 // Upload every asset to a draft before the release is made public and
@@ -25,7 +25,10 @@ import {
 } from './release-checks.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const out = join(root, 'releases');
+const out = join(
+  root,
+  process.env.ATLAS_RELEASE_CI === '1' ? 'releases' : 'release'
+);
 const dry = process.argv.includes('--dry');
 
 function fail(message) {

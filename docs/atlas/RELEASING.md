@@ -58,8 +58,9 @@ the following checks and keep account details out of reports.
 ## Local build
 
 `npm run build:local` builds the Linux and Android packages and the source archive
-into `releases/` and never publishes. `npm run build:local -- --desktop-only` skips
+into `release/` and never publishes. `npm run build:local -- --desktop-only` skips
 Android. The Windows installer is built only on GitHub.
+`npm run release` uses the same project-root `release/` folder and also checks the public version. GitHub Actions stages its packages in `releases/`.
 
 The computer needs `xvfb-run` and `mksquashfs`. On Fedora they are in
 `xorg-x11-server-Xvfb` and `squashfs-tools`. The build says so when one is missing.

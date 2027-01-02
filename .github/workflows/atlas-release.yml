@@ -164,6 +164,8 @@ jobs:
       ATLAS_GOOGLE_CLIENT_SECRET: ${{ secrets.ATLAS_GOOGLE_CLIENT_SECRET }}
 
   publish:
+    env:
+      ATLAS_RELEASE_CI: "1"
     needs: [verify, build, windows]
     environment: release
     runs-on: ubuntu-24.04

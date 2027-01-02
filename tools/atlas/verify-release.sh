@@ -118,7 +118,7 @@ mkdir -p "$dir"
 echo apk > "$dir/app.apk"
 STUB
 chmod +x "$sdk"/* "$android/App/gradlew"
-printf '%s\n' .atlas-sync/ .env.local .release-logs/ releases/ target/ node_modules/ '*.node' dist/ web-static/ out/ build/ > .gitignore
+printf '%s\n' .atlas-sync/ .env.local .release-logs/ release/ target/ node_modules/ '*.node' dist/ web-static/ out/ build/ > .gitignore
 git add -- .gitignore scripts tools package.json "$electron/package.json" "$android/package.json" "$android/App/gradlew"
 mkdir -p docs/atlas/release-notes
 echo 'First release notes' > docs/atlas/release-notes/1.0.0.md
@@ -137,7 +137,7 @@ expect() {
   : > "$CALLS"
   if FAIL=$fail node scripts/atlas-release.mjs "$@"; then exit 1; fi
   diff <(echo "$calls") "$CALLS"
-  test ! -d releases
+  test ! -d release
 }
 expect 'install --immutable' 'install --immutable'
 expect "$native" "$fresh"$'\n'"$native"
@@ -163,9 +163,9 @@ sed -i 's/KEYSTORE_PASSWORD=incorrect/KEYSTORE_PASSWORD=fixture/' .env.local
 "${build[@]}" --desktop-only
 reject "${publish[@]}"
 "${build[@]}" --skip-web
-(cd releases && sha256sum -c SHA256SUMS.txt)
+(cd release && sha256sum -c SHA256SUMS.txt)
 add_windows() {
-  (cd releases
+  (cd release
    file="Atlas-Wiki-$1-windows-x64.exe"
    echo installer > "$file"
    sha256sum "$file" >> SHA256SUMS.txt)
@@ -175,15 +175,15 @@ add_windows 1.0.0
 # The publish job starts on a fresh runner without build logs.
 mv .release-logs "$fixture/build-logs"
 "${publish[@]}"
-cp releases/Atlas-Wiki-1.0.0-source.tar.gz "$fixture/source"
-echo changed >> releases/Atlas-Wiki-1.0.0-source.tar.gz
+cp release/Atlas-Wiki-1.0.0-source.tar.gz "$fixture/source"
+echo changed >> release/Atlas-Wiki-1.0.0-source.tar.gz
 reject "${publish[@]}"
-cp "$fixture/source" releases/Atlas-Wiki-1.0.0-source.tar.gz
+cp "$fixture/source" release/Atlas-Wiki-1.0.0-source.tar.gz
 echo changed >> "$electron/dist/main.js"
 reject "${build[@]}" --skip-web
 reject env FAIL="$native" "${build[@]}"
 "${publish[@]}"
-echo corrupt >> releases/Atlas-Wiki-1.0.0-android-arm64.apk
+echo corrupt >> release/Atlas-Wiki-1.0.0-android-arm64.apk
 reject "${publish[@]}"
 "${build[@]}" --parallel
 add_windows 1.0.0
@@ -227,16 +227,16 @@ test -e "$CALLS.draft.ready"
 # The next version: checked with the data of the public one, or not made at all.
 public="$CALLS.public"
 mkdir -p "$public/latest/download" "$public/download/v1.0.0"
-cp releases/* "$public/download/v1.0.0"
-cp releases/SHA256SUMS.txt "$public/latest/download"
+cp release/* "$public/download/v1.0.0"
+cp release/SHA256SUMS.txt "$public/latest/download"
 first=$(git rev-parse HEAD)
-cp -R releases "$fixture/first"
+cp -R release "$fixture/first"
 reject "${build[@]}" > "$fixture/public" 2>&1
 grep -Fq 'Atlas 1.0.0 is public already' "$fixture/public"
 "${build[@]}" --local
 reject "${publish[@]}"
 add_windows 1.0.0
-cp -R releases/. "$fixture/first/"
+cp -R release/. "$fixture/first/"
 echo new > feature.txt
 echo 'Second release notes' > docs/atlas/release-notes/1.1.0.md
 git add -- feature.txt docs/atlas/release-notes/1.1.0.md
@@ -247,7 +247,7 @@ for step in tests portable app; do
   : > "$CALLS"
   reject env FAIL=$step "${build[@]}"
   test "$(tail -1 "$CALLS" | cut -d' ' -f1)" = $step
-  diff -r "$fixture/first" releases
+  diff -r "$fixture/first" release
 done
 "${build[@]}"
 grep -Fxq "app $earlier atlas.rpm" "$CALLS"
@@ -262,8 +262,8 @@ reject "${publish[@]}"
 rm -r "$public"
 
 git checkout -q "$first"
-rm -r releases
-cp -R "$fixture/first" releases
+rm -r release
+cp -R "$fixture/first" release
 
 # The answer of GitHub to the last step was lost, so the same release runs again.
 node -e 'const fs=require("fs"), f=process.env.CALLS+".draft", d=JSON.parse(fs.readFileSync(f)); d.isDraft=false; fs.writeFileSync(f, JSON.stringify(d))'
@@ -272,6 +272,6 @@ node tools/atlas/publish-release.mjs
 node -e 'const fs=require("fs"), f=process.env.CALLS+".draft", d=JSON.parse(fs.readFileSync(f)); d.assets.pop(); fs.writeFileSync(f, JSON.stringify(d))'
 reject node tools/atlas/publish-release.mjs
 # Checksums that do not name every package.
-sed -i '/\.deb$/d' releases/SHA256SUMS.txt
+sed -i '/\.deb$/d' release/SHA256SUMS.txt
 reject "${publish[@]}"
 echo 'All release checks passed'
